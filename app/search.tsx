@@ -163,7 +163,7 @@ export default function SearchScreen() {
               title="Sin resultados"
               description="Prueba otra palabra."
             />
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>

@@ -113,7 +113,7 @@ export default function LoginScreen() {
           <PrimaryButton
             label="Ingresar"
             loading={isSubmitting}
-            onPress={submit}
+            onPress={() => void submit()}
           />
           <Text className="mt-6 text-center font-sans text-muted">
             ¿Aún no tienes cuenta?{" "}

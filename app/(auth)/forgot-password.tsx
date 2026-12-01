@@ -34,7 +34,7 @@ export default function ForgotPasswordScreen() {
           <>
             <Controller control={control} name="email" render={({ field }) => <FormField label="Correo electrónico" autoCapitalize="none" keyboardType="email-address" value={field.value} onChangeText={field.onChange} error={errors.email?.message} />} />
             {errors.root?.message && <Text className="mb-4 text-brand dark:text-rose-300">{errors.root.message}</Text>}
-            <PrimaryButton label="Enviar enlace" loading={isSubmitting} onPress={submit} />
+            <PrimaryButton label="Enviar enlace" loading={isSubmitting} onPress={() => void submit()} />
           </>
         )}
       </View>

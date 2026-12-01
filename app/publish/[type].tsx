@@ -959,7 +959,7 @@ function PublishFormContent({
             }
             loading={isSubmitting}
             disabled={isProcessing}
-            onPress={submit}
+            onPress={() => void submit()}
           />
         </ScrollView>
       </KeyboardAvoidingView>

@@ -121,7 +121,7 @@ export default function SignupScreen() {
               <PrimaryButton
                 label="Crear cuenta"
                 loading={isSubmitting}
-                onPress={submit}
+                onPress={() => void submit()}
               />
               <Text className="mt-5 text-center font-sans text-muted">
                 Al continuar aceptas los términos y la política de privacidad.

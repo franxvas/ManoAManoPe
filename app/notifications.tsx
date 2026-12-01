@@ -223,7 +223,7 @@ export default function NotificationsScreen() {
                   : "Tus novedades aparecerán aquí cuando lleguen."
               }
             />
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <Pressable

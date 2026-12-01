@@ -93,7 +93,7 @@ export default function ResetPasswordScreen() {
             {errors.root.message}
           </Text>
         )}
-        <PrimaryButton label="Guardar contraseña" loading={isSubmitting} onPress={submit} />
+        <PrimaryButton label="Guardar contraseña" loading={isSubmitting} onPress={() => void submit()} />
       </View>
     </SafeAreaView>
   );

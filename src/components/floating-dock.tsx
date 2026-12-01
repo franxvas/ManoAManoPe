@@ -28,7 +28,7 @@ const icons: Record<
 type DockProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
-export function FloatingDock({ state, descriptors, navigation }: DockProps) {
+export function FloatingDock({ state, descriptors, navigation }: DockProps & { navigation?: any }) {
   const insets = useSafeAreaInsets();
   const isDark = useColorScheme() === "dark";
   const [keyboard, K] = useState(false);
