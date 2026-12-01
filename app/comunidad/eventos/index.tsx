@@ -58,7 +58,7 @@ export default function EventsCalendarScreen() {
       {!isSupabaseConfigured ? (
         <EmptyState icon="cloud-offline-outline" title="Comunidad necesita conexión" description="Conecta Supabase para ver el calendario." />
       ) : events.isLoading ? (
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       ) : events.isError ? (
         <EmptyState icon="cloud-offline-outline" title="No pudimos cargar los eventos" description={events.error.message} />
       ) : (
@@ -76,7 +76,11 @@ export default function EventsCalendarScreen() {
           }
           refreshing={events.isRefetching}
           onRefresh={() => void events.refetch()}
-          renderSectionHeader={({ section }) => <Text className="px-5 pb-2 pt-4 font-display text-lg text-navy">{section.title}</Text>}
+          renderSectionHeader={({ section }) => (
+            <Text style={{ color: theme.navy }} className="px-5 pb-2 pt-4 font-display text-lg">
+              {section.title}
+            </Text>
+          )}
           renderItem={({ item }) => (
             <View className="px-5 pb-3">
               <EventCard event={item} onPress={() => router.push({ pathname: '/comunidad/eventos/[id]', params: { id: item.id } })} />

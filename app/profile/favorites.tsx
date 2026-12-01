@@ -38,8 +38,9 @@ const icons: Record<SavedType, keyof typeof Ionicons.glyphMap> = {
   mano: 'hand-left-outline',
 };
 
-
 export default function SavedScreen() {
+  const theme = useAppTheme();
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mis guardados" showBack />
@@ -52,10 +53,23 @@ function SavedList() {
   const colors = useThemeColors();
   const { session } = useAuth();
   const [tab, setTab] = useState<SavedType>();
-  const query = useQuery({ queryKey: ['saved-entries', session?.user.id], queryFn: fetchSavedEntries, enabled: Boolean(session), staleTime: 0 });
+  const query = useQuery({
+    queryKey: ['saved-entries', session?.user.id],
+    queryFn: fetchSavedEntries,
+    enabled: Boolean(session),
+    staleTime: 0,
+  });
   const entries = (query.data ?? []).filter((entry) => !tab || entry.type === tab);
 
-  if (!session) return <EmptyState icon="heart-outline" title="Inicia sesión" description="Guarda lo que te interesa y encuéntralo aquí." />;
+  if (!session)
+    return (
+      <EmptyState
+        icon="heart-outline"
+        title="Inicia sesión"
+        description="Guarda lo que te interesa y encuéntralo aquí."
+      />
+    );
+
   return (
     <FlatList
       data={entries}
@@ -66,25 +80,41 @@ function SavedList() {
       ListHeaderComponent={<FilterChips options={tabs} value={tab} onChange={setTab} />}
       ListEmptyComponent={
         query.isLoading ? (
-          <ActivityIndicator className="mt-10" color={colors.red} />
+          <ActivityIndicator className="mt-10" color={theme.red} />
         ) : query.isError ? (
-          <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus guardados" description={query.error.message} />
+          <EmptyState
+            icon="cloud-offline-outline"
+            title="No pudimos cargar tus guardados"
+            description={query.error.message}
+          />
         ) : (
-          <EmptyState icon="heart-outline" title="Nada guardado todavía" description="Toca el corazón en cualquier publicación, donación, evento o pedido para guardarlo aquí." />
+          <EmptyState
+            icon="heart-outline"
+            title="Nada guardado todavía"
+            description="Toca el corazón en cualquier publicación, donación, evento o pedido para guardarlo aquí."
+          />
         )
       }
       renderItem={({ item }) => (
         <Pressable accessibilityRole="button" onPress={() => router.push(savedRoute(item))} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3">
           {item.photo ? (
-            <Image source={{ uri: item.photo }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
+            <Image
+              source={{ uri: item.photo }}
+              style={{ width: 64, height: 64, borderRadius: 14 }}
+              contentFit="cover"
+            />
           ) : (
             <View className="h-16 w-16 items-center justify-center rounded-2xl bg-red-50 dark:bg-rose-950">
               <Ionicons name={icons[item.type]} size={26} color={colors.red} />
             </View>
           )}
           <View className="ml-3 flex-1">
-            <Text numberOfLines={2} className="font-medium text-ink">{item.title}</Text>
-            <Text numberOfLines={1} className="mt-1 font-sans text-xs text-muted">{item.subtitle}</Text>
+            <Text numberOfLines={2} style={{ color: theme.text }} className="font-medium">
+              {item.title}
+            </Text>
+            <Text numberOfLines={1} style={{ color: theme.muted }} className="mt-1 font-sans text-xs">
+              {item.subtitle}
+            </Text>
           </View>
           <FavoriteButton type={item.type} id={item.id} size="sm" />
         </Pressable>
@@ -105,7 +135,13 @@ function DemoFavorites() {
       columnWrapperClassName="gap-3"
       contentContainerClassName="p-5"
       renderItem={({ item }) => <ListingCard listing={item} />}
-      ListEmptyComponent={<EmptyState icon="heart-outline" title="Sin favoritos todavía" description="Toca el corazón de una publicación para guardarla aquí." />}
+      ListEmptyComponent={
+        <EmptyState
+          icon="heart-outline"
+          title="Sin favoritos todavía"
+          description="Toca el corazón de una publicación para guardarla aquí."
+        />
+      }
     />
   );
 }

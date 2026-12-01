@@ -6,8 +6,10 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAppStore } from '@/stores/app-store';
 
 export default function NotificationSettingsScreen() {
+  const theme = useAppTheme();
   const preferences = useAppStore((state) => state.notificationPreferences);
   const setPreference = useAppStore((state) => state.setNotificationPreference);
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Notificaciones" showBack />
@@ -16,7 +18,9 @@ export default function NotificationSettingsScreen() {
         <Setting title="Ofertas y tratos" description="Ofertas, contraofertas y acuerdos" value={preferences.offers} onChange={(value) => setPreference('offers', value)} />
         <Setting title="Actividad" description="Reseñas y novedades de publicaciones" value={preferences.activity} onChange={(value) => setPreference('activity', value)} />
       </View>
-      <Text className="px-8 text-center font-sans text-xs leading-5 text-muted">Estas preferencias controlan la bandeja. Las notificaciones push requieren un development build y configuración EAS.</Text>
+      <Text style={{ color: theme.muted }} className="px-8 text-center font-sans text-xs leading-5">
+        Estas preferencias controlan la bandeja. Las notificaciones push requieren un development build y configuración EAS.
+      </Text>
     </SafeAreaView>
   );
 }

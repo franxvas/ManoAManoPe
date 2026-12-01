@@ -95,7 +95,7 @@ export default function WorkshopsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"

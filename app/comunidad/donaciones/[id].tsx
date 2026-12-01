@@ -1,8 +1,8 @@
 import { goBackOr } from "@/utils/navigation";
-import { useQuery } from '@tanstack/react-query';
-import { router, useLocalSearchParams } from 'expo-router';
-import { ActivityIndicator, ScrollView, Text, View } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { useQuery } from "@tanstack/react-query";
+import { router, useLocalSearchParams } from "expo-router";
+import { ActivityIndicator, ScrollView, Text, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
@@ -21,48 +21,93 @@ export default function DonationDetail() {
   const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
-  const query = useQuery({ queryKey: ['donation', id], queryFn: () => fetchDonation(id) });
-  const action = useCommunityAction([['donations']]);
+  const query = useQuery({
+    queryKey: ["donation", id],
+    queryFn: () => fetchDonation(id),
+  });
+  const action = useCommunityAction([["donations"]]);
   const donation = query.data;
   const isOwner = Boolean(donation && donation.owner_id === session?.user.id);
+  const accentColor = getSectionAccentColor("donaciones", theme.isDark);
 
   async function remove() {
     const removed = await action.run(() => deleteDonation(id), {
-      confirm: { title: 'Retirar donación', message: 'La publicación y sus solicitudes se borrarán. ¿Quieres continuar?', confirmLabel: 'Retirar' },
+      confirm: {
+        title: "Retirar donación",
+        message:
+          "La publicación y sus solicitudes se borrarán. ¿Quieres continuar?",
+        confirmLabel: "Retirar",
+      },
     });
-    if (removed) goBackOr('/(tabs)');
+    if (removed) goBackOr("/(tabs)");
   }
 
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Donación" showBack />
       {query.isLoading ? (
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       ) : !donation ? (
-        <EmptyState icon="gift-outline" title="Donación no encontrada" description="Puede que la hayan retirado." />
+        <EmptyState
+          icon="gift-outline"
+          title="Donación no encontrada"
+          description="Puede que la hayan retirado."
+        />
       ) : (
         <ScrollView contentContainerClassName="pb-12">
           <PhotoGallery paths={donation.photos} />
           <DetailSheet>
             <StatusBadge {...donationStatus[donation.status]} />
             <View className="mt-3 flex-row items-start">
-              <Text className="flex-1 font-display text-[26px] leading-8 text-navy">{donation.title}</Text>
+              <Text
+                style={{ color: theme.navy }}
+                className="flex-1 font-display text-[26px] leading-8"
+              >
+                {donation.title}
+              </Text>
               <FavoriteButton type="donation" id={donation.id} />
             </View>
             <QuickFacts
-              color={sections.donaciones.color}
+              color={accentColor}
               facts={[
-                { icon: 'sparkles-outline', label: 'Estado', value: conditionLabels[donation.condition] },
-                { icon: 'layers-outline', label: 'Cantidad', value: String(donation.quantity) },
-                { icon: 'heart-outline', label: 'Precio', value: 'Gratis' },
+                {
+                  icon: "sparkles-outline",
+                  label: "Estado",
+                  value: conditionLabels[donation.condition],
+                },
+                {
+                  icon: "layers-outline",
+                  label: "Cantidad",
+                  value: String(donation.quantity),
+                },
+                { icon: "heart-outline", label: "Precio", value: "Gratis" },
               ]}
             />
-            {Boolean(donation.description) && <Text className="mt-4 font-sans leading-6 text-ink">{donation.description}</Text>}
+            {Boolean(donation.description) && (
+              <Text
+                style={{ color: theme.text }}
+                className="mt-4 font-sans leading-6"
+              >
+                {donation.description}
+              </Text>
+            )}
             <View className="mt-4">
-              <InfoRow icon="location-outline" label="Zona" value={donation.zone} />
-              <InfoRow icon="time-outline" label="Condiciones y horario de recojo" value={donation.pickup_terms} />
+              <InfoRow
+                icon="location-outline"
+                label="Zona"
+                value={donation.zone}
+              />
+              <InfoRow
+                icon="time-outline"
+                label="Condiciones y horario de recojo"
+                value={donation.pickup_terms}
+              />
             </View>
-            <OwnerCard name={donation.owner_name} avatar={donation.owner_avatar} label="Dona" />
+            <OwnerCard
+              name={donation.owner_name}
+              avatar={donation.owner_avatar}
+              label="Dona"
+            />
           </DetailSheet>
           <DonationRequestsPanel donation={donation} userId={session?.user.id} />
           {isOwner && (

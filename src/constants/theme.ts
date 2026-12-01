@@ -1,3 +1,5 @@
+import { useColorScheme } from 'react-native';
+
 export const colors = {
   navy: '#1E293B',
   red: '#E11D48',
@@ -15,6 +17,8 @@ export const darkColors = {
   red: '#F87171',
   background: '#0F172A',
   surface: '#1E293B',
+  surfaceElevated: '#273549',
+  white: '#FFFFFF',
   text: '#F8FAFC',
   muted: '#94A3B8',
   border: '#334155',

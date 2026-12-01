@@ -93,7 +93,7 @@ export default function DonationsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"
@@ -115,7 +115,7 @@ export default function DonationsScreen() {
           renderItem={({ item }) => (
             <CommunityCard
               section="donaciones"
-              saved={{ type: 'donation', id: item.id }}
+              saved={{ type: "donation", id: item.id }}
               photo={item.photos[0]}
               title={item.title}
               subtitle={`${conditionLabels[item.condition]} · ${item.quantity} ${item.quantity === 1 ? "unidad" : "unidades"} · Gratis`}

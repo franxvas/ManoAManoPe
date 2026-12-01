@@ -9,6 +9,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useAppTheme } from "@/constants/theme";
+
 export function SelectField({
   label,
   value,
@@ -44,7 +47,7 @@ export function SelectField({
       <Text className="mb-2 font-medium text-sm text-ink dark:text-slate-200">{label}</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${options.find(o=>o.value===value)?.label||value||'Seleccionar'}`}
+        accessibilityLabel={`${label}: ${options.find((o) => o.value === value)?.label || value || "Seleccionar"}`}
         disabled={disabled}
         onPress={() => {
           S("");

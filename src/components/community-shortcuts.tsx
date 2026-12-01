@@ -15,9 +15,14 @@ const entries: {
     featured: true,
   },
   { title: "Comunidad", path: "/comunidad", icon: "people-outline" },
-  { title: "Objetos compartidos", path: "/prestamos", icon: "swap-horizontal-outline" },
+  {
+    title: "Objetos compartidos",
+    path: "/prestamos",
+    icon: "swap-horizontal-outline",
+  },
   { title: "Alquileres", path: "/alquileres", icon: "key-outline" },
 ];
+
 export function CommunityShortcuts() {
   const colors = useThemeColors();
   return (
@@ -46,10 +51,19 @@ export function CommunityShortcuts() {
           <Text
             className={`mt-5 font-medium text-sm ${item.featured ? "text-white" : "text-navy"}`}
           >
-            {item.title}
-          </Text>
-        </Pressable>
-      ))}
+            <View className="flex-row items-start justify-between">
+              <Ionicons name={item.icon} size={25} color={iconAndTitleColor} />
+              <Ionicons name="arrow-forward" size={16} color={arrowColor} />
+            </View>
+            <Text
+              style={{ color: iconAndTitleColor }}
+              className="mt-5 font-medium text-sm"
+            >
+              {item.title}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

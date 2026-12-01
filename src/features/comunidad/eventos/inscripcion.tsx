@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Text, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/primary-button';
+import { useAppTheme } from '@/constants/theme';
 import { useProtectedAction } from '@/hooks/use-protected-action';
 import { registrationClosed } from '../talleres/model';
 import { eventPhase, seatsInfo, type CommunityEvent } from './model';
@@ -10,12 +11,22 @@ import { ActionFeedback } from '../components';
 import { useCommunityAction } from '../use-action';
 
 export function RegistrationPanel({ event, userId }: { event: CommunityEvent; userId?: string }) {
+  const theme = useAppTheme();
   const protect = useProtectedAction();
   const registered = useQuery({ queryKey: ['event-registration', event.id, userId], queryFn: () => isRegistered(event.id, userId!), enabled: Boolean(userId) });
   const action = useCommunityAction([['event-registration', event.id], ['event', event.id], ['events'], ['workshops']]);
   const finished = eventPhase(event) === 'finished';
   const closed = registrationClosed(event);
   const seats = seatsInfo(event);
+
+  const panelStyle = {
+    marginTop: 12,
+    backgroundColor: theme.surface,
+    borderTopWidth: theme.isDark ? 1 : 0,
+    borderBottomWidth: theme.isDark ? 1 : 0,
+    borderColor: theme.border,
+    padding: 20,
+  };
 
   if (!event.requires_registration) {
     return (
@@ -31,23 +42,52 @@ export function RegistrationPanel({ event, userId }: { event: CommunityEvent; us
       <Text className="font-display text-xl text-navy">Inscripción</Text>
       <Text className={`mt-1 font-medium text-sm ${seats.full ? 'text-brand dark:text-rose-300' : 'text-success dark:text-emerald-300'}`}>{seats.text}</Text>
       {finished ? (
-        <Text className="mt-3 font-sans text-sm text-muted">Este evento ya finalizó. Estar inscrito no significa que se haya asistido.</Text>
+        <Text style={{ color: theme.muted }} className="mt-3 font-sans text-sm">
+          Este evento ya finalizó. Estar inscrito no significa que se haya asistido.
+        </Text>
       ) : event.organizer_id === userId ? (
-        <Text className="mt-3 font-sans text-sm text-muted">Eres quien organiza este evento.</Text>
+        <Text style={{ color: theme.muted }} className="mt-3 font-sans text-sm">
+          Eres quien organiza este evento.
+        </Text>
       ) : registered.data ? (
         <>
-          <Text className="mt-3 font-sans text-sm text-ink">Ya estás inscrito.</Text>
-          <PrimaryButton className="mt-3" variant="outline" label="Cancelar mi inscripción" loading={action.busy} onPress={() => void action.run(() => cancelRegistration(event.id), { confirm: { title: 'Cancelar inscripción', message: 'Tu cupo quedará libre para otra persona.', confirmLabel: 'Cancelar inscripción' }, success: 'Cancelaste tu inscripción.' })} />
+          <Text style={{ color: theme.text }} className="mt-3 font-sans text-sm">
+            Ya estás inscrito.
+          </Text>
+          <PrimaryButton
+            className="mt-3"
+            variant="outline"
+            label="Cancelar mi inscripción"
+            loading={action.busy}
+            onPress={() =>
+              void action.run(() => cancelRegistration(event.id), {
+                confirm: {
+                  title: 'Cancelar inscripción',
+                  message: 'Tu cupo quedará libre para otra persona.',
+                  confirmLabel: 'Cancelar inscripción',
+                },
+                success: 'Cancelaste tu inscripción.',
+              })
+            }
+          />
         </>
       ) : closed ? (
-        <Text className="mt-3 font-sans text-sm text-muted">Las inscripciones ya cerraron.</Text>
+        <Text style={{ color: theme.muted }} className="mt-3 font-sans text-sm">
+          Las inscripciones ya cerraron.
+        </Text>
       ) : (
         <PrimaryButton
           className="mt-3"
           label={seats.full ? 'Sin cupos' : 'Inscribirme'}
           disabled={seats.full || registered.isLoading}
           loading={action.busy}
-          onPress={() => protect(() => void action.run(() => registerForEvent(event.id), { success: '¡Listo, ya estás inscrito!' }))}
+          onPress={() =>
+            protect(() =>
+              void action.run(() => registerForEvent(event.id), {
+                success: '¡Listo, ya estás inscrito!',
+              }),
+            )
+          }
         />
       )}
       <ActionFeedback error={action.error} notice={action.notice} />

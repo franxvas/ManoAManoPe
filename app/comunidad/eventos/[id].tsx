@@ -17,7 +17,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { photoUrl } from '@/features/comunidad/api';
 import { ActionFeedback, DetailSheet, InfoRow, QuickFacts, StatusBadge } from '@/features/comunidad/components';
-import { sections } from '@/features/comunidad/theme';
+import { getSectionAccentColor, sections, type SectionKey } from '@/features/comunidad/theme';
 import { dayTitle } from '@/features/comunidad/eventos/components';
 import { RegistrationPanel } from '@/features/comunidad/eventos/inscripcion';
 import { categoryText, dayKey, durationText, eventPhase, phaseBadges, timeText } from '@/features/comunidad/eventos/model';
@@ -37,7 +37,7 @@ export default function EventDetail() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Evento" showBack />
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
     );
   }
@@ -54,7 +54,9 @@ export default function EventDetail() {
   const isWorkshop = event.kind === 'workshop';
   const isVirtual = event.modality === 'virtual';
   const isOrganizer = event.organizer_id === session?.user.id;
-  const section = sections[isWorkshop ? 'talleres' : 'eventos'];
+  const sectionKey: SectionKey = isWorkshop ? 'talleres' : 'eventos';
+  const section = sections[sectionKey];
+  const accentColor = getSectionAccentColor(sectionKey, theme.isDark);
   const openMap = () => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.place}, Bagua`)}`);
 
   return (
@@ -64,8 +66,16 @@ export default function EventDetail() {
         {event.photo ? (
           <Image source={{ uri: photoUrl(event.photo) }} style={{ width: '100%', height: 260 }} contentFit="cover" transition={150} />
         ) : (
-          <View className={`h-48 items-center justify-center ${section.soft}`}>
-            <Ionicons name={section.icon} size={56} color={section.color} />
+          <View
+            style={{
+              height: 192,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: theme.isDark ? section.softDarkBg : '#F8FAFC',
+            }}
+            className={theme.isDark ? undefined : section.soft}
+          >
+            <Ionicons name={section.icon} size={56} color={accentColor} />
           </View>
         )}
         <DetailSheet>
@@ -73,10 +83,14 @@ export default function EventDetail() {
             <StatusBadge label={categoryText(event)} tone={isWorkshop ? 'green' : 'red'} />
             <StatusBadge {...phaseBadges[eventPhase(event)]} />
           </View>
-          <Text className="mt-3 font-display text-[26px] leading-8 text-navy">{event.title}</Text>
-          <Text className="mt-1 font-sans text-sm text-muted">Organiza {event.organizer_name}</Text>
+          <Text style={{ color: theme.navy }} className="mt-3 font-display text-[26px] leading-8">
+            {event.title}
+          </Text>
+          <Text style={{ color: theme.muted }} className="mt-1 font-sans text-sm">
+            Organiza {event.organizer_name}
+          </Text>
           <QuickFacts
-            color={section.color}
+            color={accentColor}
             facts={[
               { icon: 'calendar-outline', label: 'Fecha', value: format(start, "EEE d MMM", { locale: es }).replace('.', '') },
               { icon: 'time-outline', label: durationText(event.starts_at, event.ends_at), value: timeText(start) + '–' + timeText(new Date(event.ends_at)) },
@@ -99,15 +113,33 @@ export default function EventDetail() {
             {!event.is_free && <InfoRow icon="cash-outline" label="Costo" value={event.cost_note} />}
             <InfoRow icon="clipboard-outline" label="Requisitos" value={event.requirements} />
           </View>
-          <Text className="mt-3 font-sans leading-5 text-ink">{event.description}</Text>
+          <Text style={{ color: theme.text }} className="mt-3 font-sans leading-5">
+            {event.description}
+          </Text>
           <View className="mt-5 flex-row gap-3">
             {!isVirtual && (
-              <Pressable accessibilityRole="button" onPress={openMap} className="h-12 flex-1 flex-row items-center justify-center rounded-2xl border border-navy">
-                <Ionicons name="map-outline" size={18} color={colors.navy} />
-                <Text className="ml-2 font-medium text-sm text-navy">Ver ubicación</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={openMap}
+                style={{
+                  height: 48,
+                  flex: 1,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  borderRadius: 16,
+                  borderWidth: 1,
+                  borderColor: theme.navy,
+                  backgroundColor: theme.surface,
+                }}
+              >
+                <Ionicons name="map-outline" size={18} color={theme.navy} />
+                <Text style={{ color: theme.navy }} className="ml-2 font-medium text-sm">
+                  Ver ubicación
+                </Text>
               </Pressable>
             )}
-<FavoriteButton type="event" id={event.id} label />
+            <FavoriteButton type="event" id={event.id} label />
           </View>
           <ActionFeedback error={action.error} notice={action.notice} />
         </DetailSheet>

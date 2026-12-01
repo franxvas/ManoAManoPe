@@ -26,7 +26,7 @@ export default function AttendeesScreen() {
     return (
       <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Inscritos" showBack />
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
     );
   }
@@ -76,12 +76,17 @@ export default function AttendeesScreen() {
 }
 
 function AttendeeRow({ attendee, canMark, busy, onMark }: { attendee: Attendee; canMark: boolean; busy: boolean; onMark: (attended: boolean) => void }) {
+  const theme = useAppTheme();
   return (
     <View className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3">
       <Avatar name={attendee.name} size={42} />
       <View className="ml-3 flex-1">
-        <Text className="font-medium text-ink">{attendee.name}</Text>
-        <Text className="font-sans text-xs text-muted">Se inscribió {formatRelativeDate(attendee.created_at)}</Text>
+        <Text style={{ color: theme.text }} className="font-medium">
+          {attendee.name}
+        </Text>
+        <Text style={{ color: theme.muted }} className="font-sans text-xs">
+          Se inscribió {formatRelativeDate(attendee.created_at)}
+        </Text>
       </View>
       {canMark && (
         <View className="flex-row gap-2">
@@ -94,6 +99,7 @@ function AttendeeRow({ attendee, canMark, busy, onMark }: { attendee: Attendee; 
 }
 
 function AttendanceButton({ label, active, disabled, onPress }: { label: string; active: boolean; disabled: boolean; onPress: () => void }) {
+  const theme = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
@@ -102,7 +108,15 @@ function AttendanceButton({ label, active, disabled, onPress }: { label: string;
       onPress={onPress}
       className={`rounded-full border px-3 py-2 ${active ? 'border-navy bg-navy' : 'border-line dark:border-slate-700 bg-white dark:bg-slate-800'}`}
     >
-      <Text className={`font-medium text-xs ${active ? 'text-white' : 'text-navy'}`}>{label}</Text>
+      <Text
+        style={{
+          fontSize: 12,
+          fontWeight: '500',
+          color: active ? (theme.isDark ? '#0F172A' : '#FFFFFF') : theme.navy,
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }

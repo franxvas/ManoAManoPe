@@ -15,7 +15,13 @@ import { useAppStore } from '@/stores/app-store';
 import type { ListingStatus } from '@/types/domain';
 import { formatMoney, getListingAmount } from '@/utils/format';
 
-const statusLabels: Record<ListingStatus, string> = { draft: 'Borrador', published: 'Publicada', paused: 'Pausada', sold: 'Vendida', completed: 'Finalizada' };
+const statusLabels: Record<ListingStatus, string> = {
+  draft: 'Borrador',
+  published: 'Publicada',
+  paused: 'Pausada',
+  sold: 'Vendida',
+  completed: 'Finalizada',
+};
 
 export default function MyListingsScreen() {
   const colors = useThemeColors();
@@ -26,16 +32,47 @@ export default function MyListingsScreen() {
   const queryClient = useQueryClient();
   const localListings = useAppStore((state) => state.listings);
   const remote = useQuery({ queryKey: ['my-listings'], queryFn: fetchMyListings, enabled: isSupabaseConfigured });
-  const listings = (isSupabaseConfigured ? (remote.data ?? []) : localListings).filter((item) => item.ownerId === (profile?.id ?? localProfileId));
+  const listings = (isSupabaseConfigured ? (remote.data ?? []) : localListings).filter(
+    (item) => item.ownerId === (profile?.id ?? localProfileId),
+  );
   const updateStatus = useAppStore((state) => state.updateListingStatus);
   const deleteListing = useAppStore((state) => state.deleteListing);
-  const refresh = () => Promise.all([queryClient.invalidateQueries({ queryKey: ['my-listings'] }), queryClient.invalidateQueries({ queryKey: ['listings'] })]);
-  const runAction = async (id: string, action: () => Promise<void> | void) => { setBusyId(id); setActionError(''); try { await action(); } catch (error) { setActionError(error instanceof Error ? error.message : 'No se pudo actualizar la publicación.'); } finally { setBusyId(undefined); } };
-  const changeStatus = (id: string, status: ListingStatus) => runAction(id, async () => { if (isSupabaseConfigured) { await updateRemoteListingStatus(id, status); await refresh(); } else updateStatus(id, status); });
-  const removeListing = (id: string) => runAction(id, async () => { if (isSupabaseConfigured) { await deleteRemoteListing(id); await refresh(); } else deleteListing(id); });
-  const confirmDelete = (id: string, title: string) => Alert.alert('Eliminar publicación', `¿Seguro que deseas eliminar “${title}”?`, [
-    { text: 'Cancelar', style: 'cancel' }, { text: 'Eliminar', style: 'destructive', onPress: () => void removeListing(id) },
-  ]);
+  const refresh = () =>
+    Promise.all([
+      queryClient.invalidateQueries({ queryKey: ['my-listings'] }),
+      queryClient.invalidateQueries({ queryKey: ['listings'] }),
+    ]);
+  const runAction = async (id: string, action: () => Promise<void> | void) => {
+    setBusyId(id);
+    setActionError('');
+    try {
+      await action();
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : 'No se pudo actualizar la publicación.');
+    } finally {
+      setBusyId(undefined);
+    }
+  };
+  const changeStatus = (id: string, status: ListingStatus) =>
+    runAction(id, async () => {
+      if (isSupabaseConfigured) {
+        await updateRemoteListingStatus(id, status);
+        await refresh();
+      } else updateStatus(id, status);
+    });
+  const removeListing = (id: string) =>
+    runAction(id, async () => {
+      if (isSupabaseConfigured) {
+        await deleteRemoteListing(id);
+        await refresh();
+      } else deleteListing(id);
+    });
+  const confirmDelete = (id: string, title: string) =>
+    Alert.alert('Eliminar publicación', `¿Seguro que deseas eliminar “${title}”?`, [
+      { text: 'Cancelar', style: 'cancel' },
+      { text: 'Eliminar', style: 'destructive', onPress: () => void removeListing(id) },
+    ]);
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mis publicaciones" showBack />

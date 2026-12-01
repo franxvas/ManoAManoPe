@@ -10,6 +10,7 @@ import { useAuth } from '@/features/auth/auth-provider';
 export default function AccountScreen() {
   const colors = useThemeColors();
   const { session, backendReady } = useAuth();
+
   return (
     <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Cuenta y seguridad" showBack />

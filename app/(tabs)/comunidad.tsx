@@ -16,7 +16,11 @@ import {
   timeText,
   type CommunityEvent,
 } from "@/features/comunidad/eventos/model";
-import { sections, type SectionKey } from "@/features/comunidad/theme";
+import {
+  getSectionAccentColor,
+  sections,
+  type SectionKey,
+} from "@/features/comunidad/theme";
 import { isSupabaseConfigured } from "@/lib/supabase";
 
 const activity: {
@@ -117,7 +121,9 @@ export default function CommunityScreen() {
         </View>
 
         <View className="mb-3 mt-7 flex-row items-end justify-between">
-          <Text className="font-display text-xl text-navy">Próximamente</Text>
+          <Text style={{ color: theme.navy }} className="font-display text-xl">
+            Próximamente
+          </Text>
           <Pressable
             hitSlop={10}
             onPress={() => router.push("/comunidad/eventos")}
@@ -145,7 +151,10 @@ export default function CommunityScreen() {
           </ScrollView>
         )}
 
-        <Text className="mb-3 mt-7 font-display text-xl text-navy">
+        <Text
+          style={{ color: theme.navy }}
+          className="mb-3 mt-7 font-display text-xl"
+        >
           Tu actividad
         </Text>
         <View className="overflow-hidden rounded-2xl bg-white dark:bg-slate-800">
@@ -165,9 +174,11 @@ export default function CommunityScreen() {
                 <Ionicons name={item.icon} size={22} color={colors.navy} />
               </View>
               <View className="ml-3 flex-1">
-                <Text className="font-medium text-ink">{item.title}</Text>
+                <Text style={{ color: theme.text }} className="font-medium">
+                  {item.title}
+                </Text>
               </View>
-              <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+              <Ionicons name="chevron-forward" size={18} color={theme.muted} />
             </Pressable>
           ))}
         </View>
@@ -187,7 +198,11 @@ function SectionTile({
   section: SectionKey;
   count?: string;
 }) {
+  const theme = useAppTheme();
   const item = sections[section];
+  const accentColor = getSectionAccentColor(section, theme.isDark);
+  const isEmptyCount = Boolean(count?.startsWith("0 "));
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -197,16 +212,30 @@ function SectionTile({
     >
       <View>
         <View
-          className={`h-12 w-12 items-center justify-center rounded-2xl ${item.soft}`}
+          style={{
+            height: 48,
+            width: 48,
+            alignItems: "center",
+            justifyContent: "center",
+            borderRadius: 16,
+            backgroundColor: theme.isDark ? item.softDarkBg : "#F8FAFC",
+          }}
+          className={theme.isDark ? undefined : item.soft}
         >
-          <Ionicons name={item.icon} size={24} color={item.color} />
+          <Ionicons name={item.icon} size={24} color={accentColor} />
         </View>
-        <Text className="mt-3 font-display text-lg leading-6 text-navy">
+        <Text
+          style={{ color: theme.navy }}
+          className="mt-3 font-display text-lg leading-6"
+        >
           {item.title}
         </Text>
       </View>
       <Text
-        className={`mt-3 font-medium text-xs ${count?.startsWith("0 ") ? "text-muted" : item.text}`}
+        style={{
+          color: isEmptyCount ? theme.muted : accentColor,
+        }}
+        className="mt-3 font-medium text-xs"
       >
         {count ?? " "}
       </Text>
@@ -215,8 +244,13 @@ function SectionTile({
 }
 
 function UpcomingCard({ event }: { event: CommunityEvent }) {
+  const theme = useAppTheme();
   const start = new Date(event.starts_at);
-  const section = sections[event.kind === "workshop" ? "talleres" : "eventos"];
+  const sectionKey: SectionKey =
+    event.kind === "workshop" ? "talleres" : "eventos";
+  const section = sections[sectionKey];
+  const badgeColor = getSectionAccentColor(sectionKey, theme.isDark);
+
   return (
     <Pressable
       accessibilityRole="button"
@@ -230,21 +264,41 @@ function UpcomingCard({ event }: { event: CommunityEvent }) {
       className="w-64 flex-row rounded-2xl bg-white dark:bg-slate-800 p-3"
     >
       <View
-        className="h-16 w-14 items-center justify-center rounded-xl"
-        style={{ backgroundColor: section.color }}
+        style={{
+          height: 64,
+          width: 56,
+          alignItems: "center",
+          justifyContent: "center",
+          borderRadius: 12,
+          backgroundColor: badgeColor,
+        }}
       >
-        <Text className="font-display text-xl leading-6 text-white">
+        <Text
+          style={{ color: theme.isDark ? "#0F172A" : "#FFFFFF" }}
+          className="font-display text-xl leading-6"
+        >
           {start.getDate()}
         </Text>
-        <Text className="font-medium text-[10px] uppercase text-white">
+        <Text
+          style={{ color: theme.isDark ? "#0F172A" : "#FFFFFF" }}
+          className="font-medium text-[10px] uppercase"
+        >
           {format(start, "MMM", { locale: es }).replace(".", "")}
         </Text>
       </View>
       <View className="ml-3 flex-1 justify-center">
-        <Text numberOfLines={2} className="font-medium text-sm text-ink">
+        <Text
+          numberOfLines={2}
+          style={{ color: theme.text }}
+          className="font-medium text-sm"
+        >
           {event.title}
         </Text>
-        <Text numberOfLines={1} className="mt-1 font-sans text-xs text-muted">
+        <Text
+          numberOfLines={1}
+          style={{ color: theme.muted }}
+          className="mt-1 font-sans text-xs"
+        >
           {timeText(start)} · {event.place}
         </Text>
       </View>

@@ -1,13 +1,23 @@
 import type { Ionicons } from '@expo/vector-icons';
 import type { Href } from 'expo-router';
+import { useColorScheme } from 'react-native';
 
 export type SectionKey = 'donaciones' | 'adopciones' | 'eventos' | 'talleres';
 
+export type SectionConfig = {
+  title: string;
+  description: string;
+  icon: keyof typeof Ionicons.glyphMap;
+  color: string;
+  darkColor: string;
+  soft: string;
+  softDarkBg: string;
+  text: string;
+  href: Href;
+};
+
 // Cada sección tiene su color para reconocerla rápido en toda la app.
-export const sections: Record<
-  SectionKey,
-  { title: string; description: string; icon: keyof typeof Ionicons.glyphMap; color: string; soft: string; text: string; href: Href }
-> = {
+export const sections: Record<SectionKey, SectionConfig> = {
   donaciones: {
     title: 'Donaciones',
     description: 'Regala lo que ya no usas o pide algo que te sirva.',
@@ -45,3 +55,12 @@ export const sections: Record<
     href: '/comunidad/talleres',
   },
 };
+
+export function getSectionAccentColor(section: SectionKey, isDark: boolean): string {
+  return isDark ? sections[section].darkColor : sections[section].color;
+}
+
+export function useComunidadDark(): boolean {
+  const scheme = useColorScheme();
+  return scheme === 'dark';
+}

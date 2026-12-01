@@ -99,7 +99,7 @@ export default function AdoptionsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"
@@ -125,7 +125,7 @@ export default function AdoptionsScreen() {
           renderItem={({ item }) => (
             <CommunityCard
               section="adopciones"
-              saved={{ type: 'adoption', id: item.id }}
+              saved={{ type: "adoption", id: item.id }}
               photo={item.photos[0]}
               title={item.pet_name}
               subtitle={`${speciesLabels[item.species]} · ${item.age_text} · ${sizeLabels[item.size]}`}
