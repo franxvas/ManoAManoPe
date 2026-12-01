@@ -1,3 +1,27 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+:root {
+  --color-navy: 30 41 59;
+  --color-canvas: 250 250 250;
+  --color-ink: 15 23 42;
+  --color-muted: 100 116 139;
+  --color-line: 226 232 240;
+}
+
+.dark {
+  --color-navy: 226 232 240;
+  --color-canvas: 15 23 42;
+  --color-ink: 248 250 252;
+  --color-muted: 148 163 184;
+  --color-line: 51 65 85;
+}
+
+.dark .bg-white {
+  background-color: #1e293b;
+}
+
+.dark .bg-white\/95 {
+  background-color: rgba(30, 41, 59, 0.95);
+}
