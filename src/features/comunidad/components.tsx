@@ -77,7 +77,9 @@ export function ChoiceChips<T extends string>({
         {label}
       </Text>
       <View className="flex-row flex-wrap gap-2">
-        {(Object.keys(options) as T[]).map((key) => (
+        {(Object.keys(options) as T[]).map((key) => {
+          const selected = value === key;
+          return (
           <Pressable
             key={key}
             accessibilityRole="button"
@@ -85,9 +87,6 @@ export function ChoiceChips<T extends string>({
             onPress={() => onChange(key)}
             className={`rounded-full border px-4 py-2 ${value === key ? "border-brand bg-brand" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
           >
-            <Text
-              className={`font-medium text-xs ${value === key ? "text-white" : "text-navy"}`}
-            >
               <Text
                 style={{
                   fontSize: 12,

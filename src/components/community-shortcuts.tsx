@@ -37,24 +37,9 @@ export function CommunityShortcuts() {
           style={{ width: "45%" }}
         >
           <View className="flex-row items-start justify-between">
-            <Ionicons
-              name={item.icon}
-              size={25}
-              color={item.featured ? "#FFFFFF" : colors.navy}
-            />
-            <Ionicons
-              name="arrow-forward"
-              size={16}
-              color={item.featured ? "#E2E8F0" : colors.muted}
-            />
+            <Ionicons name={item.icon} size={25} color={iconAndTitleColor} />
+            <Ionicons name="arrow-forward" size={16} color={arrowColor} />
           </View>
-          <Text
-            className={`mt-5 font-medium text-sm ${item.featured ? "text-white" : "text-navy"}`}
-          >
-            <View className="flex-row items-start justify-between">
-              <Ionicons name={item.icon} size={25} color={iconAndTitleColor} />
-              <Ionicons name="arrow-forward" size={16} color={arrowColor} />
-            </View>
             <Text
               style={{ color: iconAndTitleColor }}
               className="mt-5 font-medium text-sm"
