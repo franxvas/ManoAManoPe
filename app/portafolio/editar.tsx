@@ -18,7 +18,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
 import { PrimaryButton } from "@/components/primary-button";
 import { FormField } from "@/components/form-field";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 import { useRequireAuth } from "@/hooks/use-require-auth";
 import { trustRpc } from "@/features/confianza/api";
@@ -26,6 +26,7 @@ import { readWorks, saveWork } from "@/features/portafolio/api";
 import { PhotoKind, validateWork } from "@/features/portafolio/model";
 import { isSupabaseConfigured } from "@/lib/supabase";
 export default function EditWork() {
+  const colors = useThemeColors();
   const authReady = useRequireAuth("/portafolio/editar");
   const { id } = useLocalSearchParams<{ id?: string }>();
   const { session } = useAuth();

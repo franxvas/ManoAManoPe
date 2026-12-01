@@ -6,7 +6,7 @@ import {
   type PressableProps,
 } from "react-native";
 
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 interface Props extends PressableProps {
   label: string;
@@ -22,6 +22,7 @@ export function PrimaryButton({
   className = "",
   ...props
 }: Props) {
+  const colors = useThemeColors();
   const isDark = useColorScheme() === "dark";
   const backgrounds =
     variant === "primary"

@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FavoriteButton } from '@/features/guardados/favorite-button';
 import { ActionFeedback, DetailSheet, InfoRow, OwnerCard, PhotoGallery, QuickFacts, StatusBadge } from '@/features/comunidad/components';
@@ -18,6 +18,7 @@ import { sections } from '@/features/comunidad/theme';
 import { useCommunityAction } from '@/features/comunidad/use-action';
 
 export default function DonationDetail() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const query = useQuery({ queryKey: ['donation', id], queryFn: () => fetchDonation(id) });
@@ -33,7 +34,7 @@ export default function DonationDetail() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Donación" showBack />
       {query.isLoading ? (
         <ActivityIndicator className="mt-10" color={colors.red} />
@@ -65,7 +66,7 @@ export default function DonationDetail() {
           </DetailSheet>
           <DonationRequestsPanel donation={donation} userId={session?.user.id} />
           {isOwner && (
-            <View className="mt-3 gap-3 bg-white p-5">
+            <View className="mt-3 gap-3 bg-white dark:bg-slate-800 p-5">
               <PrimaryButton variant="outline" label="Editar donación" onPress={() => router.push({ pathname: '/comunidad/donaciones/nueva', params: { id } })} />
               {donation.status === 'available' && <PrimaryButton variant="outline" label="Retirar publicación" loading={action.busy} onPress={() => void remove()} />}
               <ActionFeedback error={action.error} notice={action.notice} />

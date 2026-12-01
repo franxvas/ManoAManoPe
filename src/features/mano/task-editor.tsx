@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { Pressable, Text, TextInput, View } from 'react-native';
 
 export function TaskEditor({
@@ -7,6 +8,7 @@ export function TaskEditor({
   value: string;
   onChange: (value: string) => void;
 }) {
+  const theme = useThemeColors();
   const rows = value
     ? value.split('\n').map((line) => {
         const [title, amount] = line.split('|');
@@ -29,10 +31,10 @@ export function TaskEditor({
   }
   return (
     <View style={{ marginVertical: 12 }}>
-      <Text style={{ fontWeight: '700', color: '#0b2d5d' }}>
+      <Text className="text-ink" style={{ fontWeight: '700', color: theme.navy }}>
         Tareas del proyecto
       </Text>
-      <Text style={{ color: '#6b7280', marginVertical: 6 }}>
+      <Text className="text-ink" style={{ color: theme.muted, marginVertical: 6 }}>
         Cada tarea tendrá sus propias propuestas y una persona seleccionada.
       </Text>
       {rows.map((row, i) => (
@@ -41,20 +43,20 @@ export function TaskEditor({
           style={{
             padding: 12,
             borderWidth: 1,
-            borderColor: '#d1d5db',
+            borderColor: theme.border,
             borderRadius: 12,
             marginBottom: 10,
           }}
         >
-          <Text>Tarea {i + 1}</Text>
-          <TextInput
+          <Text className="text-ink">Tarea {i + 1}</Text>
+          <TextInput placeholderTextColor={theme.muted} className="text-ink"
             accessibilityLabel={`Nombre de tarea ${i + 1}`}
             value={row.title}
             onChangeText={(text) => update(i, 'title', text)}
             placeholder="Ej. Fotografía"
-            style={{ padding: 10, borderBottomWidth: 1, borderColor: '#ddd' }}
+            style={{ padding: 10, borderBottomWidth: 1, borderColor: theme.border }}
           />
-          <TextInput
+          <TextInput placeholderTextColor={theme.muted} className="text-ink"
             accessibilityLabel={`Presupuesto de tarea ${i + 1}`}
             value={row.amount}
             onChangeText={(text) => update(i, 'amount', text)}
@@ -74,7 +76,7 @@ export function TaskEditor({
                 )
               }
             >
-              <Text style={{ color: '#b91c1c', padding: 8 }}>Quitar tarea</Text>
+              <Text className="text-ink" style={{ color: theme.danger, padding: 8 }}>Quitar tarea</Text>
             </Pressable>
           )}
         </View>
@@ -91,7 +93,7 @@ export function TaskEditor({
             )
           }
         >
-          <Text style={{ color: '#0b2d5d', fontWeight: '700', padding: 10 }}>
+          <Text className="text-ink" style={{ color: theme.navy, fontWeight: '700', padding: 10 }}>
             + Añadir tarea
           </Text>
         </Pressable>

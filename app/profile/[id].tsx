@@ -19,7 +19,7 @@ import { ListingCard } from '@/components/listing-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { StarRating } from '@/components/star-rating';
 import { VerifiedBadge } from '@/components/verified-badge';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { demoListings, demoProfile } from '@/constants/demo';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { fetchListingsByOwner } from '@/services/listings';
@@ -33,7 +33,7 @@ function communityRoute(item: MyPublication): Href {
 
 function Stat({ value, label, last = false }: { value: string; label: string; last?: boolean }) {
   return (
-    <View className={`flex-1 items-center ${last ? '' : 'border-r border-line'}`}>
+    <View className={`flex-1 items-center ${last ? '' : 'border-r border-line dark:border-slate-700'}`}>
       <Text className="font-display text-xl text-navy dark:text-slate-100">{value}</Text>
       <Text className="mt-0.5 text-[11px] text-muted dark:text-slate-400">{label}</Text>
     </View>
@@ -41,6 +41,7 @@ function Stat({ value, label, last = false }: { value: string; label: string; la
 }
 
 export default function PublicProfileScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const remoteProfile = useQuery({ queryKey: ['public-profile', id], queryFn: () => fetchPublicProfile(id), enabled: isSupabaseConfigured && Boolean(id) });
   const remoteListings = useQuery({ queryKey: ['public-profile-listings', id], queryFn: () => fetchListingsByOwner(id), enabled: isSupabaseConfigured && Boolean(id) });
@@ -61,7 +62,7 @@ export default function PublicProfileScreen() {
         columnWrapperClassName="gap-3"
         contentContainerClassName="pb-10"
         ListHeaderComponent={<>
-          <View className="h-36 bg-navy">{Boolean(profile.coverUrl) && <Image source={{ uri: profile.coverUrl }} className="h-full w-full opacity-75" contentFit="cover" />}</View>
+          <View className="h-36 bg-navy dark:bg-slate-700">{Boolean(profile.coverUrl) && <Image source={{ uri: profile.coverUrl }} className="h-full w-full opacity-75" contentFit="cover" />}</View>
           <View className="border-b border-line bg-white px-5 pb-6 dark:bg-slate-800 dark:border-slate-700">
             <View className="-mt-11 self-start rounded-full border-4 border-white dark:border-slate-900"><Avatar uri={profile.avatarUrl} name={profile.displayName} size={88} /></View>
             <View className="mt-3 flex-row items-center"><Text className="font-display text-2xl text-navy dark:text-slate-100">{profile.displayName}</Text>{profile.verified && <VerifiedBadge size={22} />}</View>

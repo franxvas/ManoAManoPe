@@ -8,18 +8,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { fetchAdoption, saveAdoption } from '@/features/comunidad/adopciones/api';
 import { photoUrl } from '@/features/comunidad/api';
 import { ChoiceChips, PhotoPicker, type Photo } from '@/features/comunidad/components';
 import { sizeLabels, speciesLabels, validateAdoption, type Adoption } from '@/features/comunidad/adopciones/model';
 
 export default function AdoptionFormScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useQuery({ queryKey: ['adoption', id], queryFn: () => fetchAdoption(id!), enabled: Boolean(id) });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={id ? 'Editar ficha' : 'Dar en adopción'} showBack />
       {id && existing.isLoading ? <ActivityIndicator className="mt-10" color={colors.red} /> : <AdoptionForm id={id} adoption={existing.data ?? undefined} />}
     </SafeAreaView>
@@ -71,7 +72,7 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
         <FormField label="Condiciones de adopción" value={conditions} onChangeText={setConditions} maxLength={1000} multiline placeholder="Ej. Casa con espacio, compromiso de esterilizar" />
         <ZonePicker value={zone} onChange={setZone}/>
         <PhotoPicker photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
-        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand">{error}</Text>}
+        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand dark:text-rose-300">{error}</Text>}
         <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar ficha'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>

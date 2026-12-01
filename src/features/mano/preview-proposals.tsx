@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useEffect, useState } from 'react';
 import { Pressable, Text, TextInput, View } from 'react-native';
@@ -39,17 +40,11 @@ const button = {
   borderRadius: 9,
   marginTop: 8,
 } as const;
-const input = {
-  borderWidth: 1,
-  borderColor: '#d1d5db',
-  borderRadius: 8,
-  padding: 9,
-  marginTop: 6,
-} as const;
+
 function Btn({ text, onPress }: { text: string; onPress: () => void }) {
   return (
     <Pressable style={button} onPress={onPress}>
-      <Text style={{ color: 'white', textAlign: 'center' }}>{text}</Text>
+      <Text className="text-ink" style={{ color: 'white', textAlign: 'center' }}>{text}</Text>
     </Pressable>
   );
 }
@@ -62,10 +57,19 @@ function Field({
   value: string;
   change: (s: string) => void;
 }) {
+  const theme = useThemeColors();
+  const input = {
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 8,
+    padding: 9,
+    marginTop: 6,
+  } as const;
+
   return (
     <View style={{ marginTop: 8 }}>
-      <Text>{label}</Text>
-      <TextInput
+      <Text className="text-ink">{label}</Text>
+      <TextInput placeholderTextColor={theme.muted} className="text-ink"
         accessibilityLabel={label}
         style={input}
         value={value}
@@ -83,6 +87,7 @@ export function PreviewProposals({
   isRepair: boolean;
   tasks: Task[];
 }) {
+  const theme = useThemeColors();
   const key = `mano-preview-quotes-${requestId}`;
   const [quotes, setQuotes] = useState<Quote[]>([]);
   const [selected, setSelected] = useState(tasks[0]?.id ?? 'main');
@@ -235,22 +240,22 @@ export function PreviewProposals({
   return (
     <View
       style={{
-        backgroundColor: 'white',
+        backgroundColor: theme.surface,
         padding: 16,
         borderRadius: 18,
         marginBottom: 12,
       }}
     >
-      <Text style={{ fontSize: 20, fontWeight: '700', color: '#0b2d5d' }}>
+      <Text className="text-ink" style={{ fontSize: 20, fontWeight: '700', color: theme.navy }}>
         Propuestas · demostración
       </Text>
-      <Text
+      <Text className="text-ink"
         accessibilityRole="alert"
-        style={{ color: '#b91c1c', marginVertical: 6 }}
+        style={{ color: theme.danger, marginVertical: 6 }}
       >
         {feedback}
       </Text>
-      <Text style={{ color: '#6b7280', marginTop: 6 }}>
+      <Text className="text-ink" style={{ color: theme.muted, marginTop: 6 }}>
         Simula ambos roles en este dispositivo. Los datos no se envían a otros
         usuarios.
       </Text>
@@ -263,22 +268,22 @@ export function PreviewProposals({
               padding: 9,
               marginTop: 8,
               borderRadius: 10,
-              backgroundColor: role === r ? '#0b2d5d' : '#edf1f7',
+              backgroundColor: role === r ? '#0b2d5d' : theme.soft,
             }}
           >
-            <Text style={{ color: role === r ? 'white' : '#0b2d5d' }}>{r}</Text>
+            <Text className="text-ink" style={{ color: role === r ? 'white' : theme.navy }}>{r}</Text>
           </Pressable>
         ))}
       </View>
       {tasks.length > 0 && (
         <View style={{ marginTop: 10 }}>
-          <Text>Tarea seleccionada:</Text>
+          <Text className="text-ink">Tarea seleccionada:</Text>
           {tasks.map((t) => (
             <Pressable key={t.id} onPress={() => setSelected(t.id)}>
-              <Text
+              <Text className="text-ink"
                 style={{
                   padding: 8,
-                  color: selected === t.id ? '#d7192d' : '#0b2d5d',
+                  color: selected === t.id ? theme.danger : theme.navy,
                 }}
               >
                 {selected === t.id ? '●' : '○'} {t.title}
@@ -293,7 +298,7 @@ export function PreviewProposals({
             (x) => x.task === t.id && x.status === 'Aceptada',
           );
           return (
-            <Text key={t.id}>
+            <Text className="text-ink" key={t.id}>
               {t.title}:{' '}
               {
                 progressLabels[
@@ -306,7 +311,7 @@ export function PreviewProposals({
           );
         })}
         {tasks.length > 1 && (
-          <Text style={{ fontWeight: '700' }}>
+          <Text className="text-ink" style={{ fontWeight: '700' }}>
             Proyecto:{' '}
             {isProjectFinished(
               tasks.map((t) => {
@@ -338,17 +343,17 @@ export function PreviewProposals({
           <Field label="Nombre del trabajador demo" value={worker} change={W} />
           {isRepair && (
             <View style={{ marginTop: 10 }}>
-              <Text>Tipo de presupuesto:</Text>
+              <Text className="text-ink">Tipo de presupuesto:</Text>
               {[
                 'Revisión o diagnóstico',
                 'Presupuesto estimado',
                 'Presupuesto definido',
               ].map((x) => (
                 <Pressable key={x} onPress={() => K(x)}>
-                  <Text
+                  <Text className="text-ink"
                     style={{
                       padding: 6,
-                      color: kind === x ? '#d7192d' : '#0b2d5d',
+                      color: kind === x ? theme.danger : theme.navy,
                     }}
                   >
                     {kind === x ? '●' : '○'} {x}
@@ -397,19 +402,19 @@ export function PreviewProposals({
               marginTop: 12,
             }}
           >
-            <Text style={{ fontWeight: '700', color: '#0b2d5d' }}>
+            <Text className="text-ink" style={{ fontWeight: '700', color: theme.navy }}>
               {q.worker} · {q.status}
             </Text>
-            <Text>
+            <Text className="text-ink">
               {q.kind}: {q.price}
             </Text>
-            <Text>Alcance: {q.scope}</Text>
-            <Text>
+            <Text className="text-ink">Alcance: {q.scope}</Text>
+            <Text className="text-ink">
               Tiempo: {q.duration} · Inicio: {q.start}
             </Text>
-            <Text>Materiales: {q.materials}</Text>
-            {!!q.inspection && <Text>Revisión: {q.inspection}</Text>}
-            {!!q.note && <Text>Observación: {q.note}</Text>}
+            <Text className="text-ink">Materiales: {q.materials}</Text>
+            {!!q.inspection && <Text className="text-ink">Revisión: {q.inspection}</Text>}
+            {!!q.note && <Text className="text-ink">Observación: {q.note}</Text>}
             {role === 'Solicitante' &&
               !cancelled.includes(selected) &&
               q.status === 'Pendiente' && (
@@ -512,7 +517,7 @@ export function PreviewProposals({
                   )}
                 {q.revision && (
                   <>
-                    <Text style={{ marginTop: 8 }}>
+                    <Text className="text-ink" style={{ marginTop: 8 }}>
                       Actualización: {q.revision.price} · {q.revision.scope} ·{' '}
                       {q.revision.status}
                     </Text>
@@ -561,7 +566,7 @@ export function PreviewProposals({
                       )}
                   </>
                 )}
-                <Text style={{ marginTop: 10, fontWeight: '700' }}>
+                <Text className="text-ink" style={{ marginTop: 10, fontWeight: '700' }}>
                   {progressLabels[q.progress ?? 'in_progress']}
                 </Text>
                 {role === 'Trabajador' &&
@@ -610,15 +615,15 @@ export function PreviewProposals({
                     </>
                   )}{' '}
                 {!!q.rating && (
-                  <Text>
+                  <Text className="text-ink">
                     Calificación: {q.rating}/5 · {q.review}
                   </Text>
                 )}
-                <Text style={{ fontWeight: '700', marginTop: 10 }}>
+                <Text className="text-ink" style={{ fontWeight: '700', marginTop: 10 }}>
                   Conversación vinculada
                 </Text>
                 {q.messages.map((m, i) => (
-                  <Text key={i}>{m}</Text>
+                  <Text className="text-ink" key={i}>{m}</Text>
                 ))}
                 <Field
                   label="Mensaje de demostración"

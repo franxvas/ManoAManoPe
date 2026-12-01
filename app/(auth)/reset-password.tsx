@@ -55,9 +55,9 @@ export default function ResetPasswordScreen() {
   });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Nueva contraseña" showBack backFallback="/(auth)/welcome" />
-      <View className="m-6 rounded-3xl bg-white p-6">
+      <View className="m-6 rounded-3xl bg-white dark:bg-slate-800 p-6">
         <Text className="font-display text-3xl text-navy">Nueva contraseña</Text>
         <Text className="mb-7 mt-2 font-sans text-muted">
           Elige una contraseña segura para tu cuenta.
@@ -89,7 +89,7 @@ export default function ResetPasswordScreen() {
           )}
         />
         {errors.root?.message && (
-          <Text className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-brand">
+          <Text className="mb-4 rounded-xl bg-red-50 dark:bg-rose-950 p-3 text-sm text-brand dark:text-rose-300">
             {errors.root.message}
           </Text>
         )}

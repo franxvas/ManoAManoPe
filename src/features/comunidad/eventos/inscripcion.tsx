@@ -19,7 +19,7 @@ export function RegistrationPanel({ event, userId }: { event: CommunityEvent; us
 
   if (!event.requires_registration) {
     return (
-      <View className="mt-3 bg-white p-5">
+      <View className="mt-3 bg-white dark:bg-slate-800 p-5">
         <Text className="font-medium text-ink">No necesita inscripción</Text>
         <Text className="mt-1 font-sans text-sm text-muted">{finished ? 'Este evento ya finalizó.' : 'Solo acércate en el horario indicado.'}</Text>
       </View>
@@ -27,9 +27,9 @@ export function RegistrationPanel({ event, userId }: { event: CommunityEvent; us
   }
 
   return (
-    <View className="mt-3 bg-white p-5">
+    <View className="mt-3 bg-white dark:bg-slate-800 p-5">
       <Text className="font-display text-xl text-navy">Inscripción</Text>
-      <Text className={`mt-1 font-medium text-sm ${seats.full ? 'text-brand' : 'text-success'}`}>{seats.text}</Text>
+      <Text className={`mt-1 font-medium text-sm ${seats.full ? 'text-brand dark:text-rose-300' : 'text-success dark:text-emerald-300'}`}>{seats.text}</Text>
       {finished ? (
         <Text className="mt-3 font-sans text-sm text-muted">Este evento ya finalizó. Estar inscrito no significa que se haya asistido.</Text>
       ) : event.organizer_id === userId ? (

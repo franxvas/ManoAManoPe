@@ -1,8 +1,7 @@
-import { useColorScheme } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { Text, View } from "react-native";
+import { Text, View, useColorScheme } from "react-native";
 
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export function EmptyState({
   icon = "search-outline",
@@ -13,6 +12,7 @@ export function EmptyState({
   title: string;
   description: string;
 }) {
+  const colors = useThemeColors();
   const isDark = useColorScheme() === "dark";
   return (
     <View className="items-center px-8 py-10">

@@ -1,7 +1,7 @@
 import { useColorScheme } from "react-native";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export function FormField({
   label,
@@ -9,6 +9,7 @@ export function FormField({
   multiline,
   ...props
 }: TextInputProps & { label: string; error?: string }) {
+  const colors = useThemeColors();
   const isDark = useColorScheme() === "dark";
   return (
     <View className="mb-4">

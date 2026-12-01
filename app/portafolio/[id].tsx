@@ -9,8 +9,9 @@ import { ScreenHeader } from "@/components/screen-header";
 import { PrimaryButton } from "@/components/primary-button";
 import { useAuth } from "@/features/auth/auth-provider";
 import { readWorks, removeWork } from "@/features/portafolio/api";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 export default function WorkDetail() {
+  const colors = useThemeColors();
   const { id, ownerId } = useLocalSearchParams<{
     id: string;
     ownerId: string;
@@ -86,7 +87,7 @@ export default function WorkDetail() {
             <Text className="text-muted dark:text-slate-400">
               {work.category} · {work.completed_month.slice(0, 7)}
             </Text>
-            <Text className={work.confirmed ? "text-success" : "text-muted"}>
+            <Text className={work.confirmed ? "text-success dark:text-emerald-300" : "text-muted"}>
               {work.confirmed
                 ? "Servicio confirmado en la app"
                 : "Trabajo añadido al portafolio"}

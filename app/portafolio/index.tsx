@@ -16,8 +16,9 @@ import { EmptyState } from "@/components/empty-state";
 import { useAuth } from "@/features/auth/auth-provider";
 import { readWorks } from "@/features/portafolio/api";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 export default function PortfolioList() {
+  const colors = useThemeColors();
   const { ownerId } = useLocalSearchParams<{ ownerId?: string }>();
   const { session } = useAuth();
   const owner = ownerId ?? session?.user.id;
@@ -99,7 +100,7 @@ export default function PortfolioList() {
                 {!item.visible ? " · Solo tú puedes verlo" : ""}
               </Text>
               <Text
-                className={`mt-2 text-xs ${item.confirmed ? "text-success" : "text-muted"}`}
+                className={`mt-2 text-xs ${item.confirmed ? "text-success dark:text-emerald-300" : "text-muted"}`}
               >
                 {item.confirmed
                   ? "Servicio confirmado en la app"

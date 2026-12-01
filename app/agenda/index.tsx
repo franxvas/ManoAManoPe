@@ -63,7 +63,7 @@ export default function Agenda() {
   };
   if (!authReady) return null;
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Agenda" showBack />
       <ScrollView
         contentContainerClassName="p-5 gap-4 pb-12"
@@ -81,10 +81,10 @@ export default function Agenda() {
           />
         ) : (
           <>
-            {query.isLoading && <Text>Cargando agenda…</Text>}
+            {query.isLoading && <Text className="text-ink">Cargando agenda…</Text>}
             {(query.isError || !!error) && (
               <View>
-                <Text className="mb-3 text-brand">
+                <Text className="mb-3 text-brand dark:text-rose-300">
                   {error || errorMessage(query.error)}
                 </Text>
                 <PrimaryButton
@@ -144,7 +144,7 @@ export default function Agenda() {
                     }
                   />
                 </Disclosure>
-                <View className="rounded-2xl bg-white p-4">
+                <View className="rounded-2xl bg-white dark:bg-slate-800 p-4">
                   <Text className="mb-3 font-display text-xl text-navy">
                     Horarios disponibles
                   </Text>
@@ -162,7 +162,7 @@ export default function Agenda() {
                     .map((s) => (
                       <View
                         key={s.id}
-                        className="mb-3 gap-2 border-t border-line pt-3"
+                        className="mb-3 gap-2 border-t border-line dark:border-slate-700 pt-3"
                       >
                         <Text className="text-navy">{label(s.id)}</Text>
                         <PrimaryButton
@@ -206,11 +206,11 @@ export default function Agenda() {
                       }),
                     );
                   return (
-                    <View key={b.id} className="gap-3 rounded-2xl bg-white p-4">
+                    <View key={b.id} className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-4">
                       <Text className="font-medium text-navy">
                         {label(b.slot_id)}
                       </Text>
-                      <Text>
+                      <Text className="text-ink">
                         {status[b.status]} · {b.note}
                       </Text>
                       {b.status === "pending" && s?.owner_id === user && (
@@ -263,7 +263,7 @@ export default function Agenda() {
                           )}
                           {!!b.proposed_slot_id && (
                             <>
-                              <Text>
+                              <Text className="text-ink">
                                 Cambio propuesto: {label(b.proposed_slot_id)}.
                                 La cita original sigue vigente hasta su
                                 aceptación.

@@ -42,7 +42,18 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export default function EditProfileScreen() {
-  const { profile, updateProfile } = useProfile();
+  const { profile, updateProfile, isError, refresh } = useProfile();
+  if (isError && !profile) {
+    return (
+      <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
+        <ScreenHeader title="Editar perfil" showBack backFallback="/(tabs)/profile" />
+        <View className="gap-4 p-5">
+          <Text accessibilityRole="alert" className="text-ink">No pudimos cargar tu perfil. Revisa tu conexión.</Text>
+          <PrimaryButton label="Reintentar" onPress={() => void refresh()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   if (!profile)
     return (
       <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900">
@@ -131,7 +142,7 @@ function EditProfileForm({
               />
             ) : null}
             <View className="absolute inset-0 items-center justify-center">
-              <Text className="rounded-full bg-white/90 px-4 py-2 font-medium text-xs text-navy dark:text-slate-100">
+              <Text className="rounded-full bg-white/90 dark:bg-slate-800/90 px-4 py-2 font-medium text-xs text-navy dark:text-slate-100">
                 Cambiar portada
               </Text>
             </View>

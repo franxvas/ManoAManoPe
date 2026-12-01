@@ -15,11 +15,12 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenHeader } from "@/components/screen-header";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { trustRpc } from "@/features/confianza/api";
 import { submitRemoteReview } from "@/services/social";
 export default function ReviewScreen() {
+  const colors = useThemeColors();
   const { conversationId } = useLocalSearchParams<{ conversationId: string }>();
   const cache = useQueryClient();
   const lock = useRef(false);
@@ -80,7 +81,7 @@ export default function ReviewScreen() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Reseña del trato" showBack />
       <KeyboardAvoidingView
         className="flex-1"
@@ -99,7 +100,7 @@ export default function ReviewScreen() {
             <ActivityIndicator color={colors.red} />
           ) : context.isError ? (
             <>
-              <Text accessibilityRole="alert" className="text-brand">
+              <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
                 {context.error.message}
               </Text>
               <PrimaryButton
@@ -108,7 +109,7 @@ export default function ReviewScreen() {
               />
             </>
           ) : done || context.data?.reviewed ? (
-            <View className="items-center gap-3 rounded-2xl bg-white p-6">
+            <View className="items-center gap-3 rounded-2xl bg-white dark:bg-slate-800 p-6">
               <Ionicons name="checkmark-circle" size={56} color={colors.success} />
               <Text className="font-display text-xl text-navy">¡Gracias por tu reseña!</Text>
               <Text className="text-center text-sm text-muted">
@@ -126,7 +127,7 @@ export default function ReviewScreen() {
               deben confirmar la finalización con código.
             </Text>
           ) : (
-            <View className="rounded-2xl bg-white p-4 gap-4">
+            <View className="rounded-2xl bg-white dark:bg-slate-800 p-4 gap-4">
               <Text className="font-display text-xl text-navy">
                 ¿Cómo fue tu experiencia?
               </Text>
@@ -162,7 +163,7 @@ export default function ReviewScreen() {
                 maxLength={1000}
                 placeholder="Comentario opcional"
                 textAlignVertical="top"
-                className="min-h-32 rounded-xl border border-line p-4 text-ink"
+                className="min-h-32 rounded-xl border border-line dark:border-slate-700 p-4 text-ink"
               />
               <Text className="text-xs text-muted">{comment.length}/1000</Text>
               <PrimaryButton
@@ -173,7 +174,7 @@ export default function ReviewScreen() {
             </View>
           )}
           {Boolean(error) && (
-            <Text accessibilityRole="alert" className="text-brand">
+            <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
               {error}
             </Text>
           )}

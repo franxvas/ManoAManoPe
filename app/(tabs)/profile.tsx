@@ -15,7 +15,7 @@ import { Avatar } from "@/components/avatar";
 import { ScreenHeader } from "@/components/screen-header";
 import { StarRating } from "@/components/star-rating";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 import { useListings } from "@/hooks/use-listings";
 import { useProfile } from "@/hooks/use-profile";
@@ -64,6 +64,7 @@ const menuItems: {
 ];
 
 export default function ProfileScreen() {
+  const colors = useThemeColors();
   const { profile, isError, refresh } = useProfile();
 
   const { listings: allListings } = useListings("", undefined, false);
@@ -147,7 +148,7 @@ export default function ProfileScreen() {
       >
         <ScreenHeader title="Perfil" />
 
-        <View className="relative mx-5 h-28 overflow-hidden rounded-3xl bg-navy">
+        <View className="relative mx-5 h-36 overflow-hidden rounded-t-3xl bg-navy dark:bg-slate-700">
           {Boolean(profile.coverUrl) && (
             <Image
               source={{ uri: profile.coverUrl }}
@@ -169,7 +170,7 @@ export default function ProfileScreen() {
 
             <Pressable
               onPress={() => router.push("/profile/edit")}
-              className="mb-2 rounded-full border border-navy px-4 py-2"
+              className="mb-2 rounded-full border border-line bg-canvas px-4 py-2 dark:border-slate-600 dark:bg-slate-900"
             >
               <Text className="font-medium text-xs text-navy dark:text-slate-100">
                 Editar perfil
@@ -271,7 +272,7 @@ function Stat({
 }) {
   return (
     <View
-      className={`flex-1 items-center ${last ? "" : "border-r border-line"}`}
+      className={`flex-1 items-center ${last ? "" : "border-r border-line dark:border-slate-700"}`}
     >
       <Text className="font-display text-xl text-navy dark:text-slate-100">{value}</Text>
 

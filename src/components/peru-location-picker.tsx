@@ -137,7 +137,7 @@ export function PeruLocationPicker({
         </>
       )}
       {(query.isError || !!error) && (
-        <Text accessibilityRole="alert" className="mt-2 text-sm text-brand">
+        <Text accessibilityRole="alert" className="mt-2 text-sm text-brand dark:text-rose-300">
           {error || errorMessage(query.error)}
         </Text>
       )}

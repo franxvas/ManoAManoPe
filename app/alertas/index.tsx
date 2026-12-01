@@ -53,7 +53,7 @@ export default function Alerts() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mis alertas" showBack />
       <ScrollView contentContainerClassName="p-5 gap-4 pb-12">
         {!session ? (
@@ -72,11 +72,11 @@ export default function Alerts() {
               Coincidencias de tus búsquedas guardadas.
             </Text>
             {(!!error || query.isError) && (
-              <Text className="text-brand">
+              <Text className="text-brand dark:text-rose-300">
                 {error || errorMessage(query.error)}
               </Text>
             )}
-            {query.isLoading && <Text>Cargando alertas…</Text>}
+            {query.isLoading && <Text className="text-ink">Cargando alertas…</Text>}
             {query.isError && (
               <PrimaryButton
                 label="Reintentar"
@@ -90,11 +90,11 @@ export default function Alerts() {
               />
             )}
             {query.data?.map((s) => (
-              <View key={s.id} className="gap-3 rounded-2xl bg-white p-4">
+              <View key={s.id} className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-4">
                 <Text className="font-display text-xl text-navy">
                   {s.query || "Publicaciones cercanas"}
                 </Text>
-                <Text>
+                <Text className="text-ink">
                   {s.active ? "Activa" : "Pausada"} · {s.radius_km} km ·{" "}
                   {s.max_price == null
                     ? "Cualquier precio"

@@ -14,10 +14,11 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
 import { PrimaryButton } from "@/components/primary-button";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { ConfirmationState, trustRpc } from "@/features/confianza/api";
 import { isSupabaseConfigured } from "@/lib/supabase";
 export default function ConfirmationScreen() {
+  const colors = useThemeColors();
   const { conversationId } = useLocalSearchParams<{ conversationId: string }>();
   const cache = useQueryClient();
   const lock = useRef(false);
@@ -94,7 +95,7 @@ export default function ConfirmationScreen() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={product ? "Confirmar entrega" : "Confirmar servicio"} showBack />
       <KeyboardAvoidingView
         className="flex-1"
@@ -106,7 +107,7 @@ export default function ConfirmationScreen() {
         >
           {state.data && <Steps current={step} product={product} />}
           {state.data && step < 3 && (
-            <View className="flex-row gap-3 rounded-2xl bg-red-50 p-4">
+            <View className="flex-row gap-3 rounded-2xl bg-red-50 dark:bg-rose-950 p-4">
               <Ionicons name="information-circle-outline" size={22} color={colors.red} />
               <Text className="flex-1 font-sans text-sm leading-5 text-ink">{hint}</Text>
             </View>
@@ -120,7 +121,7 @@ export default function ConfirmationScreen() {
             <ActivityIndicator color={colors.red} />
           ) : state.isError ? (
             <>
-              <Text accessibilityRole="alert" className="text-brand">
+              <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
                 {state.error.message}
               </Text>
               <PrimaryButton
@@ -130,7 +131,7 @@ export default function ConfirmationScreen() {
             </>
           ) : (
             state.data && (
-              <View className="gap-4 rounded-2xl bg-white p-5">
+              <View className="gap-4 rounded-2xl bg-white dark:bg-slate-800 p-5">
                 <Text className="font-medium text-navy">
                   {state.data.status === "confirmed"
                     ? product ? "Entrega confirmada" : "Servicio confirmado"
@@ -140,7 +141,7 @@ export default function ConfirmationScreen() {
                 </Text>
                 {state.data.status === "confirmed" ? (
                   <>
-                    <Text className="text-success">
+                    <Text className="text-success dark:text-emerald-300">
                       ¡Listo! Ahora califica {product ? "el producto" : "el servicio"} con estrellas y deja tu reseña.
                     </Text>
                     <PrimaryButton
@@ -171,7 +172,7 @@ export default function ConfirmationScreen() {
                           maxLength={6}
                           placeholder="000000"
                           placeholderTextColor={colors.muted}
-                          className="h-16 rounded-xl border border-line px-4 text-center font-display text-3xl tracking-widest text-ink"
+                          className="h-16 rounded-xl border border-line dark:border-slate-700 px-4 text-center font-display text-3xl tracking-widest text-ink"
                         />
                         <PrimaryButton
                           label="Confirmar con código"
@@ -202,11 +203,11 @@ export default function ConfirmationScreen() {
                         />
                         {issued && (
                           <>
-                            <View className="items-center rounded-2xl border-2 border-dashed border-brand bg-red-50 py-5">
+                            <View className="items-center rounded-2xl border-2 border-dashed border-brand bg-red-50 dark:bg-rose-950 py-5">
                               <Text className="font-sans text-xs text-muted">Muestra este código al vendedor</Text>
                               <Text
                                 selectable
-                                className="mt-1 font-display text-5xl tracking-widest text-brand"
+                                className="mt-1 font-display text-5xl tracking-widest text-brand dark:text-rose-300"
                               >
                                 {issued.code}
                               </Text>
@@ -230,7 +231,7 @@ export default function ConfirmationScreen() {
             )
           )}
           {Boolean(error) && (
-            <Text accessibilityRole="alert" className="text-brand">
+            <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
               {error}
             </Text>
           )}
@@ -244,7 +245,7 @@ export default function ConfirmationScreen() {
 function Steps({ current, product }: { current: number; product: boolean }) {
   const steps = [product ? "Entrega" : "Servicio", "Código", "Reseña"];
   return (
-    <View className="flex-row items-center rounded-2xl bg-white p-4">
+    <View className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-4">
       {steps.map((label, i) => {
         const n = i + 1, done = n < current, on = n === current;
         return (

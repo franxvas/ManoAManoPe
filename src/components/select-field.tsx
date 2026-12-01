@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useState } from "react";
 import {
   Modal,
@@ -23,6 +24,7 @@ export function SelectField({
   disabled?: boolean;
   error?: string;
 }) {
+  const colors = useThemeColors();
   const [open, O] = useState(false),
     [search, S] = useState("");
   const filtered = options.filter((o) =>
@@ -73,11 +75,12 @@ export function SelectField({
             </Pressable>
           </View>
           <TextInput
+            placeholderTextColor={colors.muted}
             accessibilityLabel={`Buscar ${label}`}
             value={search}
             onChangeText={S}
             placeholder="Buscar…"
-            className="mx-5 mb-3 rounded-xl border border-line bg-white p-4 dark:bg-slate-800 dark:border-slate-700"
+            className="mx-5 mb-3 rounded-xl border border-line bg-white p-4 text-ink dark:bg-slate-800 dark:border-slate-700"
           />
           <FlatList
             keyboardShouldPersistTaps="handled"
@@ -101,7 +104,7 @@ export function SelectField({
                 <Text
                   className={
                     item.value === value
-                      ? "font-medium text-brand"
+                      ? "font-medium text-brand dark:text-rose-300"
                       : "text-navy dark:text-slate-100"
                   }
                 >

@@ -14,7 +14,8 @@ import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { StarRating } from '@/components/star-rating';
 import { VerifiedBadge } from '@/components/verified-badge';
-import { colors, listingColors, listingLabels } from '@/constants/theme';
+import { listingColors, listingLabels } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useProtectedAction } from '@/hooks/use-protected-action';
 import { useAuth } from '@/features/auth/auth-provider';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -25,6 +26,7 @@ import { formatMoney, getListingAmount } from '@/utils/format';
 import { goBackOr } from '@/utils/navigation';
 
 export default function ListingDetailScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const localListing = useAppStore((state) => state.listings.find((item) => item.id === id));
@@ -45,7 +47,7 @@ export default function ListingDetailScreen() {
 
   if (remote.isLoading) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900">
         <ActivityIndicator color={colors.red} />
         <Text className="mt-3 text-muted">Cargando publicación…</Text>
       </SafeAreaView>
@@ -53,7 +55,7 @@ export default function ListingDetailScreen() {
   }
   if (!listing || remote.isError) {
     return (
-      <SafeAreaView className="flex-1 bg-canvas">
+      <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
         <View className="px-5 pt-3"><Pressable onPress={() => goBackOr('/(tabs)')}><Ionicons name="arrow-back" size={25} color={colors.navy} /></Pressable></View>
         <EmptyState title="Publicación no disponible" description="Pudo ser pausada, finalizada o eliminada por su autor." />
       </SafeAreaView>
@@ -96,9 +98,9 @@ export default function ListingDetailScreen() {
           </View>
           <Text className="mt-3 font-display text-3xl leading-9 text-navy dark:text-slate-100">{listing.title}</Text>
           <View className="mt-3 flex-row flex-wrap items-baseline rounded-2xl bg-red-50/70 px-4 py-3 dark:bg-slate-800">
-            <Text className="font-display text-3xl text-brand">{formatMoney(amount)}</Text>
+            <Text className="font-display text-3xl text-brand dark:text-rose-300">{formatMoney(amount)}</Text>
             {listing.originalPrice != null && <Text className="ml-2 font-sans text-base text-muted line-through dark:text-slate-400">{formatMoney(listing.originalPrice)}</Text>}
-            {listing.negotiable && <Text className="ml-3 rounded-full bg-white px-2.5 py-1 font-medium text-[11px] text-brand dark:bg-slate-700">NEGOCIABLE</Text>}
+            {listing.negotiable && <Text className="ml-3 rounded-full bg-white px-2.5 py-1 font-medium text-[11px] text-brand dark:text-rose-300 dark:bg-slate-700">NEGOCIABLE</Text>}
           </View>
           <View className="mt-4 flex-row items-center">
             <Ionicons name="star" size={17} color={colors.rating} />
@@ -160,9 +162,9 @@ export default function ListingDetailScreen() {
       <ReportListingModal listingId={listing.id} visible={reportVisible} onClose={() => setReportVisible(false)} />
       <Modal visible={offerVisible} transparent animationType="slide" onRequestClose={() => setOfferVisible(false)}>
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOfferVisible(false)}>
-          <Pressable className="rounded-t-[32px] bg-white p-6 pb-10" onPress={(event) => event.stopPropagation()}>
+          <Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10" onPress={(event) => event.stopPropagation()}>
             <View className="mb-5 h-1 w-12 self-center rounded-full bg-line" /><Text className="font-display text-2xl text-navy">Haz una oferta</Text><Text className="mt-2 font-sans text-sm text-muted">Precio publicado: {formatMoney(amount)}</Text>
-            <View className="my-6 flex-row items-center rounded-2xl border border-line px-4"><Text className="font-display text-2xl text-brand">S/</Text><TextInput value={offerAmount} onChangeText={setOfferAmount} keyboardType="decimal-pad" className="ml-3 h-16 flex-1 font-display text-3xl text-ink" autoFocus /></View>
+            <View className="my-6 flex-row items-center rounded-2xl border border-line dark:border-slate-700 px-4"><Text className="font-display text-2xl text-brand dark:text-rose-300">S/</Text><TextInput value={offerAmount} onChangeText={setOfferAmount} keyboardType="decimal-pad" className="ml-3 h-16 flex-1 font-display text-3xl text-ink" autoFocus /></View>
             <PrimaryButton label="Enviar oferta" onPress={() => void submitOffer()} /><Pressable onPress={() => setOfferVisible(false)} className="mt-3 py-3"><Text className="text-center font-medium text-muted">Cancelar</Text></Pressable>
           </Pressable>
         </Pressable>
@@ -172,5 +174,6 @@ export default function ListingDetailScreen() {
 }
 
 function Info({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+  const colors = useThemeColors();
   return <View className="mb-2 flex-row items-center"><Ionicons name={icon} size={18} color={colors.navy} /><Text className="ml-2 font-sans text-sm text-ink dark:text-slate-200">{text}</Text></View>;
 }

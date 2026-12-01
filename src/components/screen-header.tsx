@@ -1,9 +1,8 @@
-import { useColorScheme } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { router } from "expo-router";
-import { Pressable, Text, View } from "react-native";
+import { Pressable, Text, View, useColorScheme } from "react-native";
 import { BrandLogo } from "@/components/brand-logo";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useNotifications } from "@/hooks/use-notifications";
 import { goBackOr } from "@/utils/navigation";
 
@@ -23,6 +22,7 @@ export function ScreenHeader({
   onSearch?: () => void;
   hideSearch?: boolean;
 }) {
+  const colors = useThemeColors();
   const isDark = useColorScheme() === "dark";
   const { notifications } = useNotifications();
   const unread = notifications.filter((n) => !n.read).length;
