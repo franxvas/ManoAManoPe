@@ -6,8 +6,14 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        navy: '#1E293B', brand: '#E11D48', canvas: '#FAFAFA', ink: '#0F172A',
-        muted: '#64748B', line: '#E2E8F0', success: '#1FA66A', rating: '#F4B400'
+        navy: 'rgb(var(--color-navy) / <alpha-value>)',
+        brand: '#E11D48',
+        canvas: 'rgb(var(--color-canvas) / <alpha-value>)',
+        ink: 'rgb(var(--color-ink) / <alpha-value>)',
+        muted: 'rgb(var(--color-muted) / <alpha-value>)',
+        line: 'rgb(var(--color-line) / <alpha-value>)',
+        success: '#1FA66A',
+        rating: '#F4B400'
       },
       fontFamily: {
         sans: ['Inter_400Regular'], medium: ['Inter_600SemiBold'], display: ['RobotoCondensed_700Bold']
