@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FilterChips, SectionHero } from '@/features/comunidad/components';
 import { DayStrip, EventCard, dayTitle, nextDays } from '@/features/comunidad/eventos/components';
@@ -23,7 +23,7 @@ const tabs: { value: Tab; label: string }[] = [
 ];
 
 export default function EventsCalendarScreen() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { session } = useAuth();
   const protect = useProtectedAction();
   const [tab, setTab] = useState<Tab>('upcoming');
@@ -53,12 +53,12 @@ export default function EventsCalendarScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Eventos y campañas" showBack />
       {!isSupabaseConfigured ? (
         <EmptyState icon="cloud-offline-outline" title="Comunidad necesita conexión" description="Conecta Supabase para ver el calendario." />
       ) : events.isLoading ? (
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       ) : events.isError ? (
         <EmptyState icon="cloud-offline-outline" title="No pudimos cargar los eventos" description={events.error.message} />
       ) : (
@@ -76,7 +76,11 @@ export default function EventsCalendarScreen() {
           }
           refreshing={events.isRefetching}
           onRefresh={() => void events.refetch()}
-          renderSectionHeader={({ section }) => <Text className="px-5 pb-2 pt-4 font-display text-lg text-navy">{section.title}</Text>}
+          renderSectionHeader={({ section }) => (
+            <Text style={{ color: theme.navy }} className="px-5 pb-2 pt-4 font-display text-lg">
+              {section.title}
+            </Text>
+          )}
           renderItem={({ item }) => (
             <View className="px-5 pb-3">
               <EventCard event={item} onPress={() => router.push({ pathname: '/comunidad/eventos/[id]', params: { id: item.id } })} />

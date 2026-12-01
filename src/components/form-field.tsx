@@ -1,7 +1,6 @@
-import { useColorScheme } from "react-native";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from "@/constants/theme";
 
 export function FormField({
   label,
@@ -9,21 +8,41 @@ export function FormField({
   multiline,
   ...props
 }: TextInputProps & { label: string; error?: string }) {
-  const colors = useThemeColors();
-  const isDark = useColorScheme() === "dark";
+  const theme = useAppTheme();
+
   return (
     <View className="mb-4">
-      <Text className="mb-2 font-medium text-xs text-muted dark:text-slate-400">{label}</Text>
+      <Text
+        style={{ color: theme.muted }}
+        className="mb-2 font-medium text-xs"
+      >
+        {label}
+      </Text>
       <TextInput
         {...props}
         multiline={multiline}
-        placeholderTextColor={isDark ? "#94A3B8" : colors.muted}
+        placeholderTextColor={theme.muted}
         textAlignVertical={multiline ? "top" : "center"}
         accessibilityLabel={props.accessibilityLabel ?? label}
-        className={`rounded-2xl border bg-white dark:bg-slate-800 dark:text-slate-100 px-4 font-sans text-[15px] text-ink ${multiline ? "min-h-28 py-4" : "h-12"} ${error ? "border-brand dark:border-rose-400" : "border-line dark:border-slate-700"}`}
+        style={{
+          borderRadius: 16,
+          borderWidth: 1,
+          backgroundColor: theme.surface,
+          borderColor: error ? theme.red : theme.border,
+          color: theme.text,
+          paddingHorizontal: 16,
+          fontSize: 15,
+          minHeight: multiline ? 112 : 48,
+          paddingVertical: multiline ? 16 : 0,
+        }}
       />
       {Boolean(error) && (
-        <Text className="mt-1.5 font-sans text-xs text-brand dark:text-rose-400">{error}</Text>
+        <Text
+          style={{ color: theme.red }}
+          className="mt-1.5 font-sans text-xs"
+        >
+          {error}
+        </Text>
       )}
     </View>
   );
