@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useProtectedAction } from '@/hooks/use-protected-action';
 import { ActionFeedback, StatusBadge } from '../components';
 import { requestStatusLabels } from '../solicitudes';
@@ -20,6 +20,7 @@ import {
 import type { Donation, DonationRequest } from './model';
 
 export function DonationRequestsPanel({ donation, userId }: { donation: Donation; userId?: string }) {
+  const colors = useThemeColors();
   const isOwner = donation.owner_id === userId;
   const requests = useQuery({
     queryKey: ['donation-requests', donation.id, userId],
@@ -35,11 +36,11 @@ export function DonationRequestsPanel({ donation, userId }: { donation: Donation
     const selected = list.find((item) => item.status === 'selected');
     const pending = list.filter((item) => item.status === 'pending');
     return (
-      <View className="mt-3 bg-white p-5">
+      <View className="mt-3 bg-white dark:bg-slate-800 p-5">
         <Text className="font-display text-xl text-navy">Solicitudes ({pending.length + (selected ? 1 : 0)})</Text>
         <Text className="mt-1 font-sans text-xs text-muted">Solo tú ves estos mensajes.</Text>
         {selected && (
-          <View className="mt-4 rounded-2xl bg-amber-50 p-4">
+          <View className="mt-4 rounded-2xl bg-amber-50 dark:bg-amber-950 p-4">
             <Text className="font-medium text-ink">Reservado para {selected.requester_name}</Text>
             <Text className="mt-1 font-sans text-sm text-muted">“{selected.message}”</Text>
             <Text className="mt-2 font-sans text-xs text-muted">Márcalo como entregado solo cuando la persona ya lo haya recogido.</Text>
@@ -49,7 +50,7 @@ export function DonationRequestsPanel({ donation, userId }: { donation: Donation
         )}
         {donation.status === 'available' && pending.length === 0 && <Text className="mt-4 font-sans text-sm text-muted">Todavía nadie la ha solicitado.</Text>}
         {pending.map((request) => (
-          <View key={request.id} className="mt-3 rounded-2xl border border-line p-4">
+          <View key={request.id} className="mt-3 rounded-2xl border border-line dark:border-slate-700 p-4">
             <Text className="font-medium text-ink">{request.requester_name}</Text>
             <Text className="mt-1 font-sans text-sm leading-5 text-ink">“{request.message}”</Text>
             {donation.status === 'available' && (
@@ -64,7 +65,7 @@ export function DonationRequestsPanel({ donation, userId }: { donation: Donation
 
   const mine = list.find((item) => item.status === 'pending' || item.status === 'selected') ?? list.at(-1);
   return (
-    <View className="mt-3 bg-white p-5">
+    <View className="mt-3 bg-white dark:bg-slate-800 p-5">
       {mine && ['pending', 'selected', 'delivered'].includes(mine.status) ? (
         <MyRequest
           status={mine.status}

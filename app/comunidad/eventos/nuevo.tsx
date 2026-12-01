@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { photoUrl } from '@/features/comunidad/api';
 import { ChoiceChips, PhotoPicker, type Photo } from '@/features/comunidad/components';
 import { DayStrip, nextDays } from '@/features/comunidad/eventos/components';
@@ -19,13 +19,14 @@ const costOptions = { free: 'Gratuito', paid: 'Tiene un costo' };
 const registrationOptions = { no: 'No, entrada libre', yes: 'Sí, con inscripción' };
 
 export default function EventFormScreen() {
+  const colors = useThemeColors();
   const { id, kind } = useLocalSearchParams<{ id?: string; kind?: CommunityEvent['kind'] }>();
   const existing = useQuery({ queryKey: ['event', id], queryFn: () => fetchEvent(id!), enabled: Boolean(id) });
   const isWorkshop = (existing.data?.kind ?? kind) === 'workshop';
   const noun = isWorkshop ? 'taller' : 'evento';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={id ? `Editar ${noun}` : `Nuevo ${noun}`} showBack />
       {id && existing.isLoading ? (
         <ActivityIndicator className="mt-10" color={colors.red} />
@@ -164,7 +165,7 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
             )}
           </>
         )}
-        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand">{error}</Text>}
+        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand dark:text-rose-300">{error}</Text>}
         <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>

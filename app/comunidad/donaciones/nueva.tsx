@@ -8,18 +8,19 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { photoUrl } from '@/features/comunidad/api';
 import { ChoiceChips, PhotoPicker, type Photo } from '@/features/comunidad/components';
 import { fetchDonation, saveDonation } from '@/features/comunidad/donaciones/api';
 import { conditionLabels, validateDonation, type Donation } from '@/features/comunidad/donaciones/model';
 
 export default function DonationFormScreen() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useQuery({ queryKey: ['donation', id], queryFn: () => fetchDonation(id!), enabled: Boolean(id) });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={id ? 'Editar donación' : 'Donar algo'} showBack />
       {id && existing.isLoading ? <ActivityIndicator className="mt-10" color={colors.red} /> : <DonationForm id={id} donation={existing.data ?? undefined} />}
     </SafeAreaView>
@@ -67,7 +68,7 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
         <ZonePicker value={zone} onChange={setZone}/>
         <FormField label="Condiciones y horario de recojo" value={pickupTerms} onChangeText={setPickupTerms} maxLength={500} multiline placeholder="Ej. Se recoge por el centro, sábados de 9 a 12" />
         <PhotoPicker photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
-        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand">{error}</Text>}
+        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand dark:text-rose-300">{error}</Text>}
         <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar donación'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>

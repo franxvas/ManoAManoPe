@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Text, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 /**
  * Muestra 5 estrellas con relleno proporcional exacto según el promedio (ej. 2.5 = 2.5 estrellas, 4.2 = 4.2 estrellas).
@@ -19,6 +19,7 @@ export function StarRating({
   count?: number;
   single?: boolean;
 }) {
+  const colors = useThemeColors();
   const clamped = Math.max(0, Math.min(5, Number.isFinite(rating) ? rating : 0));
   const stars = single ? [clamped / 5] : [1, 2, 3, 4, 5].map((i) => Math.max(0, Math.min(1, clamped - (i - 1))));
 

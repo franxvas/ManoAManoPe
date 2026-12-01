@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState, type ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 export function Disclosure({
   title,
   children,
@@ -11,9 +11,10 @@ export function Disclosure({
   children: ReactNode;
   initiallyOpen?: boolean;
 }) {
+  const colors = useThemeColors();
   const [open, setOpen] = useState(initiallyOpen);
   return (
-    <View className="mb-3 overflow-hidden rounded-3xl bg-white">
+    <View className="mb-3 overflow-hidden rounded-3xl bg-white dark:bg-slate-800">
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: open }}

@@ -15,6 +15,13 @@ module.exports = {
         success: '#1FA66A',
         rating: '#F4B400'
       },
+      backgroundColor: {
+        navy: '#1E293B',
+        success: '#15803D',
+      },
+      textColor: {
+        success: '#15803D',
+      },
       fontFamily: {
         sans: ['Inter_400Regular'], medium: ['Inter_600SemiBold'], display: ['RobotoCondensed_700Bold']
       }

@@ -12,7 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenHeader } from "@/components/screen-header";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 import {
   notificationSections,
@@ -37,6 +37,7 @@ const filters: { value: NotificationFilter; label: string }[] = [
   { value: "offers", label: "Ofertas" },
 ];
 export default function NotificationsScreen() {
+  const colors = useThemeColors();
   const { isAuthenticated } = useAuth();
   const {
     notifications,
@@ -84,7 +85,7 @@ export default function NotificationsScreen() {
   }
   if (!isAuthenticated)
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Notificaciones" showBack />
         <View className="flex-1 justify-center px-6">
           <EmptyState
@@ -170,7 +171,7 @@ export default function NotificationsScreen() {
                 onPress={() => void markAll()}
                 className="min-h-11 self-end justify-center"
               >
-                <Text className="font-medium text-sm text-brand">
+                <Text className="font-medium text-sm text-brand dark:text-rose-300">
                   {isUpdating ? "Actualizando…" : "Marcar todas como leídas"}
                 </Text>
               </Pressable>
@@ -180,7 +181,7 @@ export default function NotificationsScreen() {
                 accessibilityRole="alert"
                 className="gap-2 rounded-2xl bg-red-50 p-4 dark:bg-slate-800"
               >
-                <Text className="font-sans text-sm text-brand">
+                <Text className="font-sans text-sm text-brand dark:text-rose-300">
                   {actionError || "No pudimos actualizar tus notificaciones."}
                 </Text>
                 {isError && (

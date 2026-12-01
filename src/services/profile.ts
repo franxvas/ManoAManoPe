@@ -107,7 +107,7 @@ async function uploadRemoteProfileImage(uri: string, kind: "avatar" | "cover") {
     .from("avatars")
     .upload(path, buffer, { contentType, upsert: true });
   if (error) throw error;
-  return supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+  return supabase.storage.from("avatars").getPublicUrl(path).data.publicUrl + "?v=" + Date.now();
 }
 
 function mapProfile(row: ProfileRow): Profile {

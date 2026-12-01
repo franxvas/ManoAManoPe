@@ -4,7 +4,7 @@ import { ActivityIndicator, Text, View } from 'react-native';
 
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useProtectedAction } from '@/hooks/use-protected-action';
 import { ActionFeedback, StatusBadge } from '../components';
 import { requestStatusLabels } from '../solicitudes';
@@ -20,6 +20,7 @@ import {
 import type { Adoption, AdoptionApplication } from './model';
 
 export function AdoptionRequestsPanel({ adoption, userId }: { adoption: Adoption; userId?: string }) {
+  const colors = useThemeColors();
   const isOwner = adoption.owner_id === userId;
   const applications = useQuery({
     queryKey: ['adoption-applications', adoption.id, userId],
@@ -37,18 +38,18 @@ export function AdoptionRequestsPanel({ adoption, userId }: { adoption: Adoption
     const open = list.filter((item) => item.status === 'pending' || item.status === 'evaluating');
     const canDecide = adoption.status === 'seeking' || adoption.status === 'evaluating';
     return (
-      <View className="mt-3 bg-white p-5">
+      <View className="mt-3 bg-white dark:bg-slate-800 p-5">
         <Text className="font-display text-xl text-navy">Solicitudes de adopción</Text>
         <Text className="mt-1 font-sans text-xs text-muted">Los datos de cada persona son privados. Revisa con calma: la primera no gana automáticamente.</Text>
         {accepted && (
-          <View className="mt-4 rounded-2xl bg-amber-50 p-4">
+          <View className="mt-4 rounded-2xl bg-amber-50 dark:bg-amber-950 p-4">
             <Text className="font-medium text-ink">Adopción acordada con {accepted.applicant_name}</Text>
             <Text className="mt-1 font-sans text-xs text-muted">Confirma solo cuando {adoption.pet_name} ya esté en su nuevo hogar.</Text>
             <PrimaryButton className="mt-3" label="Confirmar entrega" loading={action.busy} onPress={() => void action.run(() => completeAdoption(adoption.id), { confirm: { title: 'Confirmar entrega', message: 'Confírmalo solo cuando ' + adoption.pet_name + ' ya esté en su nuevo hogar.', confirmLabel: 'Ya fue adoptado' }, success: '¡' + adoption.pet_name + ' ya tiene hogar!' })} />
             <PrimaryButton className="mt-2" variant="outline" label="Cancelar proceso" disabled={action.busy} onPress={() => void action.run(() => cancelAdoptionProcess(adoption.id), { confirm: { title: 'Cancelar proceso', message: adoption.pet_name + ' volverá a buscar hogar.', confirmLabel: 'Cancelar proceso' }, success: 'Proceso cancelado.' })} />
           </View>
         )}
-        {adoption.status === 'adopted' && <Text className="mt-4 font-sans text-sm text-success">¡{adoption.pet_name} ya tiene un hogar!</Text>}
+        {adoption.status === 'adopted' && <Text className="mt-4 font-sans text-sm text-success dark:text-emerald-300">¡{adoption.pet_name} ya tiene un hogar!</Text>}
         {canDecide && open.length === 0 && <Text className="mt-4 font-sans text-sm text-muted">Todavía no hay solicitudes.</Text>}
         {open.map((application) => (
           <ApplicationCard key={application.id} application={application}>
@@ -70,7 +71,7 @@ export function AdoptionRequestsPanel({ adoption, userId }: { adoption: Adoption
 
   const mine = list.find((item) => ['pending', 'evaluating', 'accepted', 'completed'].includes(item.status));
   return (
-    <View className="mt-3 bg-white p-5">
+    <View className="mt-3 bg-white dark:bg-slate-800 p-5">
       {mine ? (
         <>
           <Text className="font-display text-xl text-navy">Tu solicitud</Text>
@@ -97,7 +98,7 @@ export function AdoptionRequestsPanel({ adoption, userId }: { adoption: Adoption
 
 function ApplicationCard({ application, children }: { application: AdoptionApplication; children: ReactNode }) {
   return (
-    <View className="mt-3 rounded-2xl border border-line p-4">
+    <View className="mt-3 rounded-2xl border border-line dark:border-slate-700 p-4">
       <View className="flex-row items-center justify-between">
         <Text className="font-medium text-ink">{application.applicant_name}</Text>
         <StatusBadge label={requestStatusLabels[application.status]} tone={application.status === 'evaluating' ? 'navy' : 'gray'} />

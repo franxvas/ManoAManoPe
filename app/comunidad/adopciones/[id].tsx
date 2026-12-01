@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FavoriteButton } from '@/features/guardados/favorite-button';
 import { AdoptionRequestsPanel } from '@/features/comunidad/adopciones/solicitudes';
@@ -18,6 +18,7 @@ import { sections } from '@/features/comunidad/theme';
 import { useCommunityAction } from '@/features/comunidad/use-action';
 
 export default function AdoptionDetail() {
+  const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const query = useQuery({ queryKey: ['adoption', id], queryFn: () => fetchAdoption(id) });
@@ -33,7 +34,7 @@ export default function AdoptionDetail() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Adopción" showBack />
       {query.isLoading ? (
         <ActivityIndicator className="mt-10" color={colors.red} />
@@ -68,7 +69,7 @@ export default function AdoptionDetail() {
           </DetailSheet>
           <AdoptionRequestsPanel adoption={adoption} userId={session?.user.id} />
           {isOwner && (
-            <View className="mt-3 gap-3 bg-white p-5">
+            <View className="mt-3 gap-3 bg-white dark:bg-slate-800 p-5">
               <PrimaryButton variant="outline" label="Editar ficha" onPress={() => router.push({ pathname: '/comunidad/adopciones/nueva', params: { id } })} />
               {adoption.status === 'seeking' && <PrimaryButton variant="outline" label="Retirar publicación" loading={action.busy} onPress={() => void remove()} />}
               <ActionFeedback error={action.error} notice={action.notice} />

@@ -12,7 +12,7 @@ import type { MapRegion } from "@/components/nearby-map.types";
 import { SearchBar } from "@/components/search-bar";
 import { ScreenHeader } from "@/components/screen-header";
 import { SelectField } from "@/components/select-field";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { demoCategories } from "@/constants/demo";
 import { useDeviceLocation } from "@/features/location/location-provider";
 import { useNearbyListings } from "@/hooks/use-nearby-listings";
@@ -39,6 +39,7 @@ const filters: { label: string; value?: ListingType }[] = [
 ];
 
 export default function ExploreScreen() {
+  const colors = useThemeColors();
   const { session } = useAuth();
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -146,7 +147,7 @@ export default function ExploreScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-white">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-white dark:bg-slate-800">
       <ScreenHeader title="Mapa" onSearch={() => setSearchOpen((v) => !v)} />
       {searchOpen && (
         <View className="px-5 pb-3">
@@ -180,7 +181,7 @@ export default function ExploreScreen() {
                     setType(filter.value);
                     setCategoryId(undefined);
                   }}
-                  className={`rounded-full border px-4 py-2 ${active ? "border-brand bg-brand" : "border-line bg-white"}`}
+                  className={`rounded-full border px-4 py-2 ${active ? "border-brand bg-brand" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
                 >
                   <Text
                     className={`font-medium text-xs ${active ? "text-white" : "text-navy"}`}
@@ -197,7 +198,7 @@ export default function ExploreScreen() {
           accessibilityLabel="Filtros del mapa"
           accessibilityState={{ expanded: filtersOpen }}
           onPress={() => setFiltersOpen((v) => !v)}
-          className={`mb-3 h-10 w-10 items-center justify-center rounded-full border ${filtersOpen ? "border-brand bg-red-50" : "border-line bg-canvas"}`}
+          className={`mb-3 h-10 w-10 items-center justify-center rounded-full border ${filtersOpen ? "border-brand bg-red-50 dark:bg-rose-950" : "border-line dark:border-slate-700 bg-canvas dark:bg-slate-900"}`}
         >
           <Ionicons name="options-outline" size={20} color={filtersOpen ? colors.red : colors.navy} />
         </Pressable>
@@ -206,7 +207,7 @@ export default function ExploreScreen() {
           accessibilityRole="button"
           accessibilityLabel="Guardar búsqueda"
           onPress={() => void saveSearch()}
-          className="mb-3 h-10 w-10 items-center justify-center rounded-full border border-line bg-canvas"
+          className="mb-3 h-10 w-10 items-center justify-center rounded-full border border-line dark:border-slate-700 bg-canvas dark:bg-slate-900"
         >
           <Ionicons name="bookmark-outline" size={20} color={colors.navy} />
         </Pressable>
@@ -251,7 +252,7 @@ export default function ExploreScreen() {
           />
         </View>
       )}
-      <View className="relative flex-1 overflow-hidden border-t border-line bg-slate-100">
+      <View className="relative flex-1 overflow-hidden border-t border-line dark:border-slate-700 bg-slate-100 dark:bg-slate-700">
         <NearbyMap
           listings={markers}
           region={region}
@@ -270,7 +271,7 @@ export default function ExploreScreen() {
           accessibilityRole="button"
           accessibilityLabel="Cambiar tipo de mapa"
           onPress={() => setMapMode((m) => (m === "standard" ? "satellite" : "standard"))}
-          className="absolute left-4 top-4 z-10 flex-row items-center gap-1.5 rounded-full border border-line bg-white/95 px-3.5 py-2 shadow"
+          className="absolute left-4 top-4 z-10 flex-row items-center gap-1.5 rounded-full border border-line dark:border-slate-700 bg-white/95 dark:bg-slate-800/95 px-3.5 py-2 shadow"
         >
           <Ionicons name={mapMode === "satellite" ? "map-outline" : "earth-outline"} size={16} color={colors.navy} />
           <Text className="font-medium text-xs text-navy">
@@ -281,7 +282,7 @@ export default function ExploreScreen() {
           {selected ? (
             <View className="px-5">
               <View className="mb-2 flex-row items-center gap-2">
-                <Pressable accessibilityRole="button" onPress={() => setSelected(undefined)} className="min-h-11 justify-center rounded-full bg-white px-4 shadow"><Text className="font-medium text-xs text-navy">Ver todas</Text></Pressable>
+                <Pressable accessibilityRole="button" onPress={() => setSelected(undefined)} className="min-h-11 justify-center rounded-full bg-white dark:bg-slate-800 px-4 shadow"><Text className="font-medium text-xs text-navy">Ver todas</Text></Pressable>
                 <Pressable
                   accessibilityRole="button"
                   onPress={() => {

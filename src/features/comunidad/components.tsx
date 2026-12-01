@@ -7,6 +7,7 @@ import {
   Pressable,
   ScrollView,
   Text,
+  useColorScheme,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -14,23 +15,23 @@ import {
 import { Avatar } from "@/components/avatar";
 import type { SavedType } from "@/features/guardados/api";
 import { FavoriteButton } from "@/features/guardados/favorite-button";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { photoUrl } from "./api";
 import { sections, type SectionKey } from "./theme";
 import type { Tone } from "./types";
 
 export type Photo = { uri: string; path?: string };
 
-const toneClasses: Record<Tone, string> = {
-  green: "bg-green-50 text-success",
-  amber: "bg-amber-50 text-amber-700",
-  navy: "bg-blue-50 text-navy",
-  gray: "bg-gray-100 text-muted",
-  red: "bg-red-50 text-brand",
+const toneClasses: Record<Tone, [string, string]> = {
+  green: ["bg-green-50 dark:bg-emerald-950", "text-green-800 dark:text-emerald-200"],
+  amber: ["bg-amber-50 dark:bg-amber-950", "text-amber-800 dark:text-amber-200"],
+  navy: ["bg-blue-50 dark:bg-blue-950", "text-blue-800 dark:text-blue-200"],
+  gray: ["bg-gray-100 dark:bg-slate-700", "text-slate-600 dark:text-slate-200"],
+  red: ["bg-red-50 dark:bg-rose-950", "text-rose-700 dark:text-rose-200"],
 };
 
 export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
-  const [background, text] = toneClasses[tone].split(" ");
+  const [background, text] = toneClasses[tone];
   return (
     <View className={`self-start rounded-full px-3 py-1 ${background}`}>
       <Text className={`font-medium text-xs ${text}`}>{label}</Text>
@@ -59,7 +60,7 @@ export function ChoiceChips<T extends string>({
             accessibilityRole="button"
             accessibilityState={{ selected: value === key }}
             onPress={() => onChange(key)}
-            className={`rounded-full border px-4 py-2 ${value === key ? "border-brand bg-brand" : "border-line bg-white"}`}
+            className={`rounded-full border px-4 py-2 ${value === key ? "border-brand bg-brand" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
           >
             <Text
               className={`font-medium text-xs ${value === key ? "text-white" : "text-navy"}`}
@@ -88,6 +89,7 @@ export function PhotoPicker({
   label?: string;
   onProcessingChange?: (processing: boolean) => void;
 }) {
+  const colors = useThemeColors();
   const { pick: selectPhotos, isProcessing } = usePhotoPicker(onError);
   async function pick() {
     if (isProcessing) return;
@@ -122,7 +124,7 @@ export function PhotoPicker({
             <Pressable
               accessibilityLabel={`Quitar foto ${index + 1}`}
               onPress={() => onChange(photos.filter((_, i) => i !== index))}
-              className="absolute right-1 top-1 h-7 w-7 items-center justify-center rounded-full bg-white"
+              className="absolute right-1 top-1 h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-800"
             >
               <Ionicons name="close" size={16} color={colors.red} />
             </Pressable>
@@ -134,7 +136,7 @@ export function PhotoPicker({
             disabled={isProcessing}
             accessibilityLabel="Añadir fotos"
             onPress={() => void pick()}
-            className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white"
+            className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white dark:bg-slate-800"
           >
             <Ionicons name="camera-outline" size={26} color={colors.navy} />
             <Text className="mt-1 font-medium text-[11px] text-navy">
@@ -177,7 +179,7 @@ export function PhotoGallery({ paths }: { paths: string[] }) {
           {paths.map((path, i) => (
             <View
               key={path}
-              className={`h-2 rounded-full ${i === index ? "w-5 bg-white" : "w-2 bg-white/60"}`}
+              className={`h-2 rounded-full ${i === index ? "w-5 bg-white dark:bg-slate-800" : "w-2 bg-white/60"}`}
             />
           ))}
         </View>
@@ -188,7 +190,7 @@ export function PhotoGallery({ paths }: { paths: string[] }) {
 
 // Hoja blanca que se monta sobre la foto en los detalles.
 export function DetailSheet({ children }: { children: ReactNode }) {
-  return <View className="-mt-6 rounded-t-3xl bg-white p-5">{children}</View>;
+  return <View className="-mt-6 rounded-t-3xl bg-white dark:bg-slate-800 p-5">{children}</View>;
 }
 
 export function QuickFacts({
@@ -202,14 +204,15 @@ export function QuickFacts({
   }[];
   color: string;
 }) {
+  const isDark = useColorScheme() === 'dark';
   return (
     <View className="mt-4 flex-row gap-2">
       {facts.map((fact) => (
         <View
           key={fact.label}
-          className="flex-1 items-center rounded-2xl bg-canvas px-2 py-3"
+          className="flex-1 items-center rounded-2xl bg-canvas dark:bg-slate-900 px-2 py-3"
         >
-          <Ionicons name={fact.icon} size={20} color={color} />
+          <Ionicons name={fact.icon} size={20} color={isDark ? '#CBD5E1' : color} />
           <Text numberOfLines={1} className="mt-1 font-medium text-sm text-ink">
             {fact.value}
           </Text>
@@ -229,8 +232,9 @@ export function OwnerCard({
   avatar?: string | null;
   label: string;
 }) {
+  const colors = useThemeColors();
   return (
-    <View className="mt-4 flex-row items-center rounded-2xl bg-canvas p-3">
+    <View className="mt-4 flex-row items-center rounded-2xl bg-canvas dark:bg-slate-900 p-3">
       <View className="h-11 w-11 rounded-full bg-line">
         <Avatar uri={avatar ?? undefined} name={name} size={44} />
       </View>
@@ -254,11 +258,12 @@ export function ActionFeedback({
   error: string;
   notice: string;
 }) {
+  const colors = useThemeColors();
   if (!error && !notice) return null;
   return (
     <View
       accessibilityRole="alert"
-      className={`mt-3 flex-row items-center rounded-2xl px-4 py-3 ${error ? "bg-red-50" : "bg-green-50"}`}
+      className={`mt-3 flex-row items-center rounded-2xl px-4 py-3 ${error ? "bg-red-50 dark:bg-rose-950" : "bg-green-50 dark:bg-emerald-950"}`}
     >
       <Ionicons
         name={error ? "alert-circle" : "checkmark-circle"}
@@ -266,7 +271,7 @@ export function ActionFeedback({
         color={error ? colors.red : colors.success}
       />
       <Text
-        className={`ml-2 flex-1 font-medium text-sm ${error ? "text-brand" : "text-success"}`}
+        className={`ml-2 flex-1 font-medium text-sm ${error ? "text-brand dark:text-rose-300" : "text-success dark:text-emerald-300"}`}
       >
         {error || notice}
       </Text>
@@ -283,9 +288,10 @@ export function InfoRow({
   label: string;
   value: string;
 }) {
+  const colors = useThemeColors();
   if (!value) return null;
   return (
-    <View className="flex-row border-t border-line py-3">
+    <View className="flex-row border-t border-line dark:border-slate-700 py-3">
       <Ionicons name={icon} size={20} color={colors.navy} />
       <View className="ml-3 flex-1">
         <Text className="font-sans text-xs text-muted">{label}</Text>
@@ -318,13 +324,14 @@ export function CommunityCard({
   saved: { type: SavedType; id: string };
   onPress: () => void;
 }) {
+  const isDark = useColorScheme() === 'dark';
   const accent = sections[section];
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      className="overflow-hidden rounded-3xl bg-white"
+      className="overflow-hidden rounded-3xl bg-white dark:bg-slate-800"
     >
       {photo ? (
         <Image
@@ -337,7 +344,7 @@ export function CommunityCard({
         <View
           className={`h-[180px] items-center justify-center ${accent.soft}`}
         >
-          <Ionicons name={accent.icon} size={40} color={accent.color} />
+          <Ionicons name={accent.icon} size={40} color={isDark ? '#CBD5E1' : accent.color} />
         </View>
       )}
       <View className="absolute left-3 top-3">
@@ -356,8 +363,8 @@ export function CommunityCard({
         <Text numberOfLines={1} className="mt-1 font-sans text-sm text-muted">
           {subtitle}
         </Text>
-        <View className="mt-3 flex-row items-center border-t border-line pt-3">
-          <Ionicons name="location-outline" size={15} color={accent.color} />
+        <View className="mt-3 flex-row items-center border-t border-line dark:border-slate-700 pt-3">
+          <Ionicons name="location-outline" size={15} color={isDark ? '#CBD5E1' : accent.color} />
           <Text
             numberOfLines={1}
             className="ml-1 flex-1 font-sans text-xs text-ink"
@@ -385,12 +392,13 @@ export function SectionHero({
   actionLabel: string;
   onAction: () => void;
 }) {
+  const colors = useThemeColors();
   const item = sections[section];
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onAction}
-      className="min-h-12 flex-row items-center justify-between rounded-full bg-white px-4 py-3"
+      className="min-h-12 flex-row items-center justify-between rounded-full bg-white dark:bg-slate-800 px-4 py-3"
     >
       <View className="flex-row items-center gap-3">
         <Ionicons name={item.icon} size={20} color={colors.navy} />
@@ -425,7 +433,7 @@ export function FilterChips<T>({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(option.value)}
-            className={`rounded-full border px-4 py-2 ${active ? "border-navy bg-navy" : "border-line bg-white"}`}
+            className={`rounded-full border px-4 py-2 ${active ? "border-navy bg-navy" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
           >
             <Text
               className={`font-medium text-xs ${active ? "text-white" : "text-navy"}`}

@@ -42,11 +42,22 @@ const schema = z.object({
 type Values = z.infer<typeof schema>;
 
 export default function EditProfileScreen() {
-  const { profile, updateProfile } = useProfile();
+  const { profile, updateProfile, isError, refresh } = useProfile();
+  if (isError && !profile) {
+    return (
+      <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
+        <ScreenHeader title="Editar perfil" showBack backFallback="/(tabs)/profile" />
+        <View className="gap-4 p-5">
+          <Text accessibilityRole="alert" className="text-ink">No pudimos cargar tu perfil. Revisa tu conexión.</Text>
+          <PrimaryButton label="Reintentar" onPress={() => void refresh()} />
+        </View>
+      </SafeAreaView>
+    );
+  }
   if (!profile)
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
-        <Text className="font-medium text-navy">Cargando perfil…</Text>
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900">
+        <Text className="font-medium text-navy dark:text-slate-100">Cargando perfil…</Text>
       </SafeAreaView>
     );
   return <EditProfileForm profile={profile} updateProfile={updateProfile} />;
@@ -86,7 +97,7 @@ function EditProfileForm({
     if (isProcessing) return;
     try {
       const avatarUrl =
-        isSupabaseConfigured && !values.avatarUrl.startsWith("http")
+        isSupabaseConfigured && values.avatarUrl && !values.avatarUrl.startsWith("http")
           ? await uploadRemoteAvatar(values.avatarUrl)
           : values.avatarUrl;
       const coverUrl =
@@ -106,9 +117,9 @@ function EditProfileForm({
     }
   });
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Editar perfil" showBack />
-      <Text className="px-6 py-2 text-xs text-muted">{isProcessing ? "Preparando fotografía…" : PHOTO_GUIDANCE}</Text>
+      <Text className="px-6 py-2 text-xs text-muted dark:text-slate-400">{isProcessing ? "Preparando fotografía…" : PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -119,7 +130,9 @@ function EditProfileForm({
         >
           <Pressable
             onPress={() => void chooseCover()}
-            className="mb-4 h-32 overflow-hidden rounded-2xl bg-navy"
+            disabled={isProcessing || isSubmitting}
+            accessibilityRole="button" accessibilityLabel="Cambiar portada"
+            className="mb-4 h-40 overflow-hidden rounded-2xl bg-navy"
           >
             {coverUrl ? (
               <Image
@@ -129,17 +142,19 @@ function EditProfileForm({
               />
             ) : null}
             <View className="absolute inset-0 items-center justify-center">
-              <Text className="rounded-full bg-white/90 px-4 py-2 font-medium text-xs text-navy">
+              <Text className="rounded-full bg-white/90 dark:bg-slate-800/90 px-4 py-2 font-medium text-xs text-navy dark:text-slate-100">
                 Cambiar portada
               </Text>
             </View>
           </Pressable>
           <Pressable
             onPress={() => void chooseAvatar()}
-            className="mb-7 items-center"
+            disabled={isProcessing || isSubmitting}
+            accessibilityRole="button" accessibilityLabel="Cambiar foto de perfil"
+            className="-mt-12 mb-7 items-center"
           >
-            <Avatar uri={avatarUrl} name={profile.displayName} size={96} />
-            <Text className="mt-2 font-medium text-sm text-brand">
+            <View className="rounded-full border-4 border-white dark:border-slate-900"><Avatar uri={avatarUrl} name={profile.displayName} size={96} /></View>
+            <Text className="mt-2 font-medium text-sm text-brand dark:text-rose-400">
               Cambiar foto
             </Text>
           </Pressable>
@@ -223,7 +238,7 @@ function EditProfileForm({
             )}
           />
           {Boolean(submitError) && (
-            <Text className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-brand">
+            <Text className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-brand dark:text-rose-400 dark:bg-rose-950">
               {submitError}
             </Text>
           )}
@@ -231,7 +246,7 @@ function EditProfileForm({
             label="Guardar cambios"
             loading={isSubmitting}
             disabled={isProcessing}
-            onPress={submit}
+            onPress={() => void submit()}
           />
         </ScrollView>
       </KeyboardAvoidingView>

@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { PrimaryButton } from "@/components/primary-button";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { trustRpc } from "./api";
 import {
@@ -14,10 +14,10 @@ import {
 } from "./indicators";
 
 const toneClass = {
-  muted: "bg-gray-100 text-muted",
-  info: "bg-blue-50 text-navy",
-  success: "bg-green-50 text-success",
-  warning: "bg-amber-50 text-amber-700",
+  muted: "bg-gray-100 text-slate-600 dark:bg-slate-700 dark:text-slate-200",
+  info: "bg-blue-50 text-blue-800 dark:bg-blue-950 dark:text-blue-200",
+  success: "bg-green-50 text-green-800 dark:bg-emerald-950 dark:text-emerald-200",
+  warning: "bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-200",
 } as const;
 export function TrustSummary({
   ownerId,
@@ -26,6 +26,7 @@ export function TrustSummary({
   ownerId: string;
   own?: boolean;
 }) {
+  const colors = useThemeColors();
   const query = useQuery({
     queryKey: ["trust-summary", ownerId],
     queryFn: () =>
@@ -44,7 +45,7 @@ export function TrustSummary({
         <ActivityIndicator color={colors.red} />
       ) : query.isError ? (
         <>
-          <Text accessibilityRole="alert" className="text-brand">
+          <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
             No pudimos verificar la actividad de este perfil.
           </Text>
           <PrimaryButton

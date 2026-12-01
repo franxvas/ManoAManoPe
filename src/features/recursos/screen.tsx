@@ -149,7 +149,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
     cancelled: "Cancelado",
   };
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader
         title={kind === "loan" ? "Pedir un objeto" : "Alquileres"}
         showBack
@@ -160,13 +160,13 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
       >
         {kind === "loan" && <Text className="font-sans text-sm text-muted">Pide un objeto por un tiempo y acuerda su devolución. Esta sección no es para dinero.</Text>}
         {!!error && (
-          <Text accessibilityRole="alert" className="text-brand">
+          <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
             {error}
           </Text>
         )}
         {query.isError && (
           <>
-            <Text className="text-brand">{errorMessage(query.error)}</Text>
+            <Text className="text-brand dark:text-rose-300">{errorMessage(query.error)}</Text>
             <PrimaryButton
               label="Reintentar"
               onPress={() => void query.refetch()}
@@ -250,7 +250,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
             />
           </Disclosure>
         )}
-        {query.isLoading && <Text>Cargando publicaciones…</Text>}
+        {query.isLoading && <Text className="text-ink">Cargando publicaciones…</Text>}
         {query.data?.posts.length === 0 && <Text className="text-muted">{postId ? 'Este contenido ya no está disponible.' : 'Todavía no hay publicaciones.'}</Text>}
         {!!postId && <PrimaryButton variant="outline" label={kind === 'loan' ? 'Ver todos los préstamos' : 'Ver todos los alquileres'} onPress={() => router.replace(kind === 'loan' ? '/prestamos' : '/alquileres')} />}
         {!!user && (query.data?.posts.length ?? 0) > 0 && (
@@ -268,7 +268,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
           />
         )}
         {query.data?.posts.filter((p) => !postId || p.id === postId).map((p) => (
-          <View key={p.id} className="gap-3 rounded-2xl bg-white p-4">
+          <View key={p.id} className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-4">
             <View className="flex-row items-start">
               <Text className="flex-1 font-display text-xl text-navy">{p.title}</Text>
               <FavoriteButton type="resource" id={p.id} size="sm" />
@@ -281,7 +281,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
                 contentFit="cover"
               />
             ))}
-            <Text>{p.description}</Text>
+            <Text className="text-ink">{p.description}</Text>
             <Text className="text-muted">
               {p.zone} ·{" "}
               {new Date(p.starts_at).toLocaleDateString("es-PE", {
@@ -293,7 +293,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
               })}
             </Text>
             {kind === "rental" && (
-              <Text>
+              <Text className="text-ink">
                 S/ {p.price} por {p.unit === "dia" ? "día" : "hora"} · Garantía
                 S/ {p.deposit}
               </Text>
@@ -336,8 +336,8 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
                     if (result.error) throw result.error;
                   });
                 return (
-                  <View key={r.id} className="gap-2 border-t border-line pt-3">
-                    <Text>
+                  <View key={r.id} className="gap-2 border-t border-line dark:border-slate-700 pt-3">
+                    <Text className="text-ink">
                       {status[r.status]} · {r.message}
                     </Text>
                     {r.status === "pending" && p.owner_id === user && (

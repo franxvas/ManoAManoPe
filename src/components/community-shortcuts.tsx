@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 const entries: {
   title: string;
   path: Href;
@@ -19,6 +19,7 @@ const entries: {
   { title: "Alquileres", path: "/alquileres", icon: "key-outline" },
 ];
 export function CommunityShortcuts() {
+  const colors = useThemeColors();
   return (
     <View className="flex-row flex-wrap gap-3 px-5 py-3">
       {entries.map((item) => (
@@ -27,7 +28,7 @@ export function CommunityShortcuts() {
           accessibilityRole="button"
           accessibilityLabel={item.title}
           onPress={() => router.push(item.path)}
-          className={`min-h-24 flex-grow rounded-3xl p-4 ${item.featured ? "bg-navy" : "border border-line bg-white"}`}
+          className={`min-h-24 flex-grow rounded-3xl p-4 ${item.featured ? "bg-navy" : "border border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
           style={{ width: "45%" }}
         >
           <View className="flex-row items-start justify-between">

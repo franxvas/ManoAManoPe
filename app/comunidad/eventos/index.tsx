@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { EmptyState } from '@/components/empty-state';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FilterChips, SectionHero } from '@/features/comunidad/components';
 import { DayStrip, EventCard, dayTitle, nextDays } from '@/features/comunidad/eventos/components';
@@ -23,6 +23,7 @@ const tabs: { value: Tab; label: string }[] = [
 ];
 
 export default function EventsCalendarScreen() {
+  const colors = useThemeColors();
   const { session } = useAuth();
   const protect = useProtectedAction();
   const [tab, setTab] = useState<Tab>('upcoming');
@@ -52,7 +53,7 @@ export default function EventsCalendarScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Eventos y campañas" showBack />
       {!isSupabaseConfigured ? (
         <EmptyState icon="cloud-offline-outline" title="Comunidad necesita conexión" description="Conecta Supabase para ver el calendario." />

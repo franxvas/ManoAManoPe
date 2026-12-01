@@ -7,13 +7,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenHeader } from "@/components/screen-header";
 import { VerifiedBadge } from "@/components/verified-badge";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/lib/supabase";
 import { goBackOr } from "@/utils/navigation";
 
 export default function VerifyIdentityScreen() {
+  const colors = useThemeColors();
   const { session } = useAuth();
   const { profile } = useProfile();
   const cache = useQueryClient();
@@ -53,13 +54,13 @@ export default function VerifyIdentityScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Verificar identidad" showBack backFallback="/(tabs)/profile" />
       <ScrollView contentContainerClassName="gap-4 p-5 pb-12" keyboardShouldPersistTaps="handled">
         {isVerified ? (
-          <View className="gap-4 rounded-3xl border border-green-200 bg-white p-6">
+          <View className="gap-4 rounded-3xl border border-green-200 bg-white dark:bg-slate-800 p-6">
             <View className="flex-row items-center gap-3">
-              <View className="h-12 w-12 items-center justify-center rounded-full bg-blue-50">
+              <View className="h-12 w-12 items-center justify-center rounded-full bg-blue-50 dark:bg-blue-950">
                 <Ionicons name="shield-checkmark" size={26} color="#1877F2" />
               </View>
               <View className="flex-1">
@@ -79,9 +80,9 @@ export default function VerifyIdentityScreen() {
             <PrimaryButton label="Volver a mi perfil" onPress={() => goBackOr("/(tabs)/profile")} />
           </View>
         ) : (
-          <View className="gap-4 rounded-3xl border border-line bg-white p-5">
+          <View className="gap-4 rounded-3xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-5">
             <View className="flex-row items-center gap-3">
-              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-blue-50">
+              <View className="h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 dark:bg-blue-950">
                 <Ionicons name="card-outline" size={22} color={colors.navy} />
               </View>
               <View className="flex-1">
@@ -94,7 +95,7 @@ export default function VerifyIdentityScreen() {
               </View>
             </View>
 
-            <View className="gap-2 rounded-2xl bg-canvas p-4">
+            <View className="gap-2 rounded-2xl bg-canvas dark:bg-slate-900 p-4">
               <Text className="font-medium text-xs uppercase tracking-wide text-navy">
                 Requisitos antes de enviar
               </Text>
@@ -125,17 +126,17 @@ export default function VerifyIdentityScreen() {
                 keyboardType="number-pad"
                 maxLength={8}
                 accessibilityLabel="Número de DNI de 8 dígitos"
-                className="rounded-xl border border-line bg-canvas px-4 py-3.5 text-lg tracking-widest text-ink"
+                className="rounded-xl border border-line dark:border-slate-700 bg-canvas dark:bg-slate-900 px-4 py-3.5 text-lg tracking-widest text-ink"
               />
             </View>
 
             {Boolean(error) && (
               <View
                 accessibilityRole="alert"
-                className="flex-row items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 p-3.5"
+                className="flex-row items-start gap-2.5 rounded-2xl border border-red-200 bg-red-50 dark:bg-rose-950 p-3.5"
               >
                 <Ionicons name="alert-circle" size={20} color={colors.red} />
-                <Text className="flex-1 text-sm leading-5 text-brand">{error}</Text>
+                <Text className="flex-1 text-sm leading-5 text-brand dark:text-rose-300">{error}</Text>
               </View>
             )}
 

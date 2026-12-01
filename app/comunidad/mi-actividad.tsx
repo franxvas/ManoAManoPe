@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { fetchMyPublications, fetchMyRegistrations, type MyPublication } from '@/features/comunidad/actividad';
 import { photoUrl } from '@/features/comunidad/api';
@@ -41,7 +41,7 @@ export default function MyActivityScreen() {
   const userId = session?.user.id;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mi actividad" showBack />
       {!userId ? (
         <View className="flex-1 justify-center px-6">
@@ -50,7 +50,7 @@ export default function MyActivityScreen() {
         </View>
       ) : (
         <>
-          <View className="mx-5 mt-3 flex-row rounded-2xl bg-white p-1">
+          <View className="mx-5 mt-3 flex-row rounded-2xl bg-white dark:bg-slate-800 p-1">
             {tabs.map((item) => (
               <Pressable
                 key={item.value}
@@ -73,6 +73,7 @@ export default function MyActivityScreen() {
 }
 
 function RequestsTab({ userId }: { userId: string }) {
+  const colors = useThemeColors();
   const query = useQuery({ queryKey: ['my-community-requests', userId], queryFn: () => fetchMyRequests(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus solicitudes" description={query.error.message} />;
@@ -87,7 +88,7 @@ function RequestsTab({ userId }: { userId: string }) {
       renderItem={({ item }) => {
         const section = kindSection[item.kind];
         return (
-          <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.targetId)} className="flex-row items-center rounded-2xl bg-white p-4">
+          <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.targetId)} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-4">
             <View className={`h-11 w-11 items-center justify-center rounded-xl ${section.soft}`}>
               <Ionicons name={section.icon} size={22} color={section.color} />
             </View>
@@ -110,6 +111,7 @@ function RequestsTab({ userId }: { userId: string }) {
 }
 
 function RegistrationsTab({ userId }: { userId: string }) {
+  const colors = useThemeColors();
   const query = useQuery({ queryKey: ['my-registrations', userId], queryFn: () => fetchMyRegistrations(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus inscripciones" description={query.error.message} />;
@@ -127,6 +129,7 @@ function RegistrationsTab({ userId }: { userId: string }) {
 }
 
 function PublicationsTab({ userId }: { userId: string }) {
+  const colors = useThemeColors();
   const query = useQuery({ queryKey: ['my-publications', userId], queryFn: () => fetchMyPublications(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus publicaciones" description={query.error.message} />;
@@ -146,7 +149,7 @@ function PublicationsTab({ userId }: { userId: string }) {
 function PublicationRow({ item }: { item: MyPublication }) {
   const section = kindSection[item.kind];
   return (
-    <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.id)} className="flex-row items-center rounded-2xl bg-white p-3">
+    <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.id)} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3">
       {item.photo ? (
         <Image source={{ uri: photoUrl(item.photo) }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
       ) : (
@@ -160,7 +163,7 @@ function PublicationRow({ item }: { item: MyPublication }) {
         <View className="mt-1.5">
           <StatusBadge {...item.badge} />
         </View>
-        <Text className={`mt-1 text-xs ${item.pending ? 'font-medium text-brand' : 'font-sans text-muted'}`}>{item.detail}</Text>
+        <Text className={`mt-1 text-xs ${item.pending ? 'font-medium text-brand dark:text-rose-300' : 'font-sans text-muted'}`}>{item.detail}</Text>
       </View>
       {item.pending > 0 && (
         <View className="ml-2 h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5">

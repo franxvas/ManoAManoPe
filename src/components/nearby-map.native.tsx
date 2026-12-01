@@ -4,10 +4,11 @@ import { Image, Pressable, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 
 import type { NearbyMapProps } from '@/components/nearby-map.types';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { groupByPlace, placeLabel, spreadPositions } from './map-spread';
 
 export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
+  const colors = useThemeColors();
   const mapRef = useRef<MapView>(null);
   const places = groupByPlace(listings);
   const positions = spreadPositions(places);
@@ -29,7 +30,7 @@ export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', 
           return (
             <Marker key={place.key} coordinate={positions.get(place.key)!} onPress={() => selectListing(listing)}>
               <View className="items-center">
-                <View className={`h-12 w-12 overflow-hidden rounded-full border-[3px] bg-white ${active ? 'border-brand' : 'border-navy'}`}>
+                <View className={`h-12 w-12 overflow-hidden rounded-full border-[3px] bg-white dark:bg-slate-800 ${active ? 'border-brand' : 'border-navy'}`}>
                   {listing.images[0] || listing.ownerAvatar ? (
                     <Image source={{ uri: listing.images[0] || listing.ownerAvatar }} style={{ width: '100%', height: '100%' }} />
                   ) : (
@@ -47,12 +48,12 @@ export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', 
         })}
       </MapView>
       {locationUnavailable && (
-        <Pressable onPress={onRequestLocation} className="absolute left-5 right-20 top-4 flex-row items-center rounded-2xl bg-white p-3 shadow-md">
+        <Pressable onPress={onRequestLocation} className="absolute left-5 right-20 top-4 flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3 shadow-md">
           <Ionicons name="location-outline" size={21} color={colors.red} />
           <Text className="ml-2 flex-1 font-sans text-xs text-muted">Activa la ubicación para ver publicaciones cercanas.</Text>
         </Pressable>
       )}
-      <Pressable className="absolute right-5 top-4 h-12 w-12 items-center justify-center rounded-full bg-white shadow-md" onPress={() => {
+      <Pressable className="absolute right-5 top-4 h-12 w-12 items-center justify-center rounded-full bg-white dark:bg-slate-800 shadow-md" onPress={() => {
         if (!userCoordinates) return onRequestLocation();
         const next = { ...region, ...userCoordinates };
         onRegionChange(next);

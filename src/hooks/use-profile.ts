@@ -15,7 +15,10 @@ export function useProfile() {
   const updateProfile = async (changes: Partial<Profile>) => {
     if (isSupabaseConfigured) {
       await updateRemoteProfile(changes);
-      await queryClient.invalidateQueries({ queryKey: ['profile', session?.user.id] });
+      await Promise.all([
+        queryClient.invalidateQueries({ queryKey: ['profile', session?.user.id] }),
+        queryClient.invalidateQueries({ queryKey: ['public-profile', session?.user.id] }),
+      ]);
     } else updateLocalProfile(changes);
   };
   return { profile: isSupabaseConfigured ? remote.data : localProfile, isLoading: remote.isLoading, isError: remote.isError, refresh: remote.refetch, updateProfile };

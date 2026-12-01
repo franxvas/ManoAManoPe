@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { fetchAdoptions } from "@/features/comunidad/adopciones/api";
 import {
   adoptionStatus,
@@ -32,6 +32,7 @@ const filters: { label: string; value: Adoption["species"] | undefined }[] = [
 ];
 
 export default function AdoptionsScreen() {
+  const colors = useThemeColors();
   const [species, setSpecies] = useState<Adoption["species"]>();
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,7 +51,7 @@ export default function AdoptionsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader
         title="Adopciones"
         showBack

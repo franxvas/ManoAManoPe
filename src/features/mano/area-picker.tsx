@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { Pressable, Text, View } from 'react-native';
 import { useDeviceLocation } from '@/features/location/location-provider';
 import { approximateArea, type ApproximateArea } from './area';
@@ -8,10 +9,11 @@ export function AreaPicker({
   value: ApproximateArea | null;
   onChange: (area: ApproximateArea | null) => void;
 }) {
+  const theme = useThemeColors();
   const { requestLocation, isLocating, error } = useDeviceLocation();
   return (
     <View style={{ marginVertical: 12 }}>
-      <Text style={{ color: '#6b7280' }}>
+      <Text className="text-ink" style={{ color: theme.muted }}>
         Comparte una zona aproximada para encontrar solicitudes cercanas. No se
         publica tu dirección exacta.
       </Text>
@@ -25,12 +27,12 @@ export function AreaPicker({
         }}
         style={{
           padding: 12,
-          backgroundColor: '#eaf0f8',
+          backgroundColor: theme.soft,
           borderRadius: 10,
           marginTop: 8,
         }}
       >
-        <Text style={{ color: '#0b2d5d' }}>
+        <Text className="text-ink" style={{ color: theme.navy }}>
           {isLocating
             ? 'Obteniendo zona…'
             : value
@@ -40,13 +42,13 @@ export function AreaPicker({
       </Pressable>
       {value && (
         <Pressable accessibilityRole="button" onPress={() => onChange(null)}>
-          <Text style={{ padding: 8, color: '#b91c1c' }}>
+          <Text className="text-ink" style={{ padding: 8, color: theme.danger }}>
             Quitar ubicación compartida
           </Text>
         </Pressable>
       )}
       {!!error && (
-        <Text accessibilityRole="alert" style={{ color: '#b91c1c' }}>
+        <Text className="text-ink" accessibilityRole="alert" style={{ color: theme.danger }}>
           {error} Puedes seguir buscando por ciudad.
         </Text>
       )}
@@ -64,6 +66,7 @@ export function NearbyFilter({
   radius: number | null;
   onRadius: (v: number | null) => void;
 }) {
+  const theme = useThemeColors();
   return (
     <View>
       <AreaPicker
@@ -83,10 +86,10 @@ export function NearbyFilter({
               style={{
                 padding: 10,
                 borderRadius: 10,
-                backgroundColor: radius === km ? '#0b2d5d' : '#eaf0f8',
+                backgroundColor: radius === km ? '#0b2d5d' : theme.soft,
               }}
             >
-              <Text style={{ color: radius === km ? 'white' : '#0b2d5d' }}>
+              <Text className="text-ink" style={{ color: radius === km ? 'white' : theme.navy }}>
                 {km == null ? 'Todas las zonas' : `${km} km aprox.`}
               </Text>
             </Pressable>
