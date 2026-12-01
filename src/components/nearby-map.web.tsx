@@ -74,9 +74,11 @@ export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', 
 
   return (
     <View className="flex-1 overflow-hidden bg-slate-100">
-      <MapContainer center={[region.latitude, region.longitude]} zoom={15} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+      <MapContainer center={[region.latitude, region.longitude]} zoom={15} maxZoom={19} style={{ height: '100%', width: '100%' }} zoomControl={false}>
         <TileLayer
           key={mapMode}
+          maxZoom={19}
+          maxNativeZoom={18}
           attribution={mapMode === 'satellite' ? '&copy; Esri' : '&copy; OpenStreetMap contributors'}
           url={
             mapMode === 'satellite'

@@ -22,7 +22,7 @@ export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', 
 
   return (
     <View className="flex-1">
-      <MapView ref={mapRef} style={{ flex: 1 }} mapType={mapMode === 'satellite' ? 'hybrid' : 'standard'} region={region} onRegionChangeComplete={onRegionChange} showsUserLocation={Boolean(userCoordinates)} showsMyLocationButton={false}>
+      <MapView ref={mapRef} style={{ flex: 1 }} mapType={mapMode === 'satellite' ? 'hybrid' : 'standard'} maxZoomLevel={19} region={region} onRegionChangeComplete={onRegionChange} showsUserLocation={Boolean(userCoordinates)} showsMyLocationButton={false}>
         {places.map((place) => {
           const listing = place.listings[0]!;
           const active = place.listings.some((item) => item.id === selectedId);
