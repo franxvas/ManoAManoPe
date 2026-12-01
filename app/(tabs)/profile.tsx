@@ -10,6 +10,8 @@ import { TrustSummary } from "@/features/confianza/summary";
 import { PublicReviews } from "@/features/confianza/reviews";
 import { Avatar } from "@/components/avatar";
 import { ScreenHeader } from "@/components/screen-header";
+import { StarRating } from "@/components/star-rating";
+import { VerifiedBadge } from "@/components/verified-badge";
 import { colors } from "@/constants/theme";
 import { useAuth } from "@/features/auth/auth-provider";
 import { useListings } from "@/hooks/use-listings";
@@ -169,6 +171,7 @@ export default function ProfileScreen() {
             <Text className="font-display text-2xl text-navy">
               {profile.displayName}
             </Text>
+            {profile.verified && <VerifiedBadge size={22} />}
           </View>
 
           <Text className="mt-1 font-sans text-sm text-muted">
@@ -182,12 +185,19 @@ export default function ProfileScreen() {
           <View className="mt-5 flex-row rounded-2xl bg-canvas py-4">
             <Stat value={String(listings.length)} label="Publicaciones" />
 
-            <Stat
-              value={
-                isSupabaseConfigured ? profile.ratingAverage.toFixed(1) : "—"
-              }
-              label="Valoración"
-            />
+            <View className="flex-1 items-center border-r border-line">
+              <Text className="font-display text-xl text-navy">
+                {isSupabaseConfigured ? profile.ratingAverage.toFixed(1) : "—"}
+              </Text>
+              {isSupabaseConfigured && (
+                <View className="mt-1">
+                  <StarRating rating={profile.ratingAverage} size={16} single />
+                </View>
+              )}
+              <Text className="mt-1 font-sans text-[11px] text-muted">
+                Valoración
+              </Text>
+            </View>
 
             <Stat
               value={isSupabaseConfigured ? String(profile.ratingCount) : "—"}
@@ -198,7 +208,7 @@ export default function ProfileScreen() {
         </View>
 
         <View className="px-5 py-3">
-          <TrustSummary ownerId={profile.id} />
+          <TrustSummary ownerId={profile.id} own />
           <PrimaryButton
             label="Portafolio"
             onPress={() => router.push("/portafolio")}

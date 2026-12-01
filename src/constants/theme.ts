@@ -1,20 +1,20 @@
 import { useColorScheme } from 'react-native';
 
 export const colors = {
-  navy: '#0B2D5D',
-  red: '#D7192D',
-  background: '#F4F5F7',
+  navy: '#1E293B',
+  red: '#E11D48',
+  background: '#FAFAFA',
   white: '#FFFFFF',
-  text: '#111827',
-  muted: '#6B7280',
-  border: '#E5E7EB',
+  text: '#0F172A',
+  muted: '#64748B',
+  border: '#E2E8F0',
   success: '#1FA66A',
   rating: '#F4B400',
 } as const;
 
 export const darkColors = {
   navy: '#93C5FD',
-  red: '#F43F5E',
+  red: '#F87171',
   background: '#0F172A',
   surface: '#1E293B',
   surfaceElevated: '#273549',

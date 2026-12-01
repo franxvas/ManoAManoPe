@@ -1,8 +1,8 @@
 import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
-import { Pressable, TextInput, View } from "react-native";
+import { Platform, Pressable, TextInput, useColorScheme, View } from "react-native";
 
-import { colors } from "@/constants/theme";
+import { colors, darkColors } from "@/constants/theme";
 
 export function SearchBar({
   value,
@@ -16,18 +16,28 @@ export function SearchBar({
   autoFocus?: boolean;
 }) {
   const [focused, setFocused] = useState(false);
+  const isDark = useColorScheme() === "dark";
   return (
-    <View className="h-14 flex-row items-center rounded-2xl border px-3" style={{ backgroundColor: focused ? "#FFFFFF" : "#F1F2F5", borderColor: focused ? colors.red : "#E5E7EC" }}>
-      <View className="h-9 w-9 items-center justify-center rounded-xl bg-white"><Ionicons name="search-outline" size={21} color={focused ? colors.red : colors.navy} /></View>
+    <View
+      className="h-14 flex-row items-center rounded-2xl border px-3"
+      style={{
+        backgroundColor: focused ? (isDark ? darkColors.surface : "#FFFFFF") : (isDark ? "#1E293B" : "#F1F2F5"),
+        borderColor: focused ? colors.red : (isDark ? darkColors.border : "#E5E7EC"),
+      }}
+    >
+      <View className="h-9 w-9 items-center justify-center rounded-xl bg-white dark:bg-slate-700">
+        <Ionicons name="search-outline" size={21} color={focused ? colors.red : (isDark ? darkColors.navy : colors.navy)} />
+      </View>
       <TextInput
         autoFocus={autoFocus}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
-        className="ml-2 flex-1 font-sans text-[15px] text-ink"
+        className="ml-2 flex-1 font-sans text-[15px] text-ink dark:text-slate-100"
+        style={Platform.OS === "web" ? ({ outlineStyle: "none", outlineWidth: 0 } as never) : undefined}
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={isDark ? darkColors.muted : colors.muted}
         returnKeyType="search"
         accessibilityLabel="Buscar publicaciones"
       />

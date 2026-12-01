@@ -1,11 +1,31 @@
 import { useQuery } from "@tanstack/react-query";
+import { router } from "expo-router";
 import { ActivityIndicator, Text, View } from "react-native";
 import { PrimaryButton } from "@/components/primary-button";
 import { colors } from "@/constants/theme";
 import { isSupabaseConfigured } from "@/lib/supabase";
 import { trustRpc } from "./api";
-import { badges, TrustIndicators } from "./indicators";
-export function TrustSummary({ ownerId }: { ownerId: string }) {
+import {
+  badges,
+  FEW_REVIEWS,
+  TrustIndicators,
+  trustLevel,
+  trustLevelInfo,
+} from "./indicators";
+
+const toneClass = {
+  muted: "bg-gray-100 text-muted",
+  info: "bg-blue-50 text-navy",
+  success: "bg-green-50 text-success",
+  warning: "bg-amber-50 text-amber-700",
+} as const;
+export function TrustSummary({
+  ownerId,
+  own = false,
+}: {
+  ownerId: string;
+  own?: boolean;
+}) {
   const query = useQuery({
     queryKey: ["trust-summary", ownerId],
     queryFn: () =>
@@ -13,8 +33,8 @@ export function TrustSummary({ ownerId }: { ownerId: string }) {
     enabled: isSupabaseConfigured && Boolean(ownerId),
   });
   return (
-    <View className="my-4 gap-3 rounded-2xl border border-line bg-white p-4">
-      <Text className="font-display text-xl text-navy">Actividad</Text>
+    <View className="my-4 gap-3 rounded-2xl border border-line bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+      <Text className="font-display text-xl text-navy dark:text-slate-100">Actividad y confianza</Text>
       {!isSupabaseConfigured ? (
         <Text className="text-muted">
           Modo demostración: no se acredita identidad, antigüedad ni reputación
@@ -35,6 +55,19 @@ export function TrustSummary({ ownerId }: { ownerId: string }) {
       ) : (
         query.data && (
           <>
+            {(() => {
+              const info = trustLevelInfo[trustLevel(query.data)];
+              return (
+                <View className="gap-1">
+                  <Text
+                    className={`self-start rounded-full px-3 py-1 text-sm font-medium ${toneClass[info.tone]}`}
+                  >
+                    Estado: {info.label}
+                  </Text>
+                  <Text className="text-xs text-muted">{info.description}</Text>
+                </View>
+              );
+            })()}
             <Text className="text-ink">
               Miembro desde{" "}
               {new Date(query.data.joined_at).toLocaleDateString("es-PE", {
@@ -42,22 +75,34 @@ export function TrustSummary({ ownerId }: { ownerId: string }) {
                 year: "numeric",
               })}
             </Text>
-            <Text className="text-ink">
+            <Text className="text-ink dark:text-slate-200">
+              {query.data.completed_operations} operaciones completadas ·{" "}
               {query.data.confirmed_services} servicios confirmados
             </Text>
-            <Text className="text-ink">
-              {query.data.review_count
-                ? `${query.data.review_average.toFixed(1)} de 5 · ${query.data.review_count} reseñas válidas`
-                : "Sin reseñas todavía"}
-            </Text>
-            {badges(query.data).map((badge) => (
-              <Text
-                key={badge}
-                className="self-start rounded-full bg-green-50 px-3 py-2 text-xs text-success"
-              >
-                {badge}
-              </Text>
-            ))}
+            {query.data.review_count > 0 &&
+              query.data.review_count < FEW_REVIEWS && (
+                <Text className="text-xs text-muted dark:text-slate-400">
+                  Pocas reseñas: la nota se ajusta para no exagerar con una o
+                  dos opiniones.
+                </Text>
+              )}
+            {badges(query.data)
+              .filter((badge) => !(query.data?.verified && badge.toLowerCase().includes("verificad")))
+              .map((badge) => (
+                <Text
+                  key={badge}
+                  className="self-start rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-navy dark:bg-slate-700 dark:text-slate-200"
+                >
+                  {badge}
+                </Text>
+              ))}
+            {own && !query.data.verified && (
+              <PrimaryButton
+                label="Verificar mi identidad con DNI"
+                variant="secondary"
+                onPress={() => router.push("/confianza/verificar")}
+              />
+            )}
           </>
         )
       )}

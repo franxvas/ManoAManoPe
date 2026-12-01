@@ -35,14 +35,10 @@ export function CommunityShortcuts() {
         const cardBg = isFeatured
           ? theme.isDark
             ? "#1E3A8A"
-            : "#0B2D5D"
+            : "#1E293B"
           : theme.surface;
         const iconAndTitleColor = isFeatured ? "#FFFFFF" : theme.navy;
-        const arrowColor = isFeatured
-          ? "#BFCDE0"
-          : theme.isDark
-            ? "#94A3B8"
-            : "#A3AFBD";
+        const arrowColor = isFeatured ? "#E2E8F0" : theme.muted;
 
         return (
           <Pressable
@@ -52,18 +48,18 @@ export function CommunityShortcuts() {
             onPress={() => router.push(item.path)}
             style={{
               width: "45%",
-              minHeight: 112,
+              minHeight: 96,
               flexGrow: 1,
               borderRadius: 24,
               padding: 16,
               backgroundColor: cardBg,
-              borderWidth: isFeatured ? 0 : theme.isDark ? 1 : 0,
+              borderWidth: isFeatured ? 0 : 1,
               borderColor: theme.border,
             }}
           >
             <View className="flex-row items-start justify-between">
               <Ionicons name={item.icon} size={25} color={iconAndTitleColor} />
-              <Ionicons name="arrow-forward" size={15} color={arrowColor} />
+              <Ionicons name="arrow-forward" size={16} color={arrowColor} />
             </View>
             <Text
               style={{ color: iconAndTitleColor }}

@@ -81,6 +81,7 @@ export default function AdoptionDetail() {
                 {adoption.pet_name}
               </Text>
               <FavoriteButton type="adoption" id={adoption.id} />
+              
             </View>
             <QuickFacts
               color={accentColor}

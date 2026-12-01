@@ -9,8 +9,9 @@ import { Stack } from "expo-router";
 import { Image } from "expo-image";
 import { cssInterop } from "nativewind";
 import * as SplashScreen from "expo-splash-screen";
+import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
-import { Platform } from "react-native";
+import { Platform, useColorScheme } from "react-native";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -21,6 +22,7 @@ cssInterop(Image, { className: "style" });
 void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const colorScheme = useColorScheme();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -36,7 +38,12 @@ export default function RootLayout() {
   if (!ready) return null;
 
   return (
-    <GestureHandlerRootView style={{ flex: 1, backgroundColor: "#F4F5F7" }}>
+    <GestureHandlerRootView
+      style={{
+        flex: 1,
+        backgroundColor: colorScheme === "dark" ? "#0F172A" : "#F4F5F7",
+      }}
+    >
       <SafeAreaProvider
         style={{
           flex: 1,
@@ -48,6 +55,7 @@ export default function RootLayout() {
         <QueryClientProvider client={queryClient}>
           <AuthProvider>
             <LocationProvider>
+              <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
               <Stack
                 screenOptions={{
                   headerShown: false,

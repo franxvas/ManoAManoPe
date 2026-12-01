@@ -35,6 +35,21 @@ export async function fetchProfile(): Promise<Profile | null> {
   return mapProfile(data as ProfileRow);
 }
 
+export async function searchProfiles(query: string): Promise<Profile[]> {
+  const safe = query.trim().replace(/[%_,]/g, "");
+  if (!supabase || safe.length < 2) return [];
+  const { data, error } = await supabase
+    .from("profiles")
+    .select(
+      "id,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+    )
+    .or(`display_name.ilike.%${safe}%,profession.ilike.%${safe}%`)
+    .order("verified", { ascending: false })
+    .limit(10);
+  if (error) throw error;
+  return (data ?? []).map((row) => mapProfile(row as ProfileRow));
+}
+
 export async function fetchPublicProfile(
   profileId: string,
 ): Promise<Profile | null> {
