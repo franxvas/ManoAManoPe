@@ -47,6 +47,7 @@ export default function AdoptionDetail() {
             <View className="mt-3 flex-row items-start">
               <Text className="flex-1 font-display text-[28px] leading-8 text-navy">{adoption.pet_name}</Text>
               <FavoriteButton type="adoption" id={adoption.id} />
+              
             </View>
             <QuickFacts
               color={sections.adopciones.color}

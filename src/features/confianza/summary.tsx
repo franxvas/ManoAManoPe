@@ -33,8 +33,8 @@ export function TrustSummary({
     enabled: isSupabaseConfigured && Boolean(ownerId),
   });
   return (
-    <View className="my-4 gap-3 rounded-2xl border border-line bg-white p-4">
-      <Text className="font-display text-xl text-navy">Actividad</Text>
+    <View className="my-4 gap-3 rounded-2xl border border-line bg-white p-4 dark:border-slate-700 dark:bg-slate-800">
+      <Text className="font-display text-xl text-navy dark:text-slate-100">Actividad y confianza</Text>
       {!isSupabaseConfigured ? (
         <Text className="text-muted">
           Modo demostración: no se acredita identidad, antigüedad ni reputación
@@ -75,30 +75,27 @@ export function TrustSummary({
                 year: "numeric",
               })}
             </Text>
-            <Text className="text-ink">
+            <Text className="text-ink dark:text-slate-200">
               {query.data.completed_operations} operaciones completadas ·{" "}
               {query.data.confirmed_services} servicios confirmados
             </Text>
-            <Text className="text-ink">
-              {query.data.review_count
-                ? `${query.data.review_average.toFixed(1)} de 5 · ${query.data.review_count} reseñas válidas`
-                : "Sin reseñas todavía"}
-            </Text>
             {query.data.review_count > 0 &&
               query.data.review_count < FEW_REVIEWS && (
-                <Text className="text-xs text-muted">
+                <Text className="text-xs text-muted dark:text-slate-400">
                   Pocas reseñas: la nota se ajusta para no exagerar con una o
                   dos opiniones.
                 </Text>
               )}
-            {badges(query.data).map((badge) => (
-              <Text
-                key={badge}
-                className="self-start rounded-full bg-green-50 px-3 py-2 text-xs text-success"
-              >
-                {badge}
-              </Text>
-            ))}
+            {badges(query.data)
+              .filter((badge) => !(query.data?.verified && badge.toLowerCase().includes("verificad")))
+              .map((badge) => (
+                <Text
+                  key={badge}
+                  className="self-start rounded-full bg-slate-100 px-3 py-1.5 text-xs font-medium text-navy dark:bg-slate-700 dark:text-slate-200"
+                >
+                  {badge}
+                </Text>
+              ))}
             {own && !query.data.verified && (
               <PrimaryButton
                 label="Verificar mi identidad con DNI"

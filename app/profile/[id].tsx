@@ -16,6 +16,8 @@ import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { ListingCard } from '@/components/listing-card';
 import { ScreenHeader } from '@/components/screen-header';
+import { StarRating } from '@/components/star-rating';
+import { VerifiedBadge } from '@/components/verified-badge';
 import { colors } from '@/constants/theme';
 import { demoListings, demoProfile } from '@/constants/demo';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -49,8 +51,8 @@ export default function PublicProfileScreen() {
   if (!profile || remoteProfile.isError) return <SafeAreaView edges={['top']} className="flex-1 bg-canvas"><ScreenHeader title="Perfil" showBack /><EmptyState icon="person-circle-outline" title="Perfil no disponible" description="No pudimos encontrar este perfil." /></SafeAreaView>;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
-      <ScreenHeader title="Perfil del vendedor" showBack />
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+      <ScreenHeader title="Perfil profesional" showBack />
       <FlatList
         data={listings}
         keyExtractor={(item) => item.id}
@@ -58,20 +60,28 @@ export default function PublicProfileScreen() {
         columnWrapperClassName="gap-3"
         contentContainerClassName="pb-10"
         ListHeaderComponent={<>
-          <View className="h-36 bg-navy">{Boolean(profile.coverUrl) && <Image source={{ uri: profile.coverUrl }} className="h-full w-full opacity-70" contentFit="cover" />}</View>
-          <View className="bg-white px-5 pb-6">
-            <View className="-mt-11 self-start rounded-full border-4 border-white"><Avatar uri={profile.avatarUrl} name={profile.displayName} size={88} /></View>
-            <View className="mt-3 flex-row items-center"><Text className="font-display text-2xl text-navy">{profile.displayName}</Text></View>
-            <Text className="mt-1 text-sm text-muted">{profile.profession}</Text>
+          <View className="h-36 bg-navy">{Boolean(profile.coverUrl) && <Image source={{ uri: profile.coverUrl }} className="h-full w-full opacity-75" contentFit="cover" />}</View>
+          <View className="border-b border-line bg-white px-5 pb-6 dark:border-slate-800 dark:bg-slate-900">
+            <View className="-mt-11 self-start rounded-full border-4 border-white dark:border-slate-900"><Avatar uri={profile.avatarUrl} name={profile.displayName} size={88} /></View>
+            <View className="mt-3 flex-row items-center"><Text className="font-display text-2xl text-navy dark:text-slate-100">{profile.displayName}</Text>{profile.verified && <VerifiedBadge size={22} />}</View>
+            {Boolean(profile.profession) && <Text className="mt-1 font-medium text-sm text-brand">{profile.profession}</Text>}
             {Boolean(profile.city) && (
-              <View className="mt-1 flex-row items-center">
+              <View className="mt-1.5 flex-row items-center">
                 <Ionicons name="location-outline" size={14} color={colors.muted} />
-                <Text className="ml-1 text-sm text-muted">{[profile.city, profile.region].filter(Boolean).join(', ')}</Text>
+                <Text className="ml-1 text-xs text-muted dark:text-slate-400">{[profile.city, profile.region].filter(Boolean).join(', ')}</Text>
               </View>
             )}
-            {!!profile.bio && <Text className="mt-3 leading-5 text-ink">{profile.bio}</Text>}
-            <View className="mt-4 flex-row rounded-2xl bg-canvas py-3">
-              <Stat value={profile.ratingCount ? profile.ratingAverage.toFixed(1) : '—'} label="Calificación" />
+            {!!profile.bio && <Text className="mt-3 leading-5 text-ink dark:text-slate-300">{profile.bio}</Text>}
+            <View className="mt-4 flex-row rounded-2xl border border-line bg-canvas py-3 dark:border-slate-700 dark:bg-slate-800">
+              <View className="flex-1 items-center border-r border-line dark:border-slate-700">
+                <Text className="font-display text-lg text-navy dark:text-slate-100">
+                  {profile.ratingCount ? profile.ratingAverage.toFixed(1) : '—'}
+                </Text>
+                <View className="mt-1">
+                  <StarRating rating={profile.ratingAverage} size={16} single />
+                </View>
+                <Text className="mt-1 text-[11px] text-muted dark:text-slate-400">Valoración</Text>
+              </View>
               <Stat value={String(profile.ratingCount)} label="Reseñas" />
               <Stat value={String(listings.length + (community.data?.length ?? 0))} label="Publicaciones" last />
             </View>

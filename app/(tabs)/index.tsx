@@ -1,20 +1,24 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useState, useCallback } from 'react';
 import { useFocusEffect } from 'expo-router';
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View, Image, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/avatar';
 import { LoadingState, OfflineNotice } from '@/components/feedback-state';
 import { EmptyState } from '@/components/empty-state';
 import { ListingCard } from '@/components/listing-card';
 import { ScreenHeader } from '@/components/screen-header';
 import { SearchBar } from '@/components/search-bar';
+import { VerifiedBadge } from '@/components/verified-badge';
 import { colors, listingColors } from '@/constants/theme';
 import { useDeviceLocation } from '@/features/location/location-provider';
 import { useListings } from '@/hooks/use-listings';
 import { useNearbyListings } from '@/hooks/use-nearby-listings';
 import { isSupabaseConfigured } from '@/lib/supabase';
+import { searchProfiles } from '@/services/profile';
 import type { Listing, ListingType } from '@/types/domain';
 import { getAlquileres, Recurso } from '@/features/recursos/recursosStore';
 import { useAuth } from '@/features/auth/auth-provider';
@@ -44,6 +48,12 @@ export default function HomeScreen() {
   const { coordinates, isLocating, error: locationError, requestLocation, canAskAgain, openLocationSettings } = useDeviceLocation();
   const nearby = useNearbyListings(coordinates, 15, type === 'alquiler' ? undefined : type);
   const browsing = !query.trim() && !type;
+  const trimmedQuery = query.trim();
+  const profileResults = useQuery({
+    queryKey: ['search-profiles', trimmedQuery],
+    queryFn: () => searchProfiles(trimmedQuery),
+    enabled: isSupabaseConfigured && trimmedQuery.length >= 2,
+  });
   
   const { session } = useAuth();
   const misIntereses = interesesDe(session);
@@ -54,6 +64,13 @@ export default function HomeScreen() {
   const discoveries = listings.filter((item) => item.type === 'product');
   const needs = listings.filter((item) => item.type === 'need');
   const services = listings.filter((item) => item.type === 'service');
+  const shownIds = new Set([
+    ...discoveries.slice(0, 8).map((i) => i.id),
+    ...promosInicio.slice(0, 8).map((i) => i.id),
+    ...needs.slice(0, 8).map((i) => i.id),
+    ...services.slice(0, 8).map((i) => i.id),
+  ]);
+  const remainingListings = listings.filter((item) => !shownIds.has(item.id));
 
   // Filtrar alquileres si el tipo seleccionado es 'alquiler'
   const filteredAlquileres = alquileresList.filter(item => 
@@ -61,9 +78,12 @@ export default function HomeScreen() {
   );
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader hideSearch />
-      <View className="bg-canvas px-4 pb-2">
+      <View className="border-b border-rose-700 bg-brand px-4 pb-4 pt-3">
+        <Text className="mb-2.5 font-display text-lg text-white">
+          Encuentra, ofrece y haz tu trato cerca de ti
+        </Text>
         <SearchBar value={query} onChangeText={setQuery} placeholder="¿Qué estás buscando?" />
       </View>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerClassName="pb-36" refreshControl={<RefreshControl refreshing={isLoading} onRefresh={() => { void refresh(); }} tintColor={colors.red} />}>
@@ -89,6 +109,43 @@ export default function HomeScreen() {
             );
           })}
         </ScrollView>
+
+        {/* RESULTADOS DE PERFILES AL BUSCAR */}
+        {trimmedQuery.length >= 2 && (profileResults.data?.length ?? 0) > 0 && (
+          <View className="mb-5">
+            <View className="mb-2 flex-row items-center gap-2 px-4">
+              <View className="h-5 w-1 rounded-full bg-navy" />
+              <Text className="font-display text-xl text-ink dark:text-slate-100">Personas</Text>
+            </View>
+            <FlatList
+              horizontal
+              data={profileResults.data}
+              keyExtractor={(item) => item.id}
+              showsHorizontalScrollIndicator={false}
+              contentContainerClassName="gap-3 px-4"
+              renderItem={({ item }) => (
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => router.push({ pathname: '/profile/[id]', params: { id: item.id } })}
+                  className="w-56 flex-row items-center rounded-2xl border border-line bg-white p-3 dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <Avatar uri={item.avatarUrl} name={item.displayName} size={46} />
+                  <View className="ml-3 flex-1">
+                    <View className="flex-row items-center">
+                      <Text numberOfLines={1} className="flex-shrink font-display text-sm text-navy dark:text-slate-100">
+                        {item.displayName}
+                      </Text>
+                      {item.verified && <VerifiedBadge size={15} />}
+                    </View>
+                    <Text numberOfLines={1} className="mt-0.5 text-xs text-muted dark:text-slate-400">
+                      {item.profession || 'Usuario de la comunidad'}
+                    </Text>
+                  </View>
+                </Pressable>
+              )}
+            />
+          </View>
+        )}
 
         {/* VISTA CUANDO SE SELECCIONA ALQUILERES */}
         {type === 'alquiler' ? (
@@ -121,7 +178,7 @@ export default function HomeScreen() {
                     <View className="relative">
                       <Image source={{ uri: item.foto }} className="w-full h-32 bg-gray-200" />
                       <View className="absolute top-2 left-2 bg-red-600 px-2 py-0.5 rounded-md">
-                        <Text className="text-white text-[10px] font-bold uppercase">ALQUILER</Text>
+                        <Text className="text-white text-[11px] font-bold uppercase">ALQUILER</Text>
                       </View>
                     </View>
                     <View className="p-3">
@@ -147,6 +204,27 @@ export default function HomeScreen() {
             {browsing && promosInicio.length > 0 && <ListingSection title={paraTi.length ? 'Promociones para ti' : 'Promociones'} rows={promosInicio} accent="promotion" />}
             {browsing && needs.length > 0 && <ListingSection title="Se busca cerca de ti" rows={needs} accent="need" />}
             {browsing && services.length > 0 && <ListingSection title="Servicios para ti" rows={services} accent="service" />}
+
+            {browsing && remainingListings.length > 0 && (
+              <View className="mt-2 px-4">
+                <View className="mb-3 flex-row items-center justify-between">
+                  <View className="flex-row items-center gap-2">
+                    <View className="h-5 w-1 rounded-full bg-navy" />
+                    <Text className="font-display text-xl text-navy dark:text-slate-100">Más publicaciones</Text>
+                  </View>
+                  <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')} className="min-h-11 justify-center pl-3">
+                    <Text className="font-medium text-xs text-navy dark:text-blue-300">Ver mapa →</Text>
+                  </Pressable>
+                </View>
+                <View className="flex-row flex-wrap justify-between">
+                  {remainingListings.slice(0, 20).map((item) => (
+                    <View key={`grid-${item.id}`} className="w-[48.5%]">
+                      <ListingCard listing={item} />
+                    </View>
+                  ))}
+                </View>
+              </View>
+            )}
           </>
         )}
 
@@ -164,10 +242,15 @@ export default function HomeScreen() {
 }
 
 function ListingSection({ title, rows, showMap = false, limit = 8, accent }: { title: string; rows: Listing[]; showMap?: boolean; limit?: number; accent?: ListingType }) {
+  const barColor = accent ? listingColors[accent].foreground : colors.red;
+  const pillBg = accent ? listingColors[accent].background : '#FFE4E6';
   return (
     <View className="mb-5">
-      <View className="mb-2 flex-row items-center justify-between px-4">
-        <View className="flex-1 flex-row items-center gap-2"><View style={{backgroundColor: accent ? listingColors[accent].foreground : colors.red}} className="h-5 w-1 rounded-full"/><Text className="font-display text-xl text-ink">{title}</Text></View>
+      <View className="mb-2.5 flex-row items-center justify-between px-4">
+        <View style={{ backgroundColor: pillBg }} className="flex-row items-center gap-2 rounded-full px-3 py-1">
+          <View style={{ backgroundColor: barColor }} className="h-2.5 w-2.5 rounded-full" />
+          <Text style={{ color: barColor }} className="font-display text-base">{title}</Text>
+        </View>
         {showMap && <Pressable accessibilityRole="button" onPress={() => router.push('/(tabs)/explore')} className="min-h-11 justify-center pl-3"><Text className="font-medium text-xs text-brand">Explorar →</Text></Pressable>}
       </View>
       <FlatList horizontal data={rows.slice(0, limit)} keyExtractor={(item) => item.id} renderItem={({ item }) => <ListingCard listing={item} horizontal compact />} showsHorizontalScrollIndicator={false} contentContainerClassName="px-4" />

@@ -196,16 +196,16 @@ export default function ExploreScreen() {
           accessibilityLabel="Filtros del mapa"
           accessibilityState={{ expanded: filtersOpen }}
           onPress={() => setFiltersOpen((v) => !v)}
-          className="mb-3 h-10 w-10 items-center justify-center rounded-full bg-white"
+          className={`mb-3 h-10 w-10 items-center justify-center rounded-full border ${filtersOpen ? "border-brand bg-red-50" : "border-line bg-canvas"}`}
         >
-          <Ionicons name="options-outline" size={20} color={colors.navy} />
+          <Ionicons name="options-outline" size={20} color={filtersOpen ? colors.red : colors.navy} />
         </Pressable>
         <Pressable
           disabled={saving}
           accessibilityRole="button"
           accessibilityLabel="Guardar búsqueda"
           onPress={() => void saveSearch()}
-          className="mb-3 h-10 w-10 items-center justify-center rounded-full bg-white"
+          className="mb-3 h-10 w-10 items-center justify-center rounded-full border border-line bg-canvas"
         >
           <Ionicons name="bookmark-outline" size={20} color={colors.navy} />
         </Pressable>

@@ -27,7 +27,7 @@ export function CommunityShortcuts() {
           accessibilityRole="button"
           accessibilityLabel={item.title}
           onPress={() => router.push(item.path)}
-          className={`min-h-28 flex-grow rounded-3xl p-4 ${item.featured ? "bg-navy" : "bg-white"}`}
+          className={`min-h-24 flex-grow rounded-3xl p-4 ${item.featured ? "bg-navy" : "border border-line bg-white"}`}
           style={{ width: "45%" }}
         >
           <View className="flex-row items-start justify-between">
@@ -38,8 +38,8 @@ export function CommunityShortcuts() {
             />
             <Ionicons
               name="arrow-forward"
-              size={15}
-              color={item.featured ? "#BFCDE0" : "#A3AFBD"}
+              size={16}
+              color={item.featured ? "#E2E8F0" : colors.muted}
             />
           </View>
           <Text
