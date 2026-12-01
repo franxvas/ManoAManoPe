@@ -3,7 +3,8 @@ import { View, Text, TextInput, TouchableOpacity, ScrollView, StyleSheet, Image,
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useRouter } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from '@/hooks/use-photo-picker';
+import { PHOTO_GUIDANCE } from '@/utils/image-format';
 import { agregarAlquiler } from '../../src/features/recursos/recursosStore';
 
 export default function NuevoAlquilerScreen() {
@@ -14,6 +15,8 @@ export default function NuevoAlquilerScreen() {
   const [condiciones, setCondiciones] = useState('');
   const [propietario, setPropietario] = useState('');
   const [fotoUri, setFotoUri] = useState<string>('');
+  const [photoError, setPhotoError] = useState('');
+  const { pick, isProcessing } = usePhotoPicker(setPhotoError);
 
   const limpiarFormulario = () => {
     setObjeto('');
@@ -29,50 +32,18 @@ export default function NuevoAlquilerScreen() {
     router.back();
   };
 
-  // Función para abrir la cámara
   const tomarFoto = async () => {
-    const permissionResult = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permissionResult.granted) {
-      Alert.alert('Permiso requerido', 'Se necesitan permisos para acceder a la cámara.');
-      return;
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1], // Formato cuadrado estricto
-      quality: 0.8,
-    });
-
-    const foto = result.assets?.[0];
-    if (!result.canceled && foto) {
-      setFotoUri(foto.uri);
-    }
+    const [foto] = await pick('camera', { allowsEditing: true, aspect: [1, 1] });
+    if (foto) setFotoUri(foto.uri);
   };
-
-  // Función para abrir la galería
   const seleccionarDeGaleria = async () => {
-    const permissionResult = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permissionResult.granted) {
-      Alert.alert('Permiso requerido', 'Se necesitan permisos para acceder a tus fotos.');
-      return;
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1], // Formato cuadrado estricto sin exigir recorte forzoso
-      quality: 0.8,
-    });
-
-    const foto = result.assets?.[0];
-    if (!result.canceled && foto) {
-      setFotoUri(foto.uri);
-    }
+    const [foto] = await pick('library', { allowsEditing: true, aspect: [1, 1] });
+    if (foto) setFotoUri(foto.uri);
   };
 
   // Menú para elegir entre Cámara o Galería
   const elegirFuenteImagen = () => {
+    if (Platform.OS === 'web') return void seleccionarDeGaleria();
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
@@ -99,6 +70,7 @@ export default function NuevoAlquilerScreen() {
   };
 
   const handleGuardar = () => {
+    if (isProcessing) return;
     if (!objeto || !propietario) {
       Alert.alert('Campos incompletos', 'Por favor ingresa al menos tu nombre y el objeto.');
       return;
@@ -137,7 +109,7 @@ export default function NuevoAlquilerScreen() {
           <TextInput style={styles.input} placeholder="Ej. Taladro, Moto..." value={objeto} onChangeText={setObjeto} />
 
           <Text style={styles.label}>Fotografía (Formato Cuadrado)</Text>
-          <TouchableOpacity style={styles.photoButton} onPress={elegirFuenteImagen}>
+          <TouchableOpacity disabled={isProcessing} style={styles.photoButton} onPress={elegirFuenteImagen}>
             {fotoUri ? (
               <Image source={{ uri: fotoUri }} style={styles.previewImage} />
             ) : (
@@ -147,7 +119,8 @@ export default function NuevoAlquilerScreen() {
               </>
             )}
           </TouchableOpacity>
-          <Text style={styles.photoCount}>{fotoUri ? 'Imagen cuadrada cargada con éxito' : 'Sin foto seleccionada'}</Text>
+          <Text style={styles.photoCount}>{isProcessing ? 'Preparando fotografía…' : PHOTO_GUIDANCE}</Text>
+          {!!photoError && <Text accessibilityRole="alert" style={{ color: '#E11D48' }}>{photoError}</Text>}
 
           <Text style={styles.label}>Precio (por día)</Text>
           <TextInput style={styles.input} placeholder="Ej. 40" keyboardType="numeric" value={precio} onChangeText={setPrecio} />
@@ -158,7 +131,7 @@ export default function NuevoAlquilerScreen() {
           <Text style={styles.label}>Condiciones</Text>
           <TextInput style={styles.input} placeholder="Ej. Presentar DNI" value={condiciones} onChangeText={setCondiciones} />
 
-          <TouchableOpacity style={styles.submitButton} onPress={handleGuardar}>
+          <TouchableOpacity disabled={isProcessing} style={styles.submitButton} onPress={handleGuardar}>
             <Text style={styles.submitButtonText}>Guardar y Publicar</Text>
           </TouchableOpacity>
         </View>

@@ -1,5 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { Image } from "expo-image";
 
 import { useState } from "react";
@@ -59,6 +60,7 @@ function EditProfileForm({
   updateProfile: (changes: Partial<Profile>) => Promise<void>;
 }) {
   const [submitError, setSubmitError] = useState("");
+  const { pick, isProcessing } = usePhotoPicker(setSubmitError);
   const {
     control,
     handleSubmit,
@@ -73,30 +75,15 @@ function EditProfileForm({
   const region = useWatch({ control, name: "region" }),
     city = useWatch({ control, name: "city" });
   const chooseAvatar = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (!result.canceled && result.assets[0])
-      setValue("avatarUrl", result.assets[0].uri, { shouldDirty: true });
+    const [photo] = await pick('library', { allowsEditing: true, aspect: [1, 1] });
+    if (photo) setValue('avatarUrl', photo.uri, { shouldDirty: true });
   };
   const chooseCover = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-    if (!permission.granted) return;
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsEditing: true,
-      aspect: [16, 7],
-      quality: 0.8,
-    });
-    if (!result.canceled && result.assets[0])
-      setValue("coverUrl", result.assets[0].uri, { shouldDirty: true });
+    const [photo] = await pick('library', { allowsEditing: true, aspect: [16, 7] });
+    if (photo) setValue('coverUrl', photo.uri, { shouldDirty: true });
   };
   const submit = handleSubmit(async (values) => {
+    if (isProcessing) return;
     try {
       const avatarUrl =
         isSupabaseConfigured && !values.avatarUrl.startsWith("http")
@@ -121,6 +108,7 @@ function EditProfileForm({
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
       <ScreenHeader title="Editar perfil" showBack />
+      <Text className="px-6 py-2 text-xs text-muted">{isProcessing ? "Preparando fotografía…" : PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -242,6 +230,7 @@ function EditProfileForm({
           <PrimaryButton
             label="Guardar cambios"
             loading={isSubmitting}
+            disabled={isProcessing}
             onPress={submit}
           />
         </ScrollView>

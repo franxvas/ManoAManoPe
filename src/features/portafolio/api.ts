@@ -1,6 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { trustRpc } from "@/features/confianza/api";
-import { imageType, PhotoKind, PortfolioWork } from "./model";
+import { PhotoKind, PortfolioWork } from "./model";
+import { readImage } from "@/services/images";
 function client() {
   if (!supabase)
     throw new Error(
@@ -71,14 +72,11 @@ export async function saveWork(
     for (const [i, photo] of input.photos.entries()) {
       let path = photo.path;
       if (!path) {
-        const response = await fetch(photo.uri);
-        if (!response.ok) throw new Error("No se pudo leer una foto");
-        const bytes = new Uint8Array(await response.arrayBuffer());
-        const contentType = imageType(bytes);
-        path = `${auth.user.id}/${id}/${Date.now()}-${i}.${contentType === "image/png" ? "png" : contentType === "image/webp" ? "webp" : "jpg"}`;
+        const { buffer, contentType, extension } = await readImage(photo.uri);
+        path = `${auth.user.id}/${id}/${Date.now()}-${i}.${extension}`;
         const { error } = await c.storage
           .from("portfolio-media")
-          .upload(path, bytes, { contentType, upsert: false });
+          .upload(path, buffer, { contentType, upsert: false });
         if (error) throw error;
         uploaded.push(path);
       }

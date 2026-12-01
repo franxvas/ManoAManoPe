@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { useState, type ReactNode } from "react";
 import {
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -77,6 +77,7 @@ export function PhotoPicker({
   photos,
   onChange,
   onError,
+  onProcessingChange,
   max = 6,
   label = "Fotografías (hasta seis)",
 }: {
@@ -85,32 +86,31 @@ export function PhotoPicker({
   onError: (message: string) => void;
   max?: number;
   label?: string;
+  onProcessingChange?: (processing: boolean) => void;
 }) {
+  const { pick: selectPhotos, isProcessing } = usePhotoPicker(onError);
   async function pick() {
-    if (Platform.OS !== "web") {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted)
-        return onError("Permite el acceso a tus fotos para poder añadirlas.");
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: max > 1,
-      selectionLimit: max - photos.length,
-      quality: 0.8,
-    });
-    if (!result.canceled)
-      onChange(
-        [
+    if (isProcessing) return;
+    onProcessingChange?.(true);
+    try {
+      const selected = await selectPhotos('library', {
+        limit: max - photos.length,
+      });
+      if (selected.length) {
+        onChange([
           ...photos,
-          ...result.assets.map((asset) => ({ uri: asset.uri })),
-        ].slice(0, max),
-      );
+          ...selected.map(({ uri }) => ({ uri })),
+        ].slice(0, max));
+      }
+    } finally {
+      onProcessingChange?.(false);
+    }
   }
 
   return (
     <View className="mb-4">
       <Text className="mb-2 font-medium text-sm text-ink">{label}</Text>
+      <Text className="mb-3 text-xs text-muted">{isProcessing ? "Preparando fotografías…" : PHOTO_GUIDANCE}</Text>
       <View className="flex-row flex-wrap gap-2">
         {photos.map((photo, index) => (
           <View key={photo.path ?? photo.uri} className="relative">
@@ -131,6 +131,7 @@ export function PhotoPicker({
         {photos.length < max && (
           <Pressable
             accessibilityRole="button"
+            disabled={isProcessing}
             accessibilityLabel="Añadir fotos"
             onPress={() => void pick()}
             className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white"

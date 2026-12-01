@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { router, useLocalSearchParams } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { Image } from "expo-image";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -44,6 +45,7 @@ export default function EditWork() {
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false),
     [saved, setSaved] = useState<string>();
+  const { pick, isProcessing } = usePhotoPicker(setError);
   const query = useQuery({
     queryKey: ["portfolio", owner],
     queryFn: () => readWorks(owner!),
@@ -71,36 +73,16 @@ export default function EditWork() {
     }
   }, [work]);
   async function addPhotos() {
-    setError("");
-    try {
-      if (Platform.OS !== "web") {
-        const permission =
-          await ImagePicker.requestMediaLibraryPermissionsAsync();
-        if (!permission.granted)
-          throw new Error("Permite el acceso a la galería para añadir fotos.");
-      }
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ["images"],
-        allowsMultipleSelection: true,
-        selectionLimit: 6 - photos.length,
-        quality: 0.8,
-      });
-      if (!result.canceled)
-        setPhotos((p) =>
-          [
-            ...p,
-            ...result.assets.map((a) => ({
-              uri: a.uri,
-              kind: "work" as PhotoKind,
-            })),
-          ].slice(0, 6),
-        );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : "No se pudo abrir la galería");
+    const selected = await pick('library', { limit: 6 - photos.length });
+    if (selected.length) {
+      setPhotos((current) => [
+        ...current,
+        ...selected.map(({ uri }) => ({ uri, kind: 'work' as PhotoKind })),
+      ].slice(0, 6));
     }
   }
   async function submit() {
-    if (lock.current) return;
+    if (lock.current || isProcessing) return;
     setError("");
     try {
       validateWork(title, category, description, month, photos.length);
@@ -129,6 +111,7 @@ export default function EditWork() {
   return (
     <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
       <ScreenHeader title={id ? "Editar trabajo" : "Añadir trabajo"} showBack />
+      <Text className="px-6 py-2 text-xs text-muted">{PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -302,7 +285,8 @@ export default function EditWork() {
               {photos.length < 6 && (
                 <PrimaryButton
                   variant="outline"
-                  label="Añadir fotos"
+                  label={isProcessing ? "Preparando…" : "Añadir fotos"}
+                  disabled={isProcessing}
                   onPress={() => void addPhotos()}
                   className="my-4"
                 />
@@ -310,6 +294,7 @@ export default function EditWork() {
               <PrimaryButton
                 label="Guardar trabajo"
                 loading={busy}
+                disabled={isProcessing}
                 onPress={() => void submit()}
               />
             </View>

@@ -13,7 +13,9 @@ import { nearby, type ApproximateArea } from "./area";
 import { AreaPicker, NearbyFilter } from "./area-picker";
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import type { PreparedImage } from "@/services/prepare-image";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -162,7 +164,7 @@ export function ManoRemote() {
   const [since, Since] = useState("");
   const [transport, Tr] = useState("");
   const [taskLines, TL] = useState("");
-  const [photos, Photos] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [photos, Photos] = useState<PreparedImage[]>([]);
   const [qkind, QK] = useState<api.QuoteKind>("fixed");
   const [qmin, QM] = useState("");
   const [qmax, QX] = useState("");
@@ -183,6 +185,7 @@ export function ManoRemote() {
   const [revisionScope, RevisionScope] = useState("");
   const [revisionMax, RevisionMax] = useState("");
   const [error, SetError] = useState("");
+  const { pick, isProcessing } = usePhotoPicker(SetError);
   const [rating, Rating] = useState("5");
   const [comment, Comment] = useState("");
   const run = useCallback(async (fn: () => Promise<void>) => {
@@ -538,18 +541,21 @@ export function ManoRemote() {
               <TaskEditor value={taskLines} onChange={TL} />
             )}
             <Button
-              text="Añadir fotografías"
+              text={isProcessing ? 'Preparando fotografías…' : 'Añadir fotografías'}
               onPress={() => {
-                void ImagePicker.launchImageLibraryAsync({
-                  mediaTypes: ["images"],
-                  allowsMultipleSelection: true,
-                  quality: 0.7,
-                }).then((result) => {
-                  if (!result.canceled) Photos(result.assets.slice(0, 4));
+                void pick('library', { limit: 4 - photos.length }).then((selected) => {
+                  if (selected.length) Photos((current) => [...current, ...selected].slice(0, 4));
                 });
               }}
             />
-            <Text>{photos.length} fotografía(s) seleccionadas</Text>
+            <Text>{PHOTO_GUIDANCE}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {photos.map((photo, index) => <Pressable key={photo.uri} accessibilityRole="button" accessibilityLabel={`Quitar foto ${index + 1}`} onPress={() => Photos((current) => current.filter((_, i) => i !== index))}>
+                <Image source={{ uri: photo.uri }} style={{ width: 80, height: 80, borderRadius: 12 }} />
+                <Text>Quitar foto</Text>
+              </Pressable>)}
+            </View>
+            <Text>{photos.length}/4 fotografía(s) seleccionadas</Text>
             <Button
               text={
                 kind === "repair"
@@ -557,7 +563,7 @@ export function ManoRemote() {
                   : "Publicar solicitud"
               }
               onPress={() => {
-                if (!busy) void run(create);
+                if (!busy && !isProcessing) void run(create);
               }}
             />
           </View>

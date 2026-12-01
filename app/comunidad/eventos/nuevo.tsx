@@ -62,8 +62,10 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
   const [deadlineDay, setDeadlineDay] = useState(event?.registration_deadline ? dayKey(new Date(event.registration_deadline)) : '');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
+    if (preparingPhotos || busy) return;
     setError('');
     try {
       const isFree = cost === 'free';
@@ -143,7 +145,7 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
           placeholder={isWorkshop && modality === 'virtual' ? 'Ej. Google Meet, el enlace se envía a inscritos' : 'Ej. Plaza de Armas de Bagua'}
         />
         {isWorkshop && <FormField label="Materiales necesarios (opcional)" value={materials} onChangeText={setMaterials} maxLength={500} multiline placeholder="Ej. Traer tu bicicleta y una llave inglesa" />}
-        <PhotoPicker label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} />
+        <PhotoPicker label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
         <ChoiceChips label="Costo" options={costOptions} value={cost} onChange={setCost} />
         {cost === 'paid' && <FormField label="¿Cuánto cuesta?" value={costNote} onChangeText={setCostNote} maxLength={100} placeholder="Ej. S/ 5 por persona, se paga en el lugar" />}
         <FormField label="Requisitos (opcional)" value={requirements} onChangeText={setRequirements} maxLength={500} multiline placeholder="Ej. Traer DNI, ropa cómoda" />
@@ -163,7 +165,7 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
           </>
         )}
         {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand">{error}</Text>}
-        <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} onPress={() => void submit()} />
+        <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import * as Location from "expo-location";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -214,6 +215,7 @@ function PublishFormContent({
     );
 
   const [submitError, setSubmitError] = useState("");
+  const { pick, isProcessing } = usePhotoPicker(setSubmitError);
 
   const [progress, setProgress] = useState("");
 
@@ -295,47 +297,23 @@ function PublishFormContent({
     listingCoordinates ?? (!existing ? deviceCoordinates : null);
 
   const pickPhotos = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      return setSubmitError(
-        "Permite el acceso a tus fotos para poder añadirlas.",
-      );
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
-      selectionLimit: Math.max(1, 6 - photos.length),
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      setPhotos((current) =>
-        [...current, ...result.assets.map((asset) => asset.uri)].slice(0, 6),
-      );
+    const selected = await pick('library', { limit: 6 - photos.length });
+    if (selected.length) {
+      setPhotos((current) => [
+        ...current,
+        ...selected.map((photo) => photo.uri),
+      ].slice(0, 6));
     }
   };
-
   const takePhoto = async () => {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-
-    if (!permission.granted) {
-      return setSubmitError(
-        "Permite el acceso a la cámara para tomar una foto.",
-      );
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      quality: 0.8,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      setPhotos((current) => [...current, result.assets[0]!.uri].slice(0, 6));
+    const selected = await pick('camera', { allowsEditing: true, limit: 6 - photos.length });
+    if (selected.length) {
+      setPhotos((current) => [
+        ...current,
+        ...selected.map((photo) => photo.uri),
+      ].slice(0, 6));
     }
   };
-
   const choosePhotoSource = () => {
     if (Platform.OS === "web") {
       return void pickPhotos();
@@ -594,7 +572,7 @@ function PublishFormContent({
           )}
           <Section
             title="Fotos"
-            subtitle={`${photos.length}/6 · La primera será la portada`}
+            subtitle={`${photos.length}/6 · La primera será la portada · ${PHOTO_GUIDANCE}`}
           >
             <ScrollView
               horizontal
@@ -626,13 +604,15 @@ function PublishFormContent({
 
               {photos.length < 6 && (
                 <Pressable
+                  accessibilityHint={PHOTO_GUIDANCE}
+                  disabled={isProcessing}
                   onPress={choosePhotoSource}
                   className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white"
                 >
                   <Ionicons name="add" size={26} color={colors.navy} />
 
                   <Text className="mt-1 font-medium text-[10px] text-navy">
-                    Añadir foto
+                    {isProcessing ? "Preparando…" : "Añadir foto"}
                   </Text>
                 </Pressable>
               )}
@@ -976,6 +956,7 @@ function PublishFormContent({
               existing ? "Guardar cambios" : `Publicar ${listingLabels[type]}`
             }
             loading={isSubmitting}
+            disabled={isProcessing}
             onPress={submit}
           />
         </ScrollView>
