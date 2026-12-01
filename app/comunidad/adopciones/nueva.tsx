@@ -39,8 +39,10 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
   const [photos, setPhotos] = useState<Photo[]>(adoption?.photos.map((path) => ({ path, uri: photoUrl(path) })) ?? []);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
+    if (preparingPhotos || busy) return;
     setError('');
     try {
       validateAdoption({ petName, ageText, description, conditions, zone, photos: photos.length });
@@ -68,9 +70,9 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
         <FormField label="Cuidados y salud que conoces (opcional)" value={careInfo} onChangeText={setCareInfo} maxLength={1000} multiline placeholder="Vacunas, esterilización, alimentación…" />
         <FormField label="Condiciones de adopción" value={conditions} onChangeText={setConditions} maxLength={1000} multiline placeholder="Ej. Casa con espacio, compromiso de esterilizar" />
         <ZonePicker value={zone} onChange={setZone}/>
-        <PhotoPicker photos={photos} onChange={setPhotos} onError={setError} />
+        <PhotoPicker photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
         {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand">{error}</Text>}
-        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar ficha'} loading={busy} onPress={() => void submit()} />
+        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar ficha'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

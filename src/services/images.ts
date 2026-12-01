@@ -1,4 +1,4 @@
-import { imageType } from "@/features/portafolio/model";
+import { imageType } from "@/utils/image-format";
 export async function readImage(uri: string) {
   const response = await fetch(uri);
   if (!response.ok)

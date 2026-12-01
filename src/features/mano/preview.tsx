@@ -10,7 +10,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from '@/hooks/use-photo-picker';
+import { PHOTO_GUIDANCE } from '@/utils/image-format';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PreviewProposals } from '@/features/mano/preview-proposals';
@@ -207,6 +208,7 @@ export function ManoPreview() {
   const [taskText, T] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [error, SetError] = useState('');
+  const { pick, isProcessing } = usePhotoPicker(SetError);
   const [search, Search] = useState('');
   const [zone, Zone] = useState('');
   useEffect(() => {
@@ -221,6 +223,7 @@ export function ManoPreview() {
       .finally(() => setReady(true));
   }, []);
   async function save() {
+    if (isProcessing) return;
     SetError('');
     if (!ready) {
       SetError('Espera a que terminen de cargar tus solicitudes.');
@@ -561,31 +564,15 @@ export function ManoPreview() {
               <TaskEditor value={taskText} onChange={T} />
             )}
             <Button
-              label="Añadir fotografías"
+              label={isProcessing ? 'Preparando fotografías…' : 'Añadir fotografías'}
               secondary
               onPress={() => {
-                void ImagePicker.launchImageLibraryAsync({
-                  mediaTypes: ['images'],
-                  allowsMultipleSelection: true,
-                  quality: 0.7,
-                  base64: true,
-                }).then((result) => {
-                  if (!result.canceled)
-                    setPhotos(
-                      result.assets
-                        .slice(0, 4)
-                        .map((asset) =>
-                          asset.base64
-                            ? 'data:' +
-                              (asset.mimeType || 'image/jpeg') +
-                              ';base64,' +
-                              asset.base64
-                            : asset.uri,
-                        ),
-                    );
+                void pick('library', { limit: 4 - photos.length, base64: true }).then((selected) => {
+                  if (selected.length) setPhotos((current) => [...current, ...selected.map((photo) => photo.base64 ? `data:${photo.contentType};base64,${photo.base64}` : photo.uri)].slice(0, 4));
                 });
               }}
             />
+            <Text>{PHOTO_GUIDANCE}</Text>
             <Text style={{ color: '#6b7280', marginVertical: 8 }}>
               Hasta 4 fotos para esta vista previa. Se guardan solo en el
               navegador.
