@@ -78,7 +78,7 @@ export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', 
         <TileLayer
           key={mapMode}
           maxZoom={19}
-          maxNativeZoom={18}
+          maxNativeZoom={mapMode === 'satellite' ? 16 : 18}
           attribution={mapMode === 'satellite' ? '&copy; Esri' : '&copy; OpenStreetMap contributors'}
           url={
             mapMode === 'satellite'
