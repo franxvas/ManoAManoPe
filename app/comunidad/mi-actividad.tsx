@@ -262,7 +262,7 @@ function PublicationRow({ item }: { item: MyPublication }) {
       </View>
       {item.pending > 0 && (
         <View
-          style={{ backgroundColor: theme.red }}
+          style={{ backgroundColor: theme.action }}
           className="ml-2 h-6 min-w-6 items-center justify-center rounded-full px-1.5"
         >
           <Text style={{ color: '#FFFFFF' }} className="font-medium text-[11px]">

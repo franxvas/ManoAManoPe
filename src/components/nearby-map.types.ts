@@ -12,6 +12,7 @@ export interface NearbyMapProps {
   listings: Listing[];
   region: MapRegion;
   selectedId?: string;
+  mapMode?: 'standard' | 'satellite';
   userCoordinates: DeviceCoordinates | null;
   locationUnavailable: boolean;
   onRegionChange: (region: MapRegion) => void;

@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { goBackOr } from '@/utils/navigation';
 import { nearby, type ApproximateArea } from './area';
 import { AreaPicker, NearbyFilter } from './area-picker';
@@ -10,7 +11,8 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import * as ImagePicker from 'expo-image-picker';
+import { usePhotoPicker } from '@/hooks/use-photo-picker';
+import { PHOTO_GUIDANCE } from '@/utils/image-format';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { PreviewProposals } from '@/features/mano/preview-proposals';
@@ -107,22 +109,8 @@ const seed: Request[] = [
     ],
   },
 ];
-const box = {
-  backgroundColor: '#fff',
-  borderRadius: 18,
-  padding: 16,
-  marginBottom: 12,
-} as const;
-const field = {
-  borderWidth: 1,
-  borderColor: '#d9dde5',
-  borderRadius: 12,
-  padding: 12,
-  marginTop: 6,
-  marginBottom: 14,
-  backgroundColor: '#fff',
-  color: '#172b4d',
-} as const;
+
+
 function Button({
   label,
   onPress,
@@ -132,19 +120,20 @@ function Button({
   onPress: () => void;
   secondary?: boolean;
 }) {
+  const theme = useThemeColors();
   return (
     <Pressable
       onPress={onPress}
       style={{
-        backgroundColor: secondary ? '#eaf0f8' : '#d7192d',
+        backgroundColor: secondary ? theme.soft : '#d7192d',
         padding: 14,
         borderRadius: 12,
         marginVertical: 5,
         alignItems: 'center',
       }}
     >
-      <Text
-        style={{ color: secondary ? '#0b2d5d' : 'white', fontWeight: '700' }}
+      <Text className="text-ink"
+        style={{ color: secondary ? theme.navy : 'white', fontWeight: '700' }}
       >
         {label}
       </Text>
@@ -164,10 +153,22 @@ function Input({
   placeholder?: string;
   multiline?: boolean;
 }) {
+  const theme = useThemeColors();
+  const field = {
+    borderWidth: 1,
+    borderColor: theme.border,
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 6,
+    marginBottom: 14,
+    backgroundColor: theme.surface,
+    color: theme.text,
+  } as const;
+
   return (
     <View>
-      <Text style={{ color: '#0b2d5d', fontWeight: '600' }}>{label}</Text>
-      <TextInput
+      <Text className="text-ink" style={{ color: theme.navy, fontWeight: '600' }}>{label}</Text>
+      <TextInput placeholderTextColor={theme.muted} className="text-ink"
         accessibilityLabel={label}
         value={value}
         onChangeText={onChangeText}
@@ -182,6 +183,14 @@ function Input({
   );
 }
 export function ManoPreview() {
+  const theme = useThemeColors();
+  const box = {
+    backgroundColor: theme.surface,
+    borderRadius: 18,
+    padding: 16,
+    marginBottom: 12,
+  } as const;
+
   const [items, setItems] = useState<Request[]>(seed);
   const [requestArea, SetRequestArea] = useState<ApproximateArea | null>(null);
   const [searchArea, SetSearchArea] = useState<ApproximateArea | null>(null);
@@ -207,6 +216,7 @@ export function ManoPreview() {
   const [taskText, T] = useState('');
   const [photos, setPhotos] = useState<string[]>([]);
   const [error, SetError] = useState('');
+  const { pick, isProcessing } = usePhotoPicker(SetError);
   const [search, Search] = useState('');
   const [zone, Zone] = useState('');
   useEffect(() => {
@@ -221,6 +231,7 @@ export function ManoPreview() {
       .finally(() => setReady(true));
   }, []);
   async function save() {
+    if (isProcessing) return;
     SetError('');
     if (!ready) {
       SetError('Espera a que terminen de cargar tus solicitudes.');
@@ -324,7 +335,7 @@ export function ManoPreview() {
       (!zone || x.location.toLowerCase().includes(zone.toLowerCase())),
   );
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: '#f4f5f7' }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <ScrollView
         contentContainerStyle={{
           padding: 20,
@@ -339,29 +350,29 @@ export function ManoPreview() {
             screen === 'list' ? goBackOr('/(tabs)/publish') : setScreen('list')
           }
         >
-          <Text style={{ color: '#0b2d5d', fontSize: 16 }}>
+          <Text className="text-ink" style={{ color: theme.navy, fontSize: 16 }}>
             ‹ {screen === 'list' ? 'Volver' : 'Solicitudes'}
           </Text>
         </Pressable>
         {!!error && (
-          <Text
+          <Text className="text-ink"
             accessibilityRole="alert"
-            style={{ color: '#b91c1c', paddingVertical: 10 }}
+            style={{ color: theme.danger, paddingVertical: 10 }}
           >
             {error}
           </Text>
         )}
-        <Text
+        <Text className="text-ink"
           style={{
             fontSize: 30,
             fontWeight: '800',
-            color: '#0b2d5d',
+            color: theme.navy,
             marginTop: 14,
           }}
         >
           Necesito una mano
         </Text>
-        <Text
+        <Text className="text-ink"
           style={{
             color: '#735a00',
             backgroundColor: '#fff5cf',
@@ -376,7 +387,7 @@ export function ManoPreview() {
         </Text>
         {screen === 'list' && (
           <>
-            <Text style={{ color: '#6b7280', marginBottom: 12 }}>
+            <Text className="text-ink" style={{ color: theme.muted, marginBottom: 12 }}>
               Encuentra ayuda, solicita una reparación o divide tu proyecto en
               tareas.
             </Text>
@@ -411,10 +422,10 @@ export function ManoPreview() {
                   style={{
                     padding: 9,
                     borderRadius: 20,
-                    backgroundColor: filter === x ? '#0b2d5d' : 'white',
+                    backgroundColor: filter === x ? '#0b2d5d' : theme.surface,
                   }}
                 >
-                  <Text style={{ color: filter === x ? 'white' : '#0b2d5d' }}>
+                  <Text className="text-ink" style={{ color: filter === x ? 'white' : theme.navy }}>
                     {x}
                   </Text>
                 </Pressable>
@@ -430,23 +441,23 @@ export function ManoPreview() {
                   }}
                   style={box}
                 >
-                  <Text style={{ color: '#d7192d', fontWeight: '700' }}>
+                  <Text className="text-ink" style={{ color: theme.danger, fontWeight: '700' }}>
                     {r.kind} · {r.category}
                   </Text>
-                  <Text
+                  <Text className="text-ink"
                     style={{
                       fontSize: 20,
                       fontWeight: '700',
-                      color: '#0b2d5d',
+                      color: theme.navy,
                       marginVertical: 7,
                     }}
                   >
                     {r.title}
                   </Text>
-                  <Text numberOfLines={2} style={{ color: '#596579' }}>
+                  <Text className="text-ink" numberOfLines={2} style={{ color: theme.muted }}>
                     {r.description}
                   </Text>
-                  <Text style={{ marginTop: 10, color: '#0b2d5d' }}>
+                  <Text className="text-ink" style={{ marginTop: 10, color: theme.navy }}>
                     Presupuesto: {r.budget} · {r.location}
                     {r.distance != null
                       ? ` · ${r.distance.toFixed(1)} km aprox.`
@@ -479,10 +490,10 @@ export function ManoPreview() {
         )}
         {screen === 'form' && (
           <View style={box}>
-            <Text
+            <Text className="text-ink"
               style={{
                 fontSize: 22,
-                color: '#0b2d5d',
+                color: theme.navy,
                 fontWeight: '700',
                 marginBottom: 16,
               }}
@@ -561,32 +572,16 @@ export function ManoPreview() {
               <TaskEditor value={taskText} onChange={T} />
             )}
             <Button
-              label="Añadir fotografías"
+              label={isProcessing ? 'Preparando fotografías…' : 'Añadir fotografías'}
               secondary
               onPress={() => {
-                void ImagePicker.launchImageLibraryAsync({
-                  mediaTypes: ['images'],
-                  allowsMultipleSelection: true,
-                  quality: 0.7,
-                  base64: true,
-                }).then((result) => {
-                  if (!result.canceled)
-                    setPhotos(
-                      result.assets
-                        .slice(0, 4)
-                        .map((asset) =>
-                          asset.base64
-                            ? 'data:' +
-                              (asset.mimeType || 'image/jpeg') +
-                              ';base64,' +
-                              asset.base64
-                            : asset.uri,
-                        ),
-                    );
+                void pick('library', { limit: 4 - photos.length, base64: true }).then((selected) => {
+                  if (selected.length) setPhotos((current) => [...current, ...selected.map((photo) => photo.base64 ? `data:${photo.contentType};base64,${photo.base64}` : photo.uri)].slice(0, 4));
                 });
               }}
             />
-            <Text style={{ color: '#6b7280', marginVertical: 8 }}>
+            <Text className="text-ink">{PHOTO_GUIDANCE}</Text>
+            <Text className="text-ink" style={{ color: theme.muted, marginVertical: 8 }}>
               Hasta 4 fotos para esta vista previa. Se guardan solo en el
               navegador.
             </Text>
@@ -605,20 +600,20 @@ export function ManoPreview() {
         {screen === 'detail' && selected && (
           <>
             <View style={box}>
-              <Text style={{ color: '#d7192d', fontWeight: '700' }}>
+              <Text className="text-ink" style={{ color: theme.danger, fontWeight: '700' }}>
                 {selected.kind} · {selected.category}
               </Text>
-              <Text
+              <Text className="text-ink"
                 style={{
                   fontSize: 24,
-                  color: '#0b2d5d',
+                  color: theme.navy,
                   fontWeight: '800',
                   marginVertical: 10,
                 }}
               >
                 {selected.title}
               </Text>
-              <Text style={{ color: '#374151', lineHeight: 22 }}>
+              <Text className="text-ink" style={{ color: theme.text, lineHeight: 22 }}>
                 {selected.description}
               </Text>
               <View
@@ -637,18 +632,18 @@ export function ManoPreview() {
                   />
                 ))}
               </View>
-              <Text style={{ marginTop: 14, color: '#0b2d5d' }}>
+              <Text className="text-ink" style={{ marginTop: 14, color: theme.navy }}>
                 Presupuesto disponible: {selected.budget}
               </Text>
-              <Text style={{ marginTop: 6 }}>Plazo: {selected.deadline}</Text>
-              <Text style={{ marginTop: 6 }}>
+              <Text className="text-ink" style={{ marginTop: 6 }}>Plazo: {selected.deadline}</Text>
+              <Text className="text-ink" style={{ marginTop: 6 }}>
                 Modalidad: {selected.modality}
               </Text>
-              <Text style={{ marginTop: 6 }}>
+              <Text className="text-ink" style={{ marginTop: 6 }}>
                 Ubicación aproximada: {selected.location}
               </Text>
               {selected.kind === 'Reparación' && (
-                <Text style={{ marginTop: 12 }}>
+                <Text className="text-ink" style={{ marginTop: 12 }}>
                   Objeto: {selected.item || 'No indicado'}
                   {'\n'}Marca y modelo: {selected.brand || 'No indicado'}
                   {'\n'}Desde cuándo: {selected.since || 'No indicado'}
@@ -658,18 +653,18 @@ export function ManoPreview() {
             </View>
             {selected.tasks.length > 0 && (
               <View style={box}>
-                <Text
+                <Text className="text-ink"
                   style={{
                     fontSize: 19,
                     fontWeight: '700',
-                    color: '#0b2d5d',
+                    color: theme.navy,
                     marginBottom: 8,
                   }}
                 >
                   Tareas del proyecto
                 </Text>
                 {selected.tasks.map((t) => (
-                  <Text key={t.id} style={{ paddingVertical: 8 }}>
+                  <Text className="text-ink" key={t.id} style={{ paddingVertical: 8 }}>
                     {t.title} · {t.budget}
                   </Text>
                 ))}

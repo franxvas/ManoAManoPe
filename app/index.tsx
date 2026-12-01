@@ -21,7 +21,7 @@ export default function SplashRoute() {
   }, [isAuthenticated, isGuest, loading]);
 
   return (
-    <SafeAreaView className="flex-1 items-center justify-center bg-white">
+    <SafeAreaView className="flex-1 items-center justify-center bg-white dark:bg-slate-800">
       <Image source={logo} style={{ width: 260, height: 260 }} contentFit="contain" autoplay accessibilityLabel="mano a mano punto pe" />
     </SafeAreaView>
   );

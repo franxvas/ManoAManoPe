@@ -16,8 +16,9 @@ import { EmptyState } from "@/components/empty-state";
 import { useAuth } from "@/features/auth/auth-provider";
 import { readWorks } from "@/features/portafolio/api";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 export default function PortfolioList() {
+  const colors = useThemeColors();
   const { ownerId } = useLocalSearchParams<{ ownerId?: string }>();
   const { session } = useAuth();
   const owner = ownerId ?? session?.user.id;
@@ -29,8 +30,8 @@ export default function PortfolioList() {
     staleTime: 60000,
   });
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
-      <ScreenHeader title="Portafolio" showBack />
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+      <ScreenHeader title={mine ? "Mi portafolio" : "Portafolio"} showBack />
       <View className="px-5 py-3 gap-3">
         {mine && (
           <PrimaryButton
@@ -49,7 +50,7 @@ export default function PortfolioList() {
         <ActivityIndicator color={colors.red} />
       ) : query.isError ? (
         <View className="p-5 gap-3">
-          <Text accessibilityRole="alert" className="text-brand">
+          <Text accessibilityRole="alert" className="text-brand dark:text-rose-400">
             No pudimos cargar el portafolio. {errorMessage(query.error)}
           </Text>
           <PrimaryButton
@@ -84,22 +85,22 @@ export default function PortfolioList() {
                   params: { id: item.id, ownerId: owner },
                 })
               }
-              className="rounded-2xl bg-white p-4"
+              className="rounded-2xl bg-white p-4 dark:bg-slate-800"
             >
               <Image
                 source={{ uri: item.media[0]?.url }}
                 style={{ height: 180, width: "100%", borderRadius: 12 }}
                 contentFit="cover"
               />
-              <Text className="mt-3 font-display text-xl text-navy">
+              <Text className="mt-3 font-display text-xl text-navy dark:text-slate-100">
                 {item.title}
               </Text>
-              <Text className="mt-1 text-xs text-muted">
+              <Text className="mt-1 text-xs text-muted dark:text-slate-400">
                 {item.category} · {item.completed_month.slice(0, 7)}
                 {!item.visible ? " · Solo tú puedes verlo" : ""}
               </Text>
               <Text
-                className={`mt-2 text-xs ${item.confirmed ? "text-success" : "text-muted"}`}
+                className={`mt-2 text-xs ${item.confirmed ? "text-success dark:text-emerald-300" : "text-muted"}`}
               >
                 {item.confirmed
                   ? "Servicio confirmado en la app"

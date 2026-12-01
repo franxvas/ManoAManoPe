@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { useState, type ReactNode } from "react";
 import {
-  Platform,
   Pressable,
   ScrollView,
   Text,
@@ -28,7 +28,7 @@ const toneStyles: Record<
   green: {
     lightBg: "#ECFDF5",
     darkBg: "#113226",
-    lightText: "#1FA66A",
+    lightText: "#15803D",
     darkText: "#34D399",
   },
   amber: {
@@ -117,7 +117,7 @@ export function ChoiceChips<T extends string>({
                 borderWidth: 1,
                 paddingHorizontal: 16,
                 paddingVertical: 8,
-                backgroundColor: selected ? theme.red : theme.surface,
+                backgroundColor: selected ? theme.action : theme.surface,
                 borderColor: selected ? theme.red : theme.border,
               }}
             >
@@ -142,6 +142,7 @@ export function PhotoPicker({
   photos,
   onChange,
   onError,
+  onProcessingChange,
   max = 6,
   label = "Fotografías (hasta seis)",
 }: {
@@ -149,30 +150,28 @@ export function PhotoPicker({
   onChange: (photos: Photo[]) => void;
   onError: (message: string) => void;
   max?: number;
+  onProcessingChange?: (processing: boolean) => void;
   label?: string;
 }) {
   const theme = useAppTheme();
 
+  const { pick: selectPhotos, isProcessing } = usePhotoPicker(onError);
   async function pick() {
-    if (Platform.OS !== "web") {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync();
-      if (!permission.granted)
-        return onError("Permite el acceso a tus fotos para poder añadirlas.");
-    }
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: max > 1,
-      selectionLimit: max - photos.length,
-      quality: 0.8,
-    });
-    if (!result.canceled)
-      onChange(
-        [
+    if (isProcessing) return;
+    onProcessingChange?.(true);
+    try {
+      const selected = await selectPhotos('library', {
+        limit: max - photos.length,
+      });
+      if (selected.length) {
+        onChange([
           ...photos,
-          ...result.assets.map((asset) => ({ uri: asset.uri })),
-        ].slice(0, max),
-      );
+          ...selected.map(({ uri }) => ({ uri })),
+        ].slice(0, max));
+      }
+    } finally {
+      onProcessingChange?.(false);
+    }
   }
 
   return (
@@ -183,6 +182,7 @@ export function PhotoPicker({
       >
         {label}
       </Text>
+      <Text style={{ color: theme.muted }} className="mb-3 text-xs">{isProcessing ? "Preparando fotografías…" : PHOTO_GUIDANCE}</Text>
       <View className="flex-row flex-wrap gap-2">
         {photos.map((photo, index) => (
           <View key={photo.path ?? photo.uri} className="relative">
@@ -216,6 +216,7 @@ export function PhotoPicker({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="Añadir fotos"
+            disabled={isProcessing}
             onPress={() => void pick()}
             style={{
               height: 96,
@@ -227,6 +228,7 @@ export function PhotoPicker({
               borderStyle: "dashed",
               borderColor: theme.navy,
               backgroundColor: theme.surface,
+              opacity: isProcessing ? 0.5 : 1,
             }}
           >
             <Ionicons name="camera-outline" size={26} color={theme.navy} />

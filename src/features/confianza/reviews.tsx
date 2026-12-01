@@ -4,7 +4,7 @@ import { PrimaryButton } from "@/components/primary-button";
 import { StarRating } from "@/components/star-rating";
 import { trustRpc } from "./api";
 import { isSupabaseConfigured } from "@/lib/supabase";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 interface Review {
   id: string;
   rating: number;
@@ -20,6 +20,7 @@ export function PublicReviews({
   ownerId: string;
   listingId?: string;
 }) {
+  const colors = useThemeColors();
   const query = useQuery({
     queryKey: ["public-reviews", ownerId, listingId],
     queryFn: () =>
@@ -46,7 +47,7 @@ export function PublicReviews({
         <ActivityIndicator color={colors.red} />
       ) : query.isError ? (
         <>
-          <Text accessibilityRole="alert" className="text-brand">
+          <Text accessibilityRole="alert" className="text-brand dark:text-rose-300">
             No pudimos cargar las reseñas.
           </Text>
           <PrimaryButton

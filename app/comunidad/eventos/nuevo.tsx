@@ -152,8 +152,10 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
   const [fieldErrors, setFieldErrors] = useState<EventFieldErrors>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
+    if (preparingPhotos || busy) return;
     setError('');
     const isFree = cost === 'free';
     const requiresRegistration = isWorkshop || registration === 'yes';
@@ -365,7 +367,7 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
             placeholder="Ej. Traer tu bicicleta y una llave inglesa"
           />
         )}
-        <PhotoPicker label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} />
+        <PhotoPicker onProcessingChange={setPreparingPhotos} label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} />
         <ChoiceChips label="Costo" options={costOptions} value={cost} onChange={setCost} />
         {cost === 'paid' && (
           <FormField
@@ -432,7 +434,7 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
             {error}
           </Text>
         )}
-        <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} onPress={() => void submit()} />
+        <PrimaryButton disabled={preparingPhotos} label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

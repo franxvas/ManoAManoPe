@@ -26,8 +26,35 @@ export const darkColors = {
   rating: '#FBBF24',
 } as const;
 
+export const themeColors = {
+  light: {
+    ...colors,
+    success: '#15803D',
+    surface: '#FFFFFF',
+    soft: '#F1F5F9',
+    primary: '#1E293B',
+    danger: '#B91C1C',
+  },
+  dark: {
+    ...colors,
+    navy: '#E2E8F0',
+    background: '#0F172A',
+    surface: '#1E293B',
+    soft: '#334155',
+    primary: '#1E293B',
+    text: '#F8FAFC',
+    muted: '#94A3B8',
+    border: '#475569',
+    success: '#34D399',
+    danger: '#FDA4AF',
+  },
+} as const;
+
+export type ThemeColors = { [Key in keyof typeof themeColors.light]: string };
+
 export type AppThemeTokens = {
   isDark: boolean;
+  action: string;
   navy: string;
   red: string;
   background: string;
@@ -44,6 +71,7 @@ export function getThemeTokens(isDark: boolean): AppThemeTokens {
   if (isDark) {
     return {
       isDark: true,
+      action: colors.red,
       navy: darkColors.navy,
       red: darkColors.red,
       background: darkColors.background,
@@ -59,6 +87,7 @@ export function getThemeTokens(isDark: boolean): AppThemeTokens {
 
   return {
     isDark: false,
+    action: colors.red,
     navy: colors.navy,
     red: colors.red,
     background: colors.background,
@@ -67,7 +96,7 @@ export function getThemeTokens(isDark: boolean): AppThemeTokens {
     text: colors.text,
     muted: colors.muted,
     border: colors.border,
-    success: colors.success,
+    success: themeColors.light.success,
     rating: colors.rating,
   };
 }

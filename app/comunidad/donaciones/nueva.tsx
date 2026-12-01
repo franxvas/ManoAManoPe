@@ -67,8 +67,10 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
   const [fieldErrors, setFieldErrors] = useState<DonationFieldErrors>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
+    if (preparingPhotos || busy) return;
     setError('');
     const trimmedQty = quantity.trim();
     const nextFieldErrors = collectDonationFieldErrors({
@@ -176,7 +178,7 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
           multiline
           placeholder="Ej. Se recoge por el centro, sábados de 9 a 12"
         />
-        <PhotoPicker
+        <PhotoPicker onProcessingChange={setPreparingPhotos}
           photos={photos}
           onChange={(next) => {
             setPhotos(next);
@@ -189,7 +191,7 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
             {error}
           </Text>
         )}
-        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar donación'} loading={busy} onPress={() => void submit()} />
+        <PrimaryButton disabled={preparingPhotos} label={id ? 'Guardar cambios' : 'Publicar donación'} loading={busy} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

@@ -16,22 +16,7 @@ export interface PortfolioWork {
   media: PortfolioPhoto[];
   confirmed: boolean;
 }
-export function imageType(
-  bytes: Uint8Array,
-): "image/jpeg" | "image/png" | "image/webp" {
-  if (!bytes.length || bytes.length > 8 * 1024 * 1024)
-    throw new Error("Cada foto debe pesar como máximo 8 MB.");
-  if (bytes[0] === 255 && bytes[1] === 216 && bytes[2] === 255)
-    return "image/jpeg";
-  if ([137, 80, 78, 71, 13, 10, 26, 10].every((v, i) => bytes[i] === v))
-    return "image/png";
-  if (
-    String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
-    String.fromCharCode(...bytes.slice(8, 12)) === "WEBP"
-  )
-    return "image/webp";
-  throw new Error("Usa fotografías JPG, PNG o WebP válidas.");
-}
+export { imageType } from '@/utils/image-format';
 export function validateWork(
   title: string,
   category: string,

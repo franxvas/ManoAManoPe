@@ -74,8 +74,10 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
   const [fieldErrors, setFieldErrors] = useState<FieldErrors>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
+    if (preparingPhotos || busy) return;
     setError('');
     const nextFieldErrors = collectAdoptionFieldErrors({ petName, ageText, description, conditions, zone });
     setFieldErrors(nextFieldErrors);
@@ -191,7 +193,7 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
             {fieldErrors.zone}
           </Text>
         )}
-        <PhotoPicker
+        <PhotoPicker onProcessingChange={setPreparingPhotos}
           photos={photos}
           onChange={(next) => {
             setPhotos(next);
@@ -204,7 +206,7 @@ function AdoptionForm({ id, adoption }: { id?: string; adoption?: Adoption }) {
             {error}
           </Text>
         )}
-        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar ficha'} loading={busy} onPress={() => void submit()} />
+        <PrimaryButton disabled={preparingPhotos} label={id ? 'Guardar cambios' : 'Publicar ficha'} loading={busy} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

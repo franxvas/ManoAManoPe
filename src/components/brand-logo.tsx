@@ -1,9 +1,10 @@
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { View, Text } from "react-native";
 
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export function BrandLogo({ compact = false }: { compact?: boolean }) {
+  const colors = useThemeColors();
   return (
     <View
       className="flex-row items-center"
@@ -20,12 +21,12 @@ export function BrandLogo({ compact = false }: { compact?: boolean }) {
       </View>
       <View className="ml-2">
         <Text
-          className={`${compact ? "text-[15px]" : "text-3xl"} font-medium tracking-tight text-navy`}
+          className={`${compact ? "text-[15px]" : "text-3xl"} font-medium tracking-tight text-navy dark:text-slate-100`}
         >
-          mano a mano<Text className="text-brand">.pe</Text>
+          mano a mano<Text className="text-brand dark:text-rose-400">.pe</Text>
         </Text>
         {!compact && (
-          <Text className="mt-0.5 font-medium text-[10px] uppercase tracking-[2px] text-muted">
+          <Text className="mt-0.5 font-medium text-[10px] uppercase tracking-[2px] text-muted dark:text-slate-400">
             Comunidad que conecta
           </Text>
         )}

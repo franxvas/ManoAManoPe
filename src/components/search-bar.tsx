@@ -2,7 +2,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useState } from "react";
 import { Platform, Pressable, TextInput, useColorScheme, View } from "react-native";
 
-import { colors, darkColors } from "@/constants/theme";
+import { darkColors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 export function SearchBar({
   value,
@@ -15,6 +16,7 @@ export function SearchBar({
   placeholder?: string;
   autoFocus?: boolean;
 }) {
+  const colors = useThemeColors();
   const [focused, setFocused] = useState(false);
   const isDark = useColorScheme() === "dark";
   return (

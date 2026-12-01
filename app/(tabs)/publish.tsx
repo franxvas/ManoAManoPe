@@ -3,7 +3,7 @@ import { router, type Href } from "expo-router";
 import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useProtectedAction } from "@/hooks/use-protected-action";
 type Entry = {
   label: string;
@@ -78,9 +78,10 @@ const groups: { title: string; entries: Entry[] }[] = [
   },
 ];
 export default function PublishChoiceScreen() {
+  const colors = useThemeColors();
   const protect = useProtectedAction();
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Publicar" />
       <ScrollView
         showsVerticalScrollIndicator={false}
@@ -99,11 +100,11 @@ export default function PublishChoiceScreen() {
                   onPress={() =>
                     protect(() => router.push(entry.href), "/(tabs)/publish")
                   }
-                  className="min-h-28 w-[48%] justify-between rounded-2xl border border-line bg-white p-4"
+                  className="min-h-28 w-[48%] justify-between rounded-2xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-4"
                   style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
                 >
                   <View className="flex-row items-center justify-between">
-                    <View className="h-10 w-10 items-center justify-center rounded-xl bg-red-50"><Ionicons name={entry.icon} size={23} color={colors.red} /></View>
+                    <View className="h-10 w-10 items-center justify-center rounded-xl bg-red-50 dark:bg-rose-950"><Ionicons name={entry.icon} size={23} color={colors.red} /></View>
                     <Ionicons name="add" size={17} color={colors.muted} />
                   </View>
                   <Text className="mt-3 font-medium text-sm text-navy">
@@ -115,8 +116,8 @@ export default function PublishChoiceScreen() {
           </View>
         ))}
         <View className="mt-6 flex-row gap-3">
-          <Pressable accessibilityRole="button" onPress={() => router.push('/agenda')} className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white px-3"><Ionicons name="calendar-outline" size={18} color={colors.navy}/><Text className="font-medium text-xs text-navy">Agenda</Text></Pressable>
-          <Pressable accessibilityRole="button" onPress={() => router.push('/alertas')} className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white px-3"><Ionicons name="notifications-outline" size={18} color={colors.navy}/><Text className="font-medium text-xs text-navy">Mis alertas</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/agenda')} className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white dark:bg-slate-800 px-3"><Ionicons name="calendar-outline" size={18} color={colors.navy}/><Text className="font-medium text-xs text-navy">Agenda</Text></Pressable>
+          <Pressable accessibilityRole="button" onPress={() => router.push('/alertas')} className="min-h-12 flex-1 flex-row items-center justify-center gap-2 rounded-2xl bg-white dark:bg-slate-800 px-3"><Ionicons name="notifications-outline" size={18} color={colors.navy}/><Text className="font-medium text-xs text-navy">Mis alertas</Text></Pressable>
         </View>
       </ScrollView>
     </SafeAreaView>
