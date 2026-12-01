@@ -7,7 +7,7 @@ import type { NearbyMapProps } from '@/components/nearby-map.types';
 import { colors } from '@/constants/theme';
 import { groupByPlace, placeLabel, spreadPositions } from './map-spread';
 
-export function NearbyMap({ listings, region, selectedId, userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
+export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
   const mapRef = useRef<MapView>(null);
   const places = groupByPlace(listings);
   const positions = spreadPositions(places);
@@ -22,7 +22,7 @@ export function NearbyMap({ listings, region, selectedId, userCoordinates, locat
 
   return (
     <View className="flex-1">
-      <MapView ref={mapRef} style={{ flex: 1 }} region={region} onRegionChangeComplete={onRegionChange} showsUserLocation={Boolean(userCoordinates)} showsMyLocationButton={false}>
+      <MapView ref={mapRef} style={{ flex: 1 }} mapType={mapMode === 'satellite' ? 'hybrid' : 'standard'} region={region} onRegionChangeComplete={onRegionChange} showsUserLocation={Boolean(userCoordinates)} showsMyLocationButton={false}>
         {places.map((place) => {
           const listing = place.listings[0]!;
           const active = place.listings.some((item) => item.id === selectedId);

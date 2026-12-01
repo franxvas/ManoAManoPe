@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ListingCard } from "@/components/listing-card";
@@ -45,6 +45,7 @@ export default function ExploreScreen() {
   const [query, setQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [filtersOpen, setFiltersOpen] = useState(false);
+  const [mapMode, setMapMode] = useState<"standard" | "satellite">("standard");
   const [type, setType] = useState<ListingType>();
   const [selected, setSelected] = useState<Listing>();
   const [region, setRegion] = useState(BAGUA_REGION);
@@ -250,11 +251,12 @@ export default function ExploreScreen() {
           />
         </View>
       )}
-      <View className="flex-1 overflow-hidden border-t border-line bg-slate-100">
+      <View className="relative flex-1 overflow-hidden border-t border-line bg-slate-100">
         <NearbyMap
           listings={markers}
           region={region}
           selectedId={selected?.id}
+          mapMode={mapMode}
           userCoordinates={coordinates}
           locationUnavailable={
             !isLocating &&
@@ -264,10 +266,35 @@ export default function ExploreScreen() {
           onSelect={selectListing}
           onRequestLocation={askForLocation}
         />
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Cambiar tipo de mapa"
+          onPress={() => setMapMode((m) => (m === "standard" ? "satellite" : "standard"))}
+          className="absolute left-4 top-4 z-10 flex-row items-center gap-1.5 rounded-full border border-line bg-white/95 px-3.5 py-2 shadow"
+        >
+          <Ionicons name={mapMode === "satellite" ? "map-outline" : "earth-outline"} size={16} color={colors.navy} />
+          <Text className="font-medium text-xs text-navy">
+            {mapMode === "satellite" ? "Mapa" : "Satélite"}
+          </Text>
+        </Pressable>
         <View className="absolute bottom-28 left-0 right-0">
           {selected ? (
             <View className="px-5">
-              <Pressable accessibilityRole="button" onPress={() => setSelected(undefined)} className="mb-2 min-h-11 justify-center self-start rounded-full bg-white px-4"><Text className="font-medium text-xs text-navy">Ver todas</Text></Pressable>
+              <View className="mb-2 flex-row items-center gap-2">
+                <Pressable accessibilityRole="button" onPress={() => setSelected(undefined)} className="min-h-11 justify-center rounded-full bg-white px-4 shadow"><Text className="font-medium text-xs text-navy">Ver todas</Text></Pressable>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => {
+                    const dest = `${selected.latitude},${selected.longitude}`;
+                    const origin = coordinates ? `&origin=${coordinates.latitude},${coordinates.longitude}` : "";
+                    void Linking.openURL(`https://www.google.com/maps/dir/?api=1&destination=${dest}${origin}`);
+                  }}
+                  className="min-h-11 flex-row items-center gap-1.5 rounded-full bg-brand px-4 shadow"
+                >
+                  <Ionicons name="navigate" size={14} color="white" />
+                  <Text className="font-medium text-xs text-white">Cómo llegar</Text>
+                </Pressable>
+              </View>
               <ScrollView horizontal showsHorizontalScrollIndicator={false}>
                 {placeListings.map((item) => (
                   <ListingCard key={item.id} listing={item} mapPreview />

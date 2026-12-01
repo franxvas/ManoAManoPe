@@ -64,7 +64,7 @@ function MapViewport({ region }: { region: MapRegion }) {
   return null;
 }
 
-export function NearbyMap({ listings, region, selectedId, userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
+export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
   const places = groupByPlace(listings);
   const positions = spreadPositions(places);
   const centerOnUser = () => {
@@ -75,7 +75,15 @@ export function NearbyMap({ listings, region, selectedId, userCoordinates, locat
   return (
     <View className="flex-1 overflow-hidden bg-slate-100">
       <MapContainer center={[region.latitude, region.longitude]} zoom={15} style={{ height: '100%', width: '100%' }} zoomControl={false}>
-        <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+        <TileLayer
+          key={mapMode}
+          attribution={mapMode === 'satellite' ? '&copy; Esri' : '&copy; OpenStreetMap contributors'}
+          url={
+            mapMode === 'satellite'
+              ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+          }
+        />
         <MapEvents onRegionChange={onRegionChange} />
         <MapViewport region={region} />
         {userCoordinates && <Marker position={[userCoordinates.latitude, userCoordinates.longitude]} icon={userIcon} />}
