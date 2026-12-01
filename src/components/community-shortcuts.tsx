@@ -27,7 +27,10 @@ export function CommunityShortcuts() {
   const colors = useThemeColors();
   return (
     <View className="flex-row flex-wrap gap-3 px-5 py-3">
-      {entries.map((item) => (
+      {entries.map((item) => {
+        const iconAndTitleColor = item.featured ? "#FFFFFF" : colors.navy;
+        const arrowColor = item.featured ? "#E2E8F0" : colors.muted;
+        return (
         <Pressable
           key={item.title}
           accessibilityRole="button"
