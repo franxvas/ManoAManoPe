@@ -7,6 +7,7 @@ import { ActivityIndicator, Alert, KeyboardAvoidingView, Modal, Platform, Pressa
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { Avatar } from '@/components/avatar';
+import { BrandLogo } from '@/components/brand-logo';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { DEMO_USER_ID } from '@/constants/demo';
@@ -94,7 +95,11 @@ export default function ConversationScreen() {
             <Ionicons name="chevron-forward" size={19} color="white" />
           </Pressable>
         )}
-        <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 py-5" keyboardShouldPersistTaps="handled">
+        <View className="relative flex-1">
+          <View pointerEvents="none" className="absolute inset-0 items-center justify-center opacity-[0.06]">
+            <BrandLogo />
+          </View>
+          <ScrollView className="flex-1" contentContainerClassName="gap-3 px-4 py-5" keyboardShouldPersistTaps="handled">
           {messages.map((message) => {
             const mine = message.senderId === (session?.user.id ?? DEMO_USER_ID);
             if (message.messageType === 'system') return <View key={message.id} className="my-2 items-center"><View className={`items-center rounded-2xl px-5 py-3 ${message.body === 'Trato Aceptado' ? 'bg-green-100' : 'bg-slate-200'}`}><View className="flex-row items-center"><Ionicons name={message.body === 'Trato Aceptado' ? 'checkmark-circle' : 'information-circle'} size={22} color={message.body === 'Trato Aceptado' ? colors.success : colors.navy} /><Text className={`ml-2 font-display text-lg ${message.body === 'Trato Aceptado' ? 'text-success' : 'text-navy'}`}>{message.body}</Text></View>{message.body === 'Trato Aceptado' && <Pressable onPress={() => router.push({ pathname: '/confianza/confirmar', params: { conversationId: id } })} className="mt-2 rounded-full bg-success px-4 py-2"><Text className="font-medium text-xs text-white">Confirmar finalización</Text></Pressable>}</View></View>;
@@ -104,11 +109,12 @@ export default function ConversationScreen() {
             }
             return <View key={message.id} className={`max-w-[82%] rounded-2xl px-4 py-3 ${mine ? 'self-end rounded-br-sm bg-navy' : 'self-start rounded-bl-sm bg-white'}`}><Text className={`font-sans text-[15px] leading-5 ${mine ? 'text-white' : 'text-ink'}`}>{message.body}</Text><Text className={`mt-1 self-end font-sans text-[9px] ${mine ? 'text-white/60' : 'text-muted'}`}>{format(new Date(message.createdAt), 'HH:mm')}</Text></View>;
           })}
-        </ScrollView>
+          </ScrollView>
+        </View>
         {Boolean(actionError) && <Pressable onPress={() => setActionError('')} className="mx-4 mb-2 rounded-xl bg-red-50 p-3"><Text className="text-center text-xs text-brand">{actionError}</Text></Pressable>}
-        <View className="flex-row items-end gap-2 border-t border-line bg-white px-3 py-3">
-          <Pressable onPress={() => openOffer()} className="h-11 w-11 items-center justify-center rounded-full bg-red-50" accessibilityLabel="Hacer oferta"><Ionicons name="pricetag" size={21} color={colors.red} /></Pressable>
-          <View className="min-h-11 flex-1 flex-row items-center rounded-2xl bg-canvas px-4"><TextInput value={body} onChangeText={setBody} placeholder="Escribe un mensaje..." placeholderTextColor={colors.muted} multiline className="max-h-24 flex-1 py-3 font-sans text-[15px] text-ink" /></View>
+        <View className="flex-row items-end gap-2 border-t border-line bg-white px-3 py-3 dark:border-slate-800 dark:bg-slate-900">
+          <Pressable onPress={() => openOffer()} className="h-11 w-11 items-center justify-center rounded-full bg-red-50 dark:bg-slate-800" accessibilityLabel="Hacer oferta"><Ionicons name="pricetag" size={21} color={colors.red} /></Pressable>
+          <View className="min-h-11 flex-1 flex-row items-center rounded-2xl border border-line bg-canvas px-4 dark:border-slate-700 dark:bg-slate-800"><TextInput value={body} onChangeText={setBody} placeholder="Escribe un mensaje..." placeholderTextColor={colors.muted} multiline style={Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as never) : undefined} className="max-h-24 flex-1 py-3 font-sans text-[15px] text-ink dark:text-slate-100" /></View>
           <Pressable disabled={!body.trim()} onPress={() => void submitText()} className={`h-11 w-11 items-center justify-center rounded-full bg-brand ${body.trim() ? '' : 'opacity-40'}`} accessibilityLabel="Enviar mensaje"><Ionicons name="send" size={19} color="white" /></Pressable>
         </View>
       </KeyboardAvoidingView>

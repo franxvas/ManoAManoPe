@@ -18,6 +18,16 @@ const json = (body: unknown, status = 200) =>
 const normalize = (text: string) =>
   text.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z ]/g, " ").split(/\s+/).filter(Boolean);
 
+const hashDni = async (dni: string) => {
+  const pepper = Deno.env.get("DNI_HASH_PEPPER") ?? Deno.env.get("SUPABASE_URL") ?? "";
+  const bytes = new TextEncoder().encode(`${pepper}:${dni}`);
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
+};
+
+const DNI_ALREADY_USED_ERROR =
+  "Este número de DNI ya se encuentra vinculado a otra cuenta verificada. Solo se permite una cuenta verificada por documento de identidad.";
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   if (req.method !== "POST") return json({ error: "Método no permitido" }, 405);
@@ -31,6 +41,20 @@ Deno.serve(async (req) => {
   const { dni } = await req.json().catch(() => ({ dni: "" }));
   if (!/^\d{8}$/.test(String(dni))) return json({ error: "El DNI debe tener 8 dígitos" }, 400);
 
+  const { data: profile } = await admin.from("profiles").select("display_name, verified").eq("id", auth.user.id).single();
+  if (profile?.verified) return json({ verified: true });
+
+  const dniHash = await hashDni(String(dni));
+  const { data: existingDni } = await admin
+    .from("identity_verifications")
+    .select("user_id")
+    .eq("dni_hash", dniHash)
+    .maybeSingle();
+
+  if (existingDni && existingDni.user_id !== auth.user.id) {
+    return json({ error: DNI_ALREADY_USED_ERROR }, 409);
+  }
+
   const token = Deno.env.get("DECOLECTA_TOKEN");
   if (!token) return json({ error: "La verificación aún no está configurada en el servidor" }, 503);
 
@@ -41,9 +65,6 @@ Deno.serve(async (req) => {
   if (!res.ok) return json({ error: "El servicio de RENIEC no responde, intenta más tarde" }, 502);
   const person = await res.json();
 
-  const { data: profile } = await admin.from("profiles").select("display_name, verified").eq("id", auth.user.id).single();
-  if (profile?.verified) return json({ verified: true });
-
   // El nombre del perfil debe contener el primer nombre y el apellido paterno del DNI.
   const profileWords = new Set(normalize(profile?.display_name ?? ""));
   const firstName = normalize(person.first_name ?? "")[0];
@@ -52,7 +73,17 @@ Deno.serve(async (req) => {
     return json({ error: "El nombre de tu perfil no coincide con el del DNI. Usa tu nombre y apellido reales." }, 409);
   }
 
-  const { error } = await admin.from("profiles").update({ verified: true, verified_at: new Date().toISOString() }).eq("id", auth.user.id);
+  const now = new Date().toISOString();
+  const { error: lockError } = await admin
+    .from("identity_verifications")
+    .upsert({ user_id: auth.user.id, dni_hash: dniHash, verified_at: now }, { onConflict: "user_id" });
+
+  if (lockError) {
+    if (lockError.code === "23505") return json({ error: DNI_ALREADY_USED_ERROR }, 409);
+    return json({ error: "No pudimos registrar la verificación del documento." }, 500);
+  }
+
+  const { error } = await admin.from("profiles").update({ verified: true, verified_at: now }).eq("id", auth.user.id);
   if (error) return json({ error: "No pudimos guardar la verificación" }, 500);
   return json({ verified: true });
 });

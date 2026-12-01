@@ -1,16 +1,16 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
-  darkMode: 'class',
+  darkMode: 'media',
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
   theme: {
     extend: {
       colors: {
-        navy: '#0B2D5D', brand: '#D7192D', canvas: '#F4F5F7', ink: '#111827',
-        muted: '#6B7280', line: '#E5E7EB', success: '#1FA66A', rating: '#F4B400'
+        navy: '#1E293B', brand: '#E11D48', canvas: '#FAFAFA', ink: '#0F172A',
+        muted: '#64748B', line: '#E2E8F0', success: '#1FA66A', rating: '#F4B400'
       },
       fontFamily: {
-        sans: ['Inter_400Regular'], medium: ['Inter_600SemiBold'], display: ['Inter_600SemiBold']
+        sans: ['Inter_400Regular'], medium: ['Inter_600SemiBold'], display: ['RobotoCondensed_700Bold']
       }
     }
   },
