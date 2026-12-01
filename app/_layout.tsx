@@ -7,7 +7,7 @@ import {
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { Image } from "expo-image";
-import { cssInterop } from "nativewind";
+import { cssInterop, useColorScheme as useNativeWindColorScheme } from "nativewind";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import { useEffect, useState } from "react";
@@ -23,6 +23,10 @@ void SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const colorScheme = useColorScheme();
+  const { setColorScheme } = useNativeWindColorScheme();
+  useEffect(() => {
+    setColorScheme(colorScheme === "dark" ? "dark" : "light");
+  }, [colorScheme, setColorScheme]);
   const [queryClient] = useState(
     () =>
       new QueryClient({
