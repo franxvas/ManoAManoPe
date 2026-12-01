@@ -4,21 +4,33 @@ import { router, useLocalSearchParams } from "expo-router";
 import { ActivityIndicator, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { EmptyState } from '@/components/empty-state';
-import { PrimaryButton } from '@/components/primary-button';
-import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
-import { useAuth } from '@/features/auth/auth-provider';
-import { FavoriteButton } from '@/features/guardados/favorite-button';
-import { AdoptionRequestsPanel } from '@/features/comunidad/adopciones/solicitudes';
-import { deleteAdoption, fetchAdoption } from '@/features/comunidad/adopciones/api';
-import { adoptionStatus, sizeLabels, speciesLabels } from '@/features/comunidad/adopciones/model';
-import { ActionFeedback, DetailSheet, InfoRow, OwnerCard, PhotoGallery, QuickFacts, StatusBadge } from '@/features/comunidad/components';
-import { sections } from '@/features/comunidad/theme';
-import { useCommunityAction } from '@/features/comunidad/use-action';
+import { EmptyState } from "@/components/empty-state";
+import { PrimaryButton } from "@/components/primary-button";
+import { ScreenHeader } from "@/components/screen-header";
+import { useAppTheme } from "@/constants/theme";
+import { useAuth } from "@/features/auth/auth-provider";
+import { FavoriteButton } from "@/features/guardados/favorite-button";
+import { AdoptionRequestsPanel } from "@/features/comunidad/adopciones/solicitudes";
+import { deleteAdoption, fetchAdoption } from "@/features/comunidad/adopciones/api";
+import {
+  adoptionStatus,
+  sizeLabels,
+  speciesLabels,
+} from "@/features/comunidad/adopciones/model";
+import {
+  ActionFeedback,
+  DetailSheet,
+  InfoRow,
+  OwnerCard,
+  PhotoGallery,
+  QuickFacts,
+  StatusBadge,
+} from "@/features/comunidad/components";
+import { getSectionAccentColor } from "@/features/comunidad/theme";
+import { useCommunityAction } from "@/features/comunidad/use-action";
 
 export default function AdoptionDetail() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const query = useQuery({
@@ -43,7 +55,10 @@ export default function AdoptionDetail() {
   }
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader title="Adopción" showBack />
       {query.isLoading ? (
         <ActivityIndicator className="mt-10" color={theme.red} />
@@ -125,9 +140,35 @@ export default function AdoptionDetail() {
           </DetailSheet>
           <AdoptionRequestsPanel adoption={adoption} userId={session?.user.id} />
           {isOwner && (
-            <View className="mt-3 gap-3 bg-white dark:bg-slate-800 p-5">
-              <PrimaryButton variant="outline" label="Editar ficha" onPress={() => router.push({ pathname: '/comunidad/adopciones/nueva', params: { id } })} />
-              {adoption.status === 'seeking' && <PrimaryButton variant="outline" label="Retirar publicación" loading={action.busy} onPress={() => void remove()} />}
+            <View
+              style={{
+                marginTop: 12,
+                gap: 12,
+                backgroundColor: theme.surface,
+                borderTopWidth: theme.isDark ? 1 : 0,
+                borderBottomWidth: theme.isDark ? 1 : 0,
+                borderColor: theme.border,
+                padding: 20,
+              }}
+            >
+              <PrimaryButton
+                variant="outline"
+                label="Editar ficha"
+                onPress={() =>
+                  router.push({
+                    pathname: "/comunidad/adopciones/nueva",
+                    params: { id },
+                  })
+                }
+              />
+              {adoption.status === "seeking" && (
+                <PrimaryButton
+                  variant="outline"
+                  label="Retirar publicación"
+                  loading={action.busy}
+                  onPress={() => void remove()}
+                />
+              )}
               <ActionFeedback error={action.error} notice={action.notice} />
             </View>
           )}

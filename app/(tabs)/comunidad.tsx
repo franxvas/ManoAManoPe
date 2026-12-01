@@ -7,7 +7,7 @@ import { Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ScreenHeader } from "@/components/screen-header";
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from "@/constants/theme";
 import { fetchAdoptions } from "@/features/comunidad/adopciones/api";
 import { fetchDonations } from "@/features/comunidad/donaciones/api";
 import { fetchEvents } from "@/features/comunidad/eventos/api";
@@ -50,7 +50,7 @@ const activity: {
 ];
 
 export default function CommunityScreen() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const enabled = isSupabaseConfigured;
   const donations = useQuery({
     queryKey: ["donations"],
@@ -108,7 +108,10 @@ export default function CommunityScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader title="Comunidad" />
       <ScrollView
         contentContainerClassName="p-5 pb-36"
@@ -128,14 +131,22 @@ export default function CommunityScreen() {
             hitSlop={10}
             onPress={() => router.push("/comunidad/eventos")}
           >
-            <Text className="font-medium text-sm text-brand dark:text-rose-300">
+            <Text style={{ color: theme.red }} className="font-medium text-sm">
               Ver calendario
             </Text>
           </Pressable>
         </View>
         {next.length === 0 ? (
-          <View className="rounded-2xl bg-white dark:bg-slate-800 p-5">
-            <Text className="font-sans text-sm text-muted">
+          <View
+            style={{
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 20,
+            }}
+          >
+            <Text style={{ color: theme.muted }} className="font-sans text-sm">
               Sin próximos eventos.
             </Text>
           </View>
@@ -157,7 +168,15 @@ export default function CommunityScreen() {
         >
           Tu actividad
         </Text>
-        <View className="overflow-hidden rounded-2xl bg-white dark:bg-slate-800">
+        <View
+          style={{
+            overflow: "hidden",
+            borderRadius: 16,
+            backgroundColor: theme.surface,
+            borderWidth: theme.isDark ? 1 : 0,
+            borderColor: theme.border,
+          }}
+        >
           {activity.map((item, index) => (
             <Pressable
               key={item.tab}
@@ -168,10 +187,25 @@ export default function CommunityScreen() {
                   params: { tab: item.tab },
                 })
               }
-              className={`flex-row items-center p-4 ${index ? "border-t border-line dark:border-slate-700" : ""}`}
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                padding: 16,
+                borderTopWidth: index ? 1 : 0,
+                borderTopColor: theme.border,
+              }}
             >
-              <View className="h-11 w-11 items-center justify-center rounded-xl bg-canvas dark:bg-slate-900">
-                <Ionicons name={item.icon} size={22} color={colors.navy} />
+              <View
+                style={{
+                  height: 44,
+                  width: 44,
+                  alignItems: "center",
+                  justifyContent: "center",
+                  borderRadius: 12,
+                  backgroundColor: theme.surfaceElevated,
+                }}
+              >
+                <Ionicons name={item.icon} size={22} color={theme.navy} />
               </View>
               <View className="ml-3 flex-1">
                 <Text style={{ color: theme.text }} className="font-medium">
@@ -208,7 +242,16 @@ function SectionTile({
       accessibilityRole="button"
       accessibilityLabel={item.title}
       onPress={() => router.push(item.href)}
-      className="min-h-[140px] w-[48%] justify-between rounded-3xl bg-white dark:bg-slate-800 p-4"
+      style={{
+        minHeight: 140,
+        width: "48%",
+        justifyContent: "space-between",
+        borderRadius: 24,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        padding: 16,
+      }}
     >
       <View>
         <View
@@ -261,7 +304,15 @@ function UpcomingCard({ event }: { event: CommunityEvent }) {
           params: { id: event.id },
         })
       }
-      className="w-64 flex-row rounded-2xl bg-white dark:bg-slate-800 p-3"
+      style={{
+        width: 256,
+        flexDirection: "row",
+        borderRadius: 16,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        padding: 12,
+      }}
     >
       <View
         style={{

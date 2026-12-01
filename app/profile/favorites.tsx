@@ -10,7 +10,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { ListingCard } from '@/components/listing-card';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { FilterChips } from '@/features/comunidad/components';
 import { fetchSavedEntries, type SavedType } from '@/features/guardados/api';
@@ -42,7 +42,7 @@ export default function SavedScreen() {
   const theme = useAppTheme();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Mis guardados" showBack />
       {isSupabaseConfigured ? <SavedList /> : <DemoFavorites />}
     </SafeAreaView>
@@ -50,7 +50,7 @@ export default function SavedScreen() {
 }
 
 function SavedList() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { session } = useAuth();
   const [tab, setTab] = useState<SavedType>();
   const query = useQuery({
@@ -96,7 +96,19 @@ function SavedList() {
         )
       }
       renderItem={({ item }) => (
-        <Pressable accessibilityRole="button" onPress={() => router.push(savedRoute(item))} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3">
+        <Pressable
+          accessibilityRole="button"
+          onPress={() => router.push(savedRoute(item))}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            borderRadius: 16,
+            backgroundColor: theme.surface,
+            borderWidth: theme.isDark ? 1 : 0,
+            borderColor: theme.border,
+            padding: 12,
+          }}
+        >
           {item.photo ? (
             <Image
               source={{ uri: item.photo }}
@@ -104,8 +116,17 @@ function SavedList() {
               contentFit="cover"
             />
           ) : (
-            <View className="h-16 w-16 items-center justify-center rounded-2xl bg-red-50 dark:bg-rose-950">
-              <Ionicons name={icons[item.type]} size={26} color={colors.red} />
+            <View
+              style={{
+                height: 64,
+                width: 64,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 16,
+                backgroundColor: theme.isDark ? '#3B141C' : '#FEF2F2',
+              }}
+            >
+              <Ionicons name={icons[item.type]} size={26} color={theme.red} />
             </View>
           )}
           <View className="ml-3 flex-1">

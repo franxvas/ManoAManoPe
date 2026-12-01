@@ -1,13 +1,12 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
-import { usePhotoPicker } from "@/hooks/use-photo-picker";
-import { PHOTO_GUIDANCE } from "@/utils/image-format";
+import * as ImagePicker from "expo-image-picker";
 import { useState, type ReactNode } from "react";
 import {
+  Platform,
   Pressable,
   ScrollView,
   Text,
-  useColorScheme,
   useWindowDimensions,
   View,
 } from "react-native";
@@ -16,23 +15,51 @@ import { Avatar } from "@/components/avatar";
 import { useAppTheme } from "@/constants/theme";
 import type { SavedType } from "@/features/guardados/api";
 import { FavoriteButton } from "@/features/guardados/favorite-button";
-import { useThemeColors } from '@/hooks/use-theme-colors';
 import { photoUrl } from "./api";
 import { getSectionAccentColor, sections, type SectionKey } from "./theme";
 import type { Tone } from "./types";
 
 export type Photo = { uri: string; path?: string };
 
-const toneClasses: Record<Tone, [string, string]> = {
-  green: ["bg-green-50 dark:bg-emerald-950", "text-green-800 dark:text-emerald-200"],
-  amber: ["bg-amber-50 dark:bg-amber-950", "text-amber-800 dark:text-amber-200"],
-  navy: ["bg-blue-50 dark:bg-blue-950", "text-blue-800 dark:text-blue-200"],
-  gray: ["bg-gray-100 dark:bg-slate-700", "text-slate-600 dark:text-slate-200"],
-  red: ["bg-red-50 dark:bg-rose-950", "text-rose-700 dark:text-rose-200"],
+const toneStyles: Record<
+  Tone,
+  { lightBg: string; darkBg: string; lightText: string; darkText: string }
+> = {
+  green: {
+    lightBg: "#ECFDF5",
+    darkBg: "#113226",
+    lightText: "#1FA66A",
+    darkText: "#34D399",
+  },
+  amber: {
+    lightBg: "#FFFBEB",
+    darkBg: "#3B280D",
+    lightText: "#B45309",
+    darkText: "#FBBF24",
+  },
+  navy: {
+    lightBg: "#EFF6FF",
+    darkBg: "#132746",
+    lightText: "#0B2D5D",
+    darkText: "#93C5FD",
+  },
+  gray: {
+    lightBg: "#F3F4F6",
+    darkBg: "#273549",
+    lightText: "#6B7280",
+    darkText: "#CBD5E1",
+  },
+  red: {
+    lightBg: "#FEF2F2",
+    darkBg: "#3B141C",
+    lightText: "#D7192D",
+    darkText: "#FB7185",
+  },
 };
 
 export function StatusBadge({ label, tone }: { label: string; tone: Tone }) {
-  const [background, text] = toneClasses[tone];
+  const theme = useAppTheme();
+  const palette = toneStyles[tone];
   return (
     <View
       style={{
@@ -80,13 +107,20 @@ export function ChoiceChips<T extends string>({
         {(Object.keys(options) as T[]).map((key) => {
           const selected = value === key;
           return (
-          <Pressable
-            key={key}
-            accessibilityRole="button"
-            accessibilityState={{ selected: value === key }}
-            onPress={() => onChange(key)}
-            className={`rounded-full border px-4 py-2 ${value === key ? "border-brand bg-brand" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
-          >
+            <Pressable
+              key={key}
+              accessibilityRole="button"
+              accessibilityState={{ selected }}
+              onPress={() => onChange(key)}
+              style={{
+                borderRadius: 999,
+                borderWidth: 1,
+                paddingHorizontal: 16,
+                paddingVertical: 8,
+                backgroundColor: selected ? theme.red : theme.surface,
+                borderColor: selected ? theme.red : theme.border,
+              }}
+            >
               <Text
                 style={{
                   fontSize: 12,
@@ -108,7 +142,6 @@ export function PhotoPicker({
   photos,
   onChange,
   onError,
-  onProcessingChange,
   max = 6,
   label = "Fotografías (hasta seis)",
 }: {
@@ -117,32 +150,39 @@ export function PhotoPicker({
   onError: (message: string) => void;
   max?: number;
   label?: string;
-  onProcessingChange?: (processing: boolean) => void;
 }) {
-  const colors = useThemeColors();
-  const { pick: selectPhotos, isProcessing } = usePhotoPicker(onError);
+  const theme = useAppTheme();
+
   async function pick() {
-    if (isProcessing) return;
-    onProcessingChange?.(true);
-    try {
-      const selected = await selectPhotos('library', {
-        limit: max - photos.length,
-      });
-      if (selected.length) {
-        onChange([
-          ...photos,
-          ...selected.map(({ uri }) => ({ uri })),
-        ].slice(0, max));
-      }
-    } finally {
-      onProcessingChange?.(false);
+    if (Platform.OS !== "web") {
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (!permission.granted)
+        return onError("Permite el acceso a tus fotos para poder añadirlas.");
     }
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsMultipleSelection: max > 1,
+      selectionLimit: max - photos.length,
+      quality: 0.8,
+    });
+    if (!result.canceled)
+      onChange(
+        [
+          ...photos,
+          ...result.assets.map((asset) => ({ uri: asset.uri })),
+        ].slice(0, max),
+      );
   }
 
   return (
     <View className="mb-4">
-      <Text className="mb-2 font-medium text-sm text-ink">{label}</Text>
-      <Text className="mb-3 text-xs text-muted">{isProcessing ? "Preparando fotografías…" : PHOTO_GUIDANCE}</Text>
+      <Text
+        style={{ color: theme.text }}
+        className="mb-2 font-medium text-sm"
+      >
+        {label}
+      </Text>
       <View className="flex-row flex-wrap gap-2">
         {photos.map((photo, index) => (
           <View key={photo.path ?? photo.uri} className="relative">
@@ -154,7 +194,19 @@ export function PhotoPicker({
             <Pressable
               accessibilityLabel={`Quitar foto ${index + 1}`}
               onPress={() => onChange(photos.filter((_, i) => i !== index))}
-              className="absolute right-1 top-1 h-7 w-7 items-center justify-center rounded-full bg-white dark:bg-slate-800"
+              style={{
+                position: "absolute",
+                right: 4,
+                top: 4,
+                height: 28,
+                width: 28,
+                alignItems: "center",
+                justifyContent: "center",
+                borderRadius: 999,
+                backgroundColor: theme.surfaceElevated,
+                borderWidth: 1,
+                borderColor: theme.border,
+              }}
             >
               <Ionicons name="close" size={16} color={theme.red} />
             </Pressable>
@@ -163,10 +215,19 @@ export function PhotoPicker({
         {photos.length < max && (
           <Pressable
             accessibilityRole="button"
-            disabled={isProcessing}
             accessibilityLabel="Añadir fotos"
             onPress={() => void pick()}
-            className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white dark:bg-slate-800"
+            style={{
+              height: 96,
+              width: 96,
+              alignItems: "center",
+              justifyContent: "center",
+              borderRadius: 16,
+              borderWidth: 1,
+              borderStyle: "dashed",
+              borderColor: theme.navy,
+              backgroundColor: theme.surface,
+            }}
           >
             <Ionicons name="camera-outline" size={26} color={theme.navy} />
             <Text
@@ -213,7 +274,7 @@ export function PhotoGallery({ paths }: { paths: string[] }) {
           {paths.map((path, i) => (
             <View
               key={path}
-              className={`h-2 rounded-full ${i === index ? "w-5 bg-white dark:bg-slate-800" : "w-2 bg-white/60"}`}
+              className={`h-2 rounded-full ${i === index ? "w-5 bg-white" : "w-2 bg-white/60"}`}
             />
           ))}
         </View>
@@ -224,7 +285,20 @@ export function PhotoGallery({ paths }: { paths: string[] }) {
 
 // Hoja que se monta sobre la foto en los detalles.
 export function DetailSheet({ children }: { children: ReactNode }) {
-  return <View className="-mt-6 rounded-t-3xl bg-white dark:bg-slate-800 p-5">{children}</View>;
+  const theme = useAppTheme();
+  return (
+    <View
+      style={{
+        marginTop: -24,
+        borderTopLeftRadius: 24,
+        borderTopRightRadius: 24,
+        backgroundColor: theme.surface,
+        padding: 20,
+      }}
+    >
+      {children}
+    </View>
+  );
 }
 
 export function QuickFacts({
@@ -238,16 +312,27 @@ export function QuickFacts({
   }[];
   color: string;
 }) {
-  const isDark = useColorScheme() === 'dark';
+  const theme = useAppTheme();
   return (
     <View className="mt-4 flex-row gap-2">
       {facts.map((fact) => (
         <View
           key={fact.label}
-          className="flex-1 items-center rounded-2xl bg-canvas dark:bg-slate-900 px-2 py-3"
+          style={{
+            flex: 1,
+            alignItems: "center",
+            borderRadius: 16,
+            backgroundColor: theme.surfaceElevated,
+            paddingHorizontal: 8,
+            paddingVertical: 12,
+          }}
         >
-          <Ionicons name={fact.icon} size={20} color={isDark ? '#CBD5E1' : color} />
-          <Text numberOfLines={1} className="mt-1 font-medium text-sm text-ink">
+          <Ionicons name={fact.icon} size={20} color={color} />
+          <Text
+            numberOfLines={1}
+            style={{ color: theme.text }}
+            className="mt-1 font-medium text-sm"
+          >
             {fact.value}
           </Text>
           <Text
@@ -271,10 +356,22 @@ export function OwnerCard({
   avatar?: string | null;
   label: string;
 }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   return (
-    <View className="mt-4 flex-row items-center rounded-2xl bg-canvas dark:bg-slate-900 p-3">
-      <View className="h-11 w-11 rounded-full bg-line">
+    <View
+      style={{
+        marginTop: 16,
+        flexDirection: "row",
+        alignItems: "center",
+        borderRadius: 16,
+        backgroundColor: theme.surfaceElevated,
+        padding: 12,
+      }}
+    >
+      <View
+        style={{ backgroundColor: theme.border }}
+        className="h-11 w-11 rounded-full"
+      >
         <Avatar uri={avatar ?? undefined} name={name} size={44} />
       </View>
       <View className="ml-3 flex-1">
@@ -301,7 +398,7 @@ export function ActionFeedback({
   error: string;
   notice: string;
 }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   if (!error && !notice) return null;
   const isError = Boolean(error);
   const bgColor = isError
@@ -316,7 +413,15 @@ export function ActionFeedback({
   return (
     <View
       accessibilityRole="alert"
-      className={`mt-3 flex-row items-center rounded-2xl px-4 py-3 ${error ? "bg-red-50 dark:bg-rose-950" : "bg-green-50 dark:bg-emerald-950"}`}
+      style={{
+        marginTop: 12,
+        flexDirection: "row",
+        alignItems: "center",
+        borderRadius: 16,
+        backgroundColor: bgColor,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+      }}
     >
       <Ionicons
         name={isError ? "alert-circle" : "checkmark-circle"}
@@ -324,7 +429,8 @@ export function ActionFeedback({
         color={fgColor}
       />
       <Text
-        className={`ml-2 flex-1 font-medium text-sm ${error ? "text-brand dark:text-rose-300" : "text-success dark:text-emerald-300"}`}
+        style={{ color: fgColor }}
+        className="ml-2 flex-1 font-medium text-sm"
       >
         {error || notice}
       </Text>
@@ -341,11 +447,14 @@ export function InfoRow({
   label: string;
   value: string;
 }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   if (!value) return null;
   return (
-    <View className="flex-row border-t border-line dark:border-slate-700 py-3">
-      <Ionicons name={icon} size={20} color={colors.navy} />
+    <View
+      style={{ borderTopColor: theme.border }}
+      className="flex-row border-t py-3"
+    >
+      <Ionicons name={icon} size={20} color={theme.navy} />
       <View className="ml-3 flex-1">
         <Text style={{ color: theme.muted }} className="font-sans text-xs">
           {label}
@@ -382,7 +491,7 @@ export function CommunityCard({
   saved: { type: SavedType; id: string };
   onPress: () => void;
 }) {
-  const isDark = useColorScheme() === 'dark';
+  const theme = useAppTheme();
   const accent = sections[section];
   const accentColor = getSectionAccentColor(section, theme.isDark);
 
@@ -391,7 +500,13 @@ export function CommunityCard({
       accessibilityRole="button"
       accessibilityLabel={title}
       onPress={onPress}
-      className="overflow-hidden rounded-3xl bg-white dark:bg-slate-800"
+      style={{
+        overflow: "hidden",
+        borderRadius: 24,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+      }}
     >
       {photo ? (
         <Image
@@ -410,7 +525,7 @@ export function CommunityCard({
           }}
           className={theme.isDark ? undefined : accent.soft}
         >
-          <Ionicons name={accent.icon} size={40} color={isDark ? '#CBD5E1' : accent.color} />
+          <Ionicons name={accent.icon} size={40} color={accentColor} />
         </View>
       )}
       <View className="absolute left-3 top-3">
@@ -434,8 +549,11 @@ export function CommunityCard({
         >
           {subtitle}
         </Text>
-        <View className="mt-3 flex-row items-center border-t border-line dark:border-slate-700 pt-3">
-          <Ionicons name="location-outline" size={15} color={isDark ? '#CBD5E1' : accent.color} />
+        <View
+          style={{ borderTopColor: theme.border }}
+          className="mt-3 flex-row items-center border-t pt-3"
+        >
+          <Ionicons name="location-outline" size={15} color={accentColor} />
           <Text
             numberOfLines={1}
             style={{ color: theme.text }}
@@ -465,13 +583,24 @@ export function SectionHero({
   actionLabel: string;
   onAction: () => void;
 }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const item = sections[section];
   return (
     <Pressable
       accessibilityRole="button"
       onPress={onAction}
-      className="min-h-12 flex-row items-center justify-between rounded-full bg-white dark:bg-slate-800 px-4 py-3"
+      style={{
+        minHeight: 48,
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        borderRadius: 999,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
+      }}
     >
       <View className="flex-row items-center gap-3">
         <Ionicons name={item.icon} size={20} color={theme.navy} />
@@ -512,7 +641,14 @@ export function FilterChips<T>({
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
             onPress={() => onChange(option.value)}
-            className={`rounded-full border px-4 py-2 ${active ? "border-navy bg-navy" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"}`}
+            style={{
+              borderRadius: 999,
+              borderWidth: 1,
+              paddingHorizontal: 16,
+              paddingVertical: 8,
+              backgroundColor: active ? theme.navy : theme.surface,
+              borderColor: active ? theme.navy : theme.border,
+            }}
           >
             <Text
               style={{

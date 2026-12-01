@@ -8,7 +8,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { photoUrl } from '@/features/comunidad/api';
 import { ChoiceChips, PhotoPicker, type Photo } from '@/features/comunidad/components';
 import { fetchDonation, saveDonation } from '@/features/comunidad/donaciones/api';
@@ -42,12 +42,12 @@ function collectDonationFieldErrors(input: {
 }
 
 export default function DonationFormScreen() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { id } = useLocalSearchParams<{ id?: string }>();
   const existing = useQuery({ queryKey: ['donation', id], queryFn: () => fetchDonation(id!), enabled: Boolean(id) });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={id ? 'Editar donación' : 'Donar algo'} showBack />
       {id && existing.isLoading ? <ActivityIndicator className="mt-10" color={theme.red} /> : <DonationForm id={id} donation={existing.data ?? undefined} />}
     </SafeAreaView>
@@ -67,10 +67,8 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
   const [fieldErrors, setFieldErrors] = useState<DonationFieldErrors>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
-    if (preparingPhotos || busy) return;
     setError('');
     const trimmedQty = quantity.trim();
     const nextFieldErrors = collectDonationFieldErrors({
@@ -142,12 +140,56 @@ function DonationForm({ id, donation }: { id?: string; donation?: Donation }) {
           placeholder="Medidas, color, si tiene algún detalle…"
         />
         <ChoiceChips label="Estado" options={conditionLabels} value={condition} onChange={setCondition} />
-        <FormField label="Cantidad" value={quantity} onChangeText={setQuantity} keyboardType="number-pad" maxLength={3} />
-        <ZonePicker value={zone} onChange={setZone}/>
-        <FormField label="Condiciones y horario de recojo" value={pickupTerms} onChangeText={setPickupTerms} maxLength={500} multiline placeholder="Ej. Se recoge por el centro, sábados de 9 a 12" />
-        <PhotoPicker photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
-        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand dark:text-rose-300">{error}</Text>}
-        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar donación'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
+        <FormField
+          label="Cantidad"
+          value={quantity}
+          onChangeText={(v) => {
+            const digitsOnly = v.replace(/[^0-9]/g, '');
+            setQuantity(digitsOnly);
+            if (fieldErrors.quantity) setFieldErrors((prev) => ({ ...prev, quantity: undefined }));
+          }}
+          error={fieldErrors.quantity}
+          keyboardType="number-pad"
+          maxLength={3}
+        />
+        <ZonePicker
+          value={zone}
+          onChange={(v) => {
+            setZone(v);
+            if (fieldErrors.zone) setFieldErrors((prev) => ({ ...prev, zone: undefined }));
+          }}
+        />
+        {Boolean(fieldErrors.zone) && (
+          <Text style={{ color: theme.red }} className="-mt-2 mb-3 font-sans text-xs">
+            {fieldErrors.zone}
+          </Text>
+        )}
+        <FormField
+          label="Condiciones y horario de recojo"
+          value={pickupTerms}
+          onChangeText={(v) => {
+            setPickupTerms(v);
+            if (fieldErrors.pickupTerms) setFieldErrors((prev) => ({ ...prev, pickupTerms: undefined }));
+          }}
+          error={fieldErrors.pickupTerms}
+          maxLength={500}
+          multiline
+          placeholder="Ej. Se recoge por el centro, sábados de 9 a 12"
+        />
+        <PhotoPicker
+          photos={photos}
+          onChange={(next) => {
+            setPhotos(next);
+            setError('');
+          }}
+          onError={setError}
+        />
+        {Boolean(error) && (
+          <Text accessibilityRole="alert" style={{ color: theme.red }} className="mb-3 font-sans text-sm">
+            {error}
+          </Text>
+        )}
+        <PrimaryButton label={id ? 'Guardar cambios' : 'Publicar donación'} loading={busy} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

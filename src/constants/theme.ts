@@ -31,6 +31,7 @@ export const themeColors = {
     ...colors,
     success: '#15803D',
     surface: '#FFFFFF',
+    surfaceElevated: '#FFFFFF',
     soft: '#F1F5F9',
     primary: '#1E293B',
     danger: '#B91C1C',
@@ -40,6 +41,7 @@ export const themeColors = {
     navy: '#E2E8F0',
     background: '#0F172A',
     surface: '#1E293B',
+    surfaceElevated: '#334155',
     soft: '#334155',
     primary: '#1E293B',
     text: '#F8FAFC',
@@ -51,6 +53,11 @@ export const themeColors = {
 } as const;
 
 export type ThemeColors = { [Key in keyof typeof themeColors.light]: string };
+
+export function useAppTheme() {
+  const isDark = useColorScheme() === 'dark';
+  return { ...(isDark ? themeColors.dark : themeColors.light), isDark };
+}
 
 export const listingLabels = {
   product: 'Producto',

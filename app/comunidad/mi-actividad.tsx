@@ -9,7 +9,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { fetchMyPublications, fetchMyRegistrations, type MyPublication } from '@/features/comunidad/actividad';
 import { photoUrl } from '@/features/comunidad/api';
@@ -47,7 +47,7 @@ export default function MyActivityScreen() {
   const userId = session?.user.id;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Mi actividad" showBack />
       {!userId ? (
         <View className="flex-1 justify-center px-6">
@@ -56,18 +56,46 @@ export default function MyActivityScreen() {
         </View>
       ) : (
         <>
-          <View className="mx-5 mt-3 flex-row rounded-2xl bg-white dark:bg-slate-800 p-1">
-            {tabs.map((item) => (
-              <Pressable
-                key={item.value}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: tab === item.value }}
-                onPress={() => setTab(item.value)}
-                className={`flex-1 items-center rounded-xl py-2.5 ${tab === item.value ? 'bg-navy' : ''}`}
-              >
-                <Text className={`font-medium text-xs ${tab === item.value ? 'text-white' : 'text-muted'}`}>{item.label}</Text>
-              </Pressable>
-            ))}
+          <View
+            style={{
+              marginHorizontal: 20,
+              marginTop: 12,
+              flexDirection: 'row',
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 4,
+            }}
+          >
+            {tabs.map((item) => {
+              const selected = tab === item.value;
+              return (
+                <Pressable
+                  key={item.value}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  onPress={() => setTab(item.value)}
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    borderRadius: 12,
+                    paddingVertical: 10,
+                    backgroundColor: selected ? theme.navy : 'transparent',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '500',
+                      color: selected ? (theme.isDark ? '#0F172A' : '#FFFFFF') : theme.muted,
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
           {tab === 'solicitudes' && <RequestsTab userId={userId} />}
           {tab === 'inscripciones' && <RegistrationsTab userId={userId} />}
@@ -79,7 +107,7 @@ export default function MyActivityScreen() {
 }
 
 function RequestsTab({ userId }: { userId: string }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-community-requests', userId], queryFn: () => fetchMyRequests(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus solicitudes" description={query.error.message} />;
@@ -95,9 +123,31 @@ function RequestsTab({ userId }: { userId: string }) {
         const meta = kindSection[item.kind];
         const accentColor = getSectionAccentColor(meta.key, theme.isDark);
         return (
-          <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.targetId)} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-4">
-            <View className={`h-11 w-11 items-center justify-center rounded-xl ${section.soft}`}>
-              <Ionicons name={section.icon} size={22} color={section.color} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openItem(item.kind, item.targetId)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 16,
+            }}
+          >
+            <View
+              style={{
+                height: 44,
+                width: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                backgroundColor: theme.isDark ? meta.section.softDarkBg : '#F8FAFC',
+              }}
+              className={theme.isDark ? undefined : meta.section.soft}
+            >
+              <Ionicons name={meta.section.icon} size={22} color={accentColor} />
             </View>
             <View className="ml-3 flex-1">
               <Text style={{ color: theme.text }} className="font-medium">
@@ -120,7 +170,7 @@ function RequestsTab({ userId }: { userId: string }) {
 }
 
 function RegistrationsTab({ userId }: { userId: string }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-registrations', userId], queryFn: () => fetchMyRegistrations(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus inscripciones" description={query.error.message} />;
@@ -138,7 +188,7 @@ function RegistrationsTab({ userId }: { userId: string }) {
 }
 
 function PublicationsTab({ userId }: { userId: string }) {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-publications', userId], queryFn: () => fetchMyPublications(userId), staleTime: 0 });
   if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus publicaciones" description={query.error.message} />;
@@ -160,7 +210,19 @@ function PublicationRow({ item }: { item: MyPublication }) {
   const meta = kindSection[item.kind];
   const accentColor = getSectionAccentColor(meta.key, theme.isDark);
   return (
-    <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.id)} className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3">
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => openItem(item.kind, item.id)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 16,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        padding: 12,
+      }}
+    >
       {item.photo ? (
         <Image source={{ uri: photoUrl(item.photo) }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
       ) : (
@@ -188,7 +250,15 @@ function PublicationRow({ item }: { item: MyPublication }) {
         <View className="mt-1.5">
           <StatusBadge {...item.badge} />
         </View>
-        <Text className={`mt-1 text-xs ${item.pending ? 'font-medium text-brand dark:text-rose-300' : 'font-sans text-muted'}`}>{item.detail}</Text>
+        <Text
+          style={{
+            color: item.pending ? theme.red : theme.muted,
+            fontWeight: item.pending ? '500' : '400',
+          }}
+          className="mt-1 text-xs"
+        >
+          {item.detail}
+        </Text>
       </View>
       {item.pending > 0 && (
         <View

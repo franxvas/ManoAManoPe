@@ -7,7 +7,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { FormField } from '@/components/form-field';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { photoUrl } from '@/features/comunidad/api';
 import { ChoiceChips, PhotoPicker, type Photo } from '@/features/comunidad/components';
 import { DayStrip, nextDays } from '@/features/comunidad/eventos/components';
@@ -106,14 +106,14 @@ function collectEventFieldErrors(input: {
 }
 
 export default function EventFormScreen() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { id, kind } = useLocalSearchParams<{ id?: string; kind?: CommunityEvent['kind'] }>();
   const existing = useQuery({ queryKey: ['event', id], queryFn: () => fetchEvent(id!), enabled: Boolean(id) });
   const isWorkshop = (existing.data?.kind ?? kind) === 'workshop';
   const noun = isWorkshop ? 'taller' : 'evento';
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={id ? `Editar ${noun}` : `Nuevo ${noun}`} showBack />
       {id && existing.isLoading ? (
         <ActivityIndicator className="mt-10" color={theme.red} />
@@ -152,10 +152,8 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
   const [fieldErrors, setFieldErrors] = useState<EventFieldErrors>({});
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const [preparingPhotos, setPreparingPhotos] = useState(false);
 
   async function submit() {
-    if (preparingPhotos || busy) return;
     setError('');
     const isFree = cost === 'free';
     const requiresRegistration = isWorkshop || registration === 'yes';
@@ -357,8 +355,17 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
           maxLength={200}
           placeholder={isWorkshop && modality === 'virtual' ? 'Ej. Google Meet, el enlace se envía a inscritos' : 'Ej. Plaza de Armas de Bagua'}
         />
-        {isWorkshop && <FormField label="Materiales necesarios (opcional)" value={materials} onChangeText={setMaterials} maxLength={500} multiline placeholder="Ej. Traer tu bicicleta y una llave inglesa" />}
-        <PhotoPicker label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} onProcessingChange={setPreparingPhotos} />
+        {isWorkshop && (
+          <FormField
+            label="Materiales necesarios (opcional)"
+            value={materials}
+            onChangeText={setMaterials}
+            maxLength={500}
+            multiline
+            placeholder="Ej. Traer tu bicicleta y una llave inglesa"
+          />
+        )}
+        <PhotoPicker label="Imagen (opcional)" max={1} photos={photos} onChange={setPhotos} onError={setError} />
         <ChoiceChips label="Costo" options={costOptions} value={cost} onChange={setCost} />
         {cost === 'paid' && (
           <FormField
@@ -420,8 +427,12 @@ function EventForm({ id, event, isWorkshop }: { id?: string; event?: CommunityEv
             )}
           </>
         )}
-        {Boolean(error) && <Text accessibilityRole="alert" className="mb-3 font-sans text-sm text-brand dark:text-rose-300">{error}</Text>}
-        <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} disabled={preparingPhotos} onPress={() => void submit()} />
+        {Boolean(error) && (
+          <Text accessibilityRole="alert" style={{ color: theme.red }} className="mb-3 font-sans text-sm">
+            {error}
+          </Text>
+        )}
+        <PrimaryButton label={id ? 'Guardar cambios' : isWorkshop ? 'Publicar taller' : 'Publicar evento'} loading={busy} onPress={() => void submit()} />
       </ScrollView>
     </KeyboardAvoidingView>
   );

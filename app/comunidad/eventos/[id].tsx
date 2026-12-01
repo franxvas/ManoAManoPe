@@ -13,7 +13,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { photoUrl } from '@/features/comunidad/api';
 import { ActionFeedback, DetailSheet, InfoRow, QuickFacts, StatusBadge } from '@/features/comunidad/components';
@@ -26,7 +26,7 @@ import { deleteEvent, fetchEvent } from '@/features/comunidad/eventos/api';
 import { useCommunityAction } from '@/features/comunidad/use-action';
 
 export default function EventDetail() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const query = useQuery({ queryKey: ['event', id], queryFn: () => fetchEvent(id) });
@@ -35,7 +35,7 @@ export default function EventDetail() {
 
   if (query.isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Evento" showBack />
         <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
@@ -43,7 +43,7 @@ export default function EventDetail() {
   }
   if (!event) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Evento" showBack />
         <EmptyState icon="calendar-clear-outline" title="Evento no encontrado" description="Puede que lo hayan eliminado." />
       </SafeAreaView>
@@ -60,7 +60,7 @@ export default function EventDetail() {
   const openMap = () => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.place}, Bagua`)}`);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={isWorkshop ? 'Taller' : 'Evento'} showBack />
       <ScrollView contentContainerClassName="pb-12">
         {event.photo ? (
@@ -145,7 +145,17 @@ export default function EventDetail() {
         </DetailSheet>
         <RegistrationPanel event={event} userId={session?.user.id} />
         {isOrganizer && (
-          <View className="mt-3 gap-3 bg-white dark:bg-slate-800 p-5">
+          <View
+            style={{
+              marginTop: 12,
+              gap: 12,
+              backgroundColor: theme.surface,
+              borderTopWidth: theme.isDark ? 1 : 0,
+              borderBottomWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 20,
+            }}
+          >
             {event.requires_registration && (
               <PrimaryButton variant="secondary" label={`Ver inscritos (${event.registered_count})`} onPress={() => router.push({ pathname: '/comunidad/eventos/inscritos', params: { id: event.id } })} />
             )}

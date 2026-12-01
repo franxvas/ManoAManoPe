@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
-import { useThemeColors } from '@/hooks/use-theme-colors';
+import { useAppTheme } from "@/constants/theme";
 import {
   CommunityCard,
   FilterChips,
@@ -28,7 +28,7 @@ const filters = [
 ];
 
 export default function DonationsScreen() {
-  const colors = useThemeColors();
+  const theme = useAppTheme();
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -45,7 +45,10 @@ export default function DonationsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader
         title="Donaciones"
         showBack
