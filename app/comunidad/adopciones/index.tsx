@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
-import { colors } from "@/constants/theme";
+import { useAppTheme } from "@/constants/theme";
 import { fetchAdoptions } from "@/features/comunidad/adopciones/api";
 import {
   adoptionStatus,
@@ -32,6 +32,7 @@ const filters: { label: string; value: Adoption["species"] | undefined }[] = [
 ];
 
 export default function AdoptionsScreen() {
+  const theme = useAppTheme();
   const [species, setSpecies] = useState<Adoption["species"]>();
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -50,7 +51,10 @@ export default function AdoptionsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader
         title="Adopciones"
         showBack
@@ -98,7 +102,7 @@ export default function AdoptionsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"
@@ -124,7 +128,7 @@ export default function AdoptionsScreen() {
           renderItem={({ item }) => (
             <CommunityCard
               section="adopciones"
-              saved={{ type: 'adoption', id: item.id }}
+              saved={{ type: "adoption", id: item.id }}
               photo={item.photos[0]}
               title={item.pet_name}
               subtitle={`${speciesLabels[item.species]} · ${item.age_text} · ${sizeLabels[item.size]}`}

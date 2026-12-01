@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
-import { colors } from "@/constants/theme";
+import { useAppTheme } from "@/constants/theme";
 import {
   CommunityCard,
   FilterChips,
@@ -28,6 +28,7 @@ const filters = [
 ];
 
 export default function DonationsScreen() {
+  const theme = useAppTheme();
   const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -44,7 +45,10 @@ export default function DonationsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader
         title="Donaciones"
         showBack
@@ -92,7 +96,7 @@ export default function DonationsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"
@@ -114,7 +118,7 @@ export default function DonationsScreen() {
           renderItem={({ item }) => (
             <CommunityCard
               section="donaciones"
-              saved={{ type: 'donation', id: item.id }}
+              saved={{ type: "donation", id: item.id }}
               photo={item.photos[0]}
               title={item.title}
               subtitle={`${conditionLabels[item.condition]} · ${item.quantity} ${item.quantity === 1 ? "unidad" : "unidades"} · Gratis`}

@@ -1,7 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, type Href } from "expo-router";
 import { Pressable, Text, View } from "react-native";
-import { colors } from "@/constants/theme";
+
+import { useAppTheme } from "@/constants/theme";
+
 const entries: {
   title: string;
   path: Href;
@@ -15,40 +17,59 @@ const entries: {
     featured: true,
   },
   { title: "Comunidad", path: "/comunidad", icon: "people-outline" },
-  { title: "Objetos compartidos", path: "/prestamos", icon: "swap-horizontal-outline" },
+  {
+    title: "Objetos compartidos",
+    path: "/prestamos",
+    icon: "swap-horizontal-outline",
+  },
   { title: "Alquileres", path: "/alquileres", icon: "key-outline" },
 ];
+
 export function CommunityShortcuts() {
+  const theme = useAppTheme();
+
   return (
     <View className="flex-row flex-wrap gap-3 px-5 py-3">
-      {entries.map((item) => (
-        <Pressable
-          key={item.title}
-          accessibilityRole="button"
-          accessibilityLabel={item.title}
-          onPress={() => router.push(item.path)}
-          className={`min-h-24 flex-grow rounded-3xl p-4 ${item.featured ? "bg-navy" : "border border-line bg-white"}`}
-          style={{ width: "45%" }}
-        >
-          <View className="flex-row items-start justify-between">
-            <Ionicons
-              name={item.icon}
-              size={25}
-              color={item.featured ? "#FFFFFF" : colors.navy}
-            />
-            <Ionicons
-              name="arrow-forward"
-              size={16}
-              color={item.featured ? "#E2E8F0" : colors.muted}
-            />
-          </View>
-          <Text
-            className={`mt-5 font-medium text-sm ${item.featured ? "text-white" : "text-navy"}`}
+      {entries.map((item) => {
+        const isFeatured = Boolean(item.featured);
+        const cardBg = isFeatured
+          ? theme.isDark
+            ? "#1E3A8A"
+            : "#1E293B"
+          : theme.surface;
+        const iconAndTitleColor = isFeatured ? "#FFFFFF" : theme.navy;
+        const arrowColor = isFeatured ? "#E2E8F0" : theme.muted;
+
+        return (
+          <Pressable
+            key={item.title}
+            accessibilityRole="button"
+            accessibilityLabel={item.title}
+            onPress={() => router.push(item.path)}
+            style={{
+              width: "45%",
+              minHeight: 96,
+              flexGrow: 1,
+              borderRadius: 24,
+              padding: 16,
+              backgroundColor: cardBg,
+              borderWidth: isFeatured ? 0 : 1,
+              borderColor: theme.border,
+            }}
           >
-            {item.title}
-          </Text>
-        </Pressable>
-      ))}
+            <View className="flex-row items-start justify-between">
+              <Ionicons name={item.icon} size={25} color={iconAndTitleColor} />
+              <Ionicons name="arrow-forward" size={16} color={arrowColor} />
+            </View>
+            <Text
+              style={{ color: iconAndTitleColor }}
+              className="mt-5 font-medium text-sm"
+            >
+              {item.title}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

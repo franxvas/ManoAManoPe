@@ -7,7 +7,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
-import { colors } from "@/constants/theme";
+import { useAppTheme } from "@/constants/theme";
 import {
   FilterChips,
   matches,
@@ -25,6 +25,7 @@ const filters = [
 ];
 
 export default function WorkshopsScreen() {
+  const theme = useAppTheme();
   const protect = useProtectedAction();
   const [search, setSearch] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
@@ -42,7 +43,10 @@ export default function WorkshopsScreen() {
   );
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView
+      edges={["top"]}
+      style={{ flex: 1, backgroundColor: theme.background }}
+    >
       <ScreenHeader
         title="Talleres"
         showBack
@@ -94,7 +98,7 @@ export default function WorkshopsScreen() {
           }
           ListEmptyComponent={
             query.isLoading ? (
-              <ActivityIndicator className="mt-10" color={colors.red} />
+              <ActivityIndicator className="mt-10" color={theme.red} />
             ) : query.isError ? (
               <EmptyState
                 icon="cloud-offline-outline"

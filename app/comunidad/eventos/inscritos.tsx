@@ -6,7 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Avatar } from '@/components/avatar';
 import { EmptyState } from '@/components/empty-state';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { eventPhase, seatsInfo } from '@/features/comunidad/eventos/model';
 import { fetchAttendees, fetchEvent, setAttendance, type Attendee } from '@/features/comunidad/eventos/api';
@@ -15,6 +15,7 @@ import { useCommunityAction } from '@/features/comunidad/use-action';
 import { formatRelativeDate } from '@/utils/format';
 
 export default function AttendeesScreen() {
+  const theme = useAppTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useAuth();
   const event = useQuery({ queryKey: ['event', id], queryFn: () => fetchEvent(id) });
@@ -23,15 +24,15 @@ export default function AttendeesScreen() {
 
   if (event.isLoading || attendees.isLoading) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Inscritos" showBack />
-        <ActivityIndicator className="mt-10" color={colors.red} />
+        <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
     );
   }
   if (!event.data || event.data.organizer_id !== session?.user.id) {
     return (
-      <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Inscritos" showBack />
         <EmptyState icon="lock-closed-outline" title="Solo para quien organiza" description="La lista de inscritos es privada." />
       </SafeAreaView>
@@ -44,7 +45,7 @@ export default function AttendeesScreen() {
   const attended = active.filter((item) => item.attended).length;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Inscritos" showBack />
       <FlatList
         data={active}
@@ -53,15 +54,34 @@ export default function AttendeesScreen() {
         refreshing={attendees.isRefetching}
         onRefresh={() => void attendees.refetch()}
         ListHeaderComponent={
-          <View className="mb-1 rounded-2xl bg-white p-4">
-            <Text className="font-display text-xl text-navy">{event.data.title}</Text>
-            <Text className="mt-1 font-sans text-sm text-ink">
+          <View
+            style={{
+              marginBottom: 4,
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 16,
+            }}
+          >
+            <Text style={{ color: theme.navy }} className="font-display text-xl">
+              {event.data.title}
+            </Text>
+            <Text style={{ color: theme.text }} className="mt-1 font-sans text-sm">
               {active.length} {active.length === 1 ? 'inscrito' : 'inscritos'}
               {event.data.capacity ? ` · ${seatsInfo(event.data).text}` : ''}
             </Text>
-            {started && <Text className="mt-1 font-sans text-sm text-success">{attended} {attended === 1 ? 'asistió' : 'asistieron'}</Text>}
-            {cancelled > 0 && <Text className="mt-1 font-sans text-xs text-muted">{cancelled} cancelaron su inscripción</Text>}
-            <Text className="mt-2 font-sans text-xs text-muted">
+            {started && (
+              <Text style={{ color: theme.success }} className="mt-1 font-sans text-sm">
+                {attended} {attended === 1 ? 'asistió' : 'asistieron'}
+              </Text>
+            )}
+            {cancelled > 0 && (
+              <Text style={{ color: theme.muted }} className="mt-1 font-sans text-xs">
+                {cancelled} cancelaron su inscripción
+              </Text>
+            )}
+            <Text style={{ color: theme.muted }} className="mt-2 font-sans text-xs">
               {started ? 'Marca quién llegó. Estar inscrito no significa haber asistido.' : 'Podrás marcar la asistencia cuando empiece el evento.'}
             </Text>
             <ActionFeedback error={action.error} notice={action.notice} />
@@ -75,12 +95,27 @@ export default function AttendeesScreen() {
 }
 
 function AttendeeRow({ attendee, canMark, busy, onMark }: { attendee: Attendee; canMark: boolean; busy: boolean; onMark: (attended: boolean) => void }) {
+  const theme = useAppTheme();
   return (
-    <View className="flex-row items-center rounded-2xl bg-white p-3">
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 16,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        padding: 12,
+      }}
+    >
       <Avatar name={attendee.name} size={42} />
       <View className="ml-3 flex-1">
-        <Text className="font-medium text-ink">{attendee.name}</Text>
-        <Text className="font-sans text-xs text-muted">Se inscribió {formatRelativeDate(attendee.created_at)}</Text>
+        <Text style={{ color: theme.text }} className="font-medium">
+          {attendee.name}
+        </Text>
+        <Text style={{ color: theme.muted }} className="font-sans text-xs">
+          Se inscribió {formatRelativeDate(attendee.created_at)}
+        </Text>
       </View>
       {canMark && (
         <View className="flex-row gap-2">
@@ -93,15 +128,31 @@ function AttendeeRow({ attendee, canMark, busy, onMark }: { attendee: Attendee; 
 }
 
 function AttendanceButton({ label, active, disabled, onPress }: { label: string; active: boolean; disabled: boolean; onPress: () => void }) {
+  const theme = useAppTheme();
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       disabled={disabled}
       onPress={onPress}
-      className={`rounded-full border px-3 py-2 ${active ? 'border-navy bg-navy' : 'border-line bg-white'}`}
+      style={{
+        borderRadius: 999,
+        borderWidth: 1,
+        paddingHorizontal: 12,
+        paddingVertical: 8,
+        backgroundColor: active ? theme.navy : theme.surface,
+        borderColor: active ? theme.navy : theme.border,
+      }}
     >
-      <Text className={`font-medium text-xs ${active ? 'text-white' : 'text-navy'}`}>{label}</Text>
+      <Text
+        style={{
+          fontSize: 12,
+          fontWeight: '500',
+          color: active ? (theme.isDark ? '#0F172A' : '#FFFFFF') : theme.navy,
+        }}
+      >
+        {label}
+      </Text>
     </Pressable>
   );
 }
