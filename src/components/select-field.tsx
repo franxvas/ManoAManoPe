@@ -8,6 +8,9 @@ import {
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+
+import { useAppTheme } from "@/constants/theme";
+
 export function SelectField({
   label,
   value,
@@ -23,6 +26,7 @@ export function SelectField({
   disabled?: boolean;
   error?: string;
 }) {
+  const theme = useAppTheme();
   const [open, O] = useState(false),
     [search, S] = useState("");
   const filtered = options.filter((o) =>
@@ -39,37 +43,60 @@ export function SelectField({
   );
   return (
     <View className="mb-4">
-      <Text className="mb-2 font-medium text-sm text-ink">{label}</Text>
+      <Text
+        style={{ color: theme.text }}
+        className="mb-2 font-medium text-sm"
+      >
+        {label}
+      </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${options.find(o=>o.value===value)?.label||value||'Seleccionar'}`}
+        accessibilityLabel={`${label}: ${options.find((o) => o.value === value)?.label || value || "Seleccionar"}`}
         disabled={disabled}
         onPress={() => {
           S("");
           O(true);
         }}
-        className={`rounded-2xl border border-line bg-white p-4 ${disabled ? "opacity-50" : ""}`}
+        style={{
+          borderRadius: 16,
+          borderWidth: 1,
+          borderColor: error ? theme.red : theme.border,
+          backgroundColor: theme.surface,
+          padding: 16,
+          opacity: disabled ? 0.5 : 1,
+        }}
       >
-        <Text className="text-navy">
+        <Text style={{ color: theme.navy }}>
           {options.find((o) => o.value === value)?.label ||
             value ||
             "Seleccionar"}{" "}
           ▾
         </Text>
       </Pressable>
-      {!!error && <Text className="mt-1 text-xs text-brand">{error}</Text>}
+      {!!error && (
+        <Text style={{ color: theme.red }} className="mt-1 text-xs">
+          {error}
+        </Text>
+      )}
       <Modal
         visible={open}
         animationType="slide"
         onRequestClose={() => O(false)}
       >
-        <SafeAreaView className="flex-1 bg-canvas">
+        <SafeAreaView
+          style={{ flex: 1, backgroundColor: theme.background }}
+        >
           <View className="flex-row items-center justify-between p-5">
-            <Text className="flex-1 font-display text-xl text-navy">
+            <Text
+              style={{ color: theme.navy }}
+              className="flex-1 font-display text-xl"
+            >
               {label}
             </Text>
             <Pressable onPress={() => O(false)} accessibilityRole="button">
-              <Text className="p-2 text-brand">Cerrar</Text>
+              <Text style={{ color: theme.red }} className="p-2">
+                Cerrar
+              </Text>
             </Pressable>
           </View>
           <TextInput
@@ -77,14 +104,24 @@ export function SelectField({
             value={search}
             onChangeText={S}
             placeholder="Buscar…"
-            className="mx-5 mb-3 rounded-xl border border-line bg-white p-4"
+            placeholderTextColor={theme.muted}
+            style={{
+              marginHorizontal: 20,
+              marginBottom: 12,
+              borderRadius: 12,
+              borderWidth: 1,
+              borderColor: theme.border,
+              backgroundColor: theme.surface,
+              color: theme.text,
+              padding: 16,
+            }}
           />
           <FlatList
             keyboardShouldPersistTaps="handled"
             data={filtered}
             keyExtractor={(o) => o.value}
             ListEmptyComponent={
-              <Text className="p-5 text-muted">
+              <Text style={{ color: theme.muted }} className="p-5">
                 No hay opciones que coincidan.
               </Text>
             }
@@ -96,14 +133,18 @@ export function SelectField({
                   onChange(item.value);
                   O(false);
                 }}
-                className="mx-5 border-b border-line p-4"
+                style={{
+                  marginHorizontal: 20,
+                  borderBottomWidth: 1,
+                  borderBottomColor: theme.border,
+                  padding: 16,
+                }}
               >
                 <Text
-                  className={
-                    item.value === value
-                      ? "font-medium text-brand"
-                      : "text-navy"
-                  }
+                  style={{
+                    color: item.value === value ? theme.red : theme.navy,
+                    fontWeight: item.value === value ? "500" : "400",
+                  }}
                 >
                   {item.label}
                 </Text>

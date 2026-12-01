@@ -9,14 +9,14 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { EmptyState } from '@/components/empty-state';
 import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
-import { colors } from '@/constants/theme';
+import { useAppTheme } from '@/constants/theme';
 import { useAuth } from '@/features/auth/auth-provider';
 import { fetchMyPublications, fetchMyRegistrations, type MyPublication } from '@/features/comunidad/actividad';
 import { photoUrl } from '@/features/comunidad/api';
 import { StatusBadge } from '@/features/comunidad/components';
 import { EventCard } from '@/features/comunidad/eventos/components';
 import { fetchMyRequests, requestStatusLabels } from '@/features/comunidad/solicitudes';
-import { sections } from '@/features/comunidad/theme';
+import { getSectionAccentColor, sections } from '@/features/comunidad/theme';
 import { formatRelativeDate } from '@/utils/format';
 
 type Tab = 'solicitudes' | 'inscripciones' | 'publicaciones';
@@ -26,7 +26,12 @@ const tabs: { value: Tab; label: string }[] = [
   { value: 'publicaciones', label: 'Publicaciones' },
 ];
 
-const kindSection = { donation: sections.donaciones, adoption: sections.adopciones, event: sections.eventos, workshop: sections.talleres };
+const kindSection = {
+  donation: { key: 'donaciones' as const, section: sections.donaciones },
+  adoption: { key: 'adopciones' as const, section: sections.adopciones },
+  event: { key: 'eventos' as const, section: sections.eventos },
+  workshop: { key: 'talleres' as const, section: sections.talleres },
+};
 
 function openItem(kind: keyof typeof kindSection, id: string) {
   if (kind === 'donation') router.push({ pathname: '/comunidad/donaciones/[id]', params: { id } });
@@ -35,13 +40,14 @@ function openItem(kind: keyof typeof kindSection, id: string) {
 }
 
 export default function MyActivityScreen() {
+  const theme = useAppTheme();
   const params = useLocalSearchParams<{ tab?: Tab }>();
   const [tab, setTab] = useState<Tab>(params.tab ?? 'solicitudes');
   const { session } = useAuth();
   const userId = session?.user.id;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas">
+    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Mi actividad" showBack />
       {!userId ? (
         <View className="flex-1 justify-center px-6">
@@ -50,18 +56,46 @@ export default function MyActivityScreen() {
         </View>
       ) : (
         <>
-          <View className="mx-5 mt-3 flex-row rounded-2xl bg-white p-1">
-            {tabs.map((item) => (
-              <Pressable
-                key={item.value}
-                accessibilityRole="tab"
-                accessibilityState={{ selected: tab === item.value }}
-                onPress={() => setTab(item.value)}
-                className={`flex-1 items-center rounded-xl py-2.5 ${tab === item.value ? 'bg-navy' : ''}`}
-              >
-                <Text className={`font-medium text-xs ${tab === item.value ? 'text-white' : 'text-muted'}`}>{item.label}</Text>
-              </Pressable>
-            ))}
+          <View
+            style={{
+              marginHorizontal: 20,
+              marginTop: 12,
+              flexDirection: 'row',
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 4,
+            }}
+          >
+            {tabs.map((item) => {
+              const selected = tab === item.value;
+              return (
+                <Pressable
+                  key={item.value}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected }}
+                  onPress={() => setTab(item.value)}
+                  style={{
+                    flex: 1,
+                    alignItems: 'center',
+                    borderRadius: 12,
+                    paddingVertical: 10,
+                    backgroundColor: selected ? theme.navy : 'transparent',
+                  }}
+                >
+                  <Text
+                    style={{
+                      fontSize: 12,
+                      fontWeight: '500',
+                      color: selected ? (theme.isDark ? '#0F172A' : '#FFFFFF') : theme.muted,
+                    }}
+                  >
+                    {item.label}
+                  </Text>
+                </Pressable>
+              );
+            })}
           </View>
           {tab === 'solicitudes' && <RequestsTab userId={userId} />}
           {tab === 'inscripciones' && <RegistrationsTab userId={userId} />}
@@ -73,8 +107,9 @@ export default function MyActivityScreen() {
 }
 
 function RequestsTab({ userId }: { userId: string }) {
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-community-requests', userId], queryFn: () => fetchMyRequests(userId), staleTime: 0 });
-  if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
+  if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus solicitudes" description={query.error.message} />;
   return (
     <FlatList
@@ -85,15 +120,40 @@ function RequestsTab({ userId }: { userId: string }) {
       onRefresh={() => void query.refetch()}
       ListEmptyComponent={<EmptyState icon="file-tray-outline" title="Aún no enviaste solicitudes" description="Cuando pidas una donación o quieras adoptar, aparecerá aquí." />}
       renderItem={({ item }) => {
-        const section = kindSection[item.kind];
+        const meta = kindSection[item.kind];
+        const accentColor = getSectionAccentColor(meta.key, theme.isDark);
         return (
-          <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.targetId)} className="flex-row items-center rounded-2xl bg-white p-4">
-            <View className={`h-11 w-11 items-center justify-center rounded-xl ${section.soft}`}>
-              <Ionicons name={section.icon} size={22} color={section.color} />
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => openItem(item.kind, item.targetId)}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              borderRadius: 16,
+              backgroundColor: theme.surface,
+              borderWidth: theme.isDark ? 1 : 0,
+              borderColor: theme.border,
+              padding: 16,
+            }}
+          >
+            <View
+              style={{
+                height: 44,
+                width: 44,
+                alignItems: 'center',
+                justifyContent: 'center',
+                borderRadius: 12,
+                backgroundColor: theme.isDark ? meta.section.softDarkBg : '#F8FAFC',
+              }}
+              className={theme.isDark ? undefined : meta.section.soft}
+            >
+              <Ionicons name={meta.section.icon} size={22} color={accentColor} />
             </View>
             <View className="ml-3 flex-1">
-              <Text className="font-medium text-ink">{item.title}</Text>
-              <Text className="mb-2 mt-0.5 font-sans text-xs text-muted">
+              <Text style={{ color: theme.text }} className="font-medium">
+                {item.title}
+              </Text>
+              <Text style={{ color: theme.muted }} className="mb-2 mt-0.5 font-sans text-xs">
                 {item.kind === 'donation' ? 'Donación' : 'Adopción'} · {formatRelativeDate(item.created_at)}
               </Text>
               <StatusBadge
@@ -101,7 +161,7 @@ function RequestsTab({ userId }: { userId: string }) {
                 tone={['selected', 'accepted'].includes(item.status) ? 'amber' : ['delivered', 'completed'].includes(item.status) ? 'green' : ['pending', 'evaluating'].includes(item.status) ? 'navy' : 'gray'}
               />
             </View>
-            <Ionicons name="chevron-forward" size={18} color={colors.muted} />
+            <Ionicons name="chevron-forward" size={18} color={theme.muted} />
           </Pressable>
         );
       }}
@@ -110,8 +170,9 @@ function RequestsTab({ userId }: { userId: string }) {
 }
 
 function RegistrationsTab({ userId }: { userId: string }) {
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-registrations', userId], queryFn: () => fetchMyRegistrations(userId), staleTime: 0 });
-  if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
+  if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus inscripciones" description={query.error.message} />;
   return (
     <FlatList
@@ -127,8 +188,9 @@ function RegistrationsTab({ userId }: { userId: string }) {
 }
 
 function PublicationsTab({ userId }: { userId: string }) {
+  const theme = useAppTheme();
   const query = useQuery({ queryKey: ['my-publications', userId], queryFn: () => fetchMyPublications(userId), staleTime: 0 });
-  if (query.isLoading) return <ActivityIndicator className="mt-10" color={colors.red} />;
+  if (query.isLoading) return <ActivityIndicator className="mt-10" color={theme.red} />;
   if (query.isError) return <EmptyState icon="cloud-offline-outline" title="No pudimos cargar tus publicaciones" description={query.error.message} />;
   return (
     <FlatList
@@ -144,30 +206,70 @@ function PublicationsTab({ userId }: { userId: string }) {
 }
 
 function PublicationRow({ item }: { item: MyPublication }) {
-  const section = kindSection[item.kind];
+  const theme = useAppTheme();
+  const meta = kindSection[item.kind];
+  const accentColor = getSectionAccentColor(meta.key, theme.isDark);
   return (
-    <Pressable accessibilityRole="button" onPress={() => openItem(item.kind, item.id)} className="flex-row items-center rounded-2xl bg-white p-3">
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => openItem(item.kind, item.id)}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        borderRadius: 16,
+        backgroundColor: theme.surface,
+        borderWidth: theme.isDark ? 1 : 0,
+        borderColor: theme.border,
+        padding: 12,
+      }}
+    >
       {item.photo ? (
         <Image source={{ uri: photoUrl(item.photo) }} style={{ width: 64, height: 64, borderRadius: 14 }} contentFit="cover" />
       ) : (
-        <View className={`h-16 w-16 items-center justify-center rounded-2xl ${section.soft}`}>
-          <Ionicons name={section.icon} size={26} color={section.color} />
+        <View
+          style={{
+            height: 64,
+            width: 64,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 16,
+            backgroundColor: theme.isDark ? meta.section.softDarkBg : '#F8FAFC',
+          }}
+          className={theme.isDark ? undefined : meta.section.soft}
+        >
+          <Ionicons name={meta.section.icon} size={26} color={accentColor} />
         </View>
       )}
       <View className="ml-3 flex-1">
-        <Text className={`font-medium text-[11px] uppercase ${section.text}`}>{section.title}</Text>
-        <Text numberOfLines={1} className="mt-0.5 font-medium text-ink">{item.title}</Text>
+        <Text style={{ color: accentColor }} className="font-medium text-[11px] uppercase">
+          {meta.section.title}
+        </Text>
+        <Text numberOfLines={1} style={{ color: theme.text }} className="mt-0.5 font-medium">
+          {item.title}
+        </Text>
         <View className="mt-1.5">
           <StatusBadge {...item.badge} />
         </View>
-        <Text className={`mt-1 text-xs ${item.pending ? 'font-medium text-brand' : 'font-sans text-muted'}`}>{item.detail}</Text>
+        <Text
+          style={{
+            color: item.pending ? theme.red : theme.muted,
+            fontWeight: item.pending ? '500' : '400',
+          }}
+          className="mt-1 text-xs"
+        >
+          {item.detail}
+        </Text>
       </View>
       {item.pending > 0 && (
-        <View className="ml-2 h-6 min-w-6 items-center justify-center rounded-full bg-brand px-1.5">
-          <Text className="font-medium text-[11px] text-white">{item.pending}</Text>
+        <View
+          style={{ backgroundColor: theme.red }}
+          className="ml-2 h-6 min-w-6 items-center justify-center rounded-full px-1.5"
+        >
+          <Text style={{ color: '#FFFFFF' }} className="font-medium text-[11px]">
+            {item.pending}
+          </Text>
         </View>
       )}
     </Pressable>
   );
 }
-
