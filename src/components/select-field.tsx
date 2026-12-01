@@ -39,7 +39,7 @@ export function SelectField({
   );
   return (
     <View className="mb-4">
-      <Text className="mb-2 font-medium text-sm text-ink">{label}</Text>
+      <Text className="mb-2 font-medium text-sm text-ink dark:text-slate-200">{label}</Text>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${label}: ${options.find(o=>o.value===value)?.label||value||'Seleccionar'}`}
@@ -48,28 +48,28 @@ export function SelectField({
           S("");
           O(true);
         }}
-        className={`rounded-2xl border border-line bg-white p-4 ${disabled ? "opacity-50" : ""}`}
+        className={`rounded-2xl border border-line bg-white dark:bg-slate-800 dark:border-slate-700 p-4 ${disabled ? "opacity-50" : ""}`}
       >
-        <Text className="text-navy">
+        <Text className="text-navy dark:text-slate-100">
           {options.find((o) => o.value === value)?.label ||
             value ||
             "Seleccionar"}{" "}
           ▾
         </Text>
       </Pressable>
-      {!!error && <Text className="mt-1 text-xs text-brand">{error}</Text>}
+      {!!error && <Text className="mt-1 text-xs text-brand dark:text-rose-400">{error}</Text>}
       <Modal
         visible={open}
         animationType="slide"
         onRequestClose={() => O(false)}
       >
-        <SafeAreaView className="flex-1 bg-canvas">
+        <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
           <View className="flex-row items-center justify-between p-5">
-            <Text className="flex-1 font-display text-xl text-navy">
+            <Text className="flex-1 font-display text-xl text-navy dark:text-slate-100">
               {label}
             </Text>
             <Pressable onPress={() => O(false)} accessibilityRole="button">
-              <Text className="p-2 text-brand">Cerrar</Text>
+              <Text className="p-2 text-brand dark:text-rose-400">Cerrar</Text>
             </Pressable>
           </View>
           <TextInput
@@ -77,14 +77,14 @@ export function SelectField({
             value={search}
             onChangeText={S}
             placeholder="Buscar…"
-            className="mx-5 mb-3 rounded-xl border border-line bg-white p-4"
+            className="mx-5 mb-3 rounded-xl border border-line bg-white p-4 dark:bg-slate-800 dark:border-slate-700"
           />
           <FlatList
             keyboardShouldPersistTaps="handled"
             data={filtered}
             keyExtractor={(o) => o.value}
             ListEmptyComponent={
-              <Text className="p-5 text-muted">
+              <Text className="p-5 text-muted dark:text-slate-400">
                 No hay opciones que coincidan.
               </Text>
             }
@@ -96,13 +96,13 @@ export function SelectField({
                   onChange(item.value);
                   O(false);
                 }}
-                className="mx-5 border-b border-line p-4"
+                className="mx-5 border-b border-line p-4 dark:border-slate-700"
               >
                 <Text
                   className={
                     item.value === value
                       ? "font-medium text-brand"
-                      : "text-navy"
+                      : "text-navy dark:text-slate-100"
                   }
                 >
                   {item.label}

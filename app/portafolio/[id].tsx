@@ -49,14 +49,14 @@ export default function WorkDetail() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Detalle del trabajo" showBack />
       <ScrollView contentContainerClassName="p-5 pb-10 gap-4">
         {query.isLoading ? (
           <ActivityIndicator color={colors.red} />
         ) : query.isError ? (
           <>
-            <Text className="text-brand" accessibilityRole="alert">
+            <Text className="text-brand dark:text-rose-400" accessibilityRole="alert">
               {errorMessage(query.error)}
             </Text>
             <PrimaryButton
@@ -66,7 +66,7 @@ export default function WorkDetail() {
           </>
         ) : deleted ? (
           <>
-            <Text className="text-success">El trabajo se eliminó.</Text>
+            <Text className="text-success dark:text-emerald-400">El trabajo se eliminó.</Text>
             <PrimaryButton
               label="Volver al portafolio"
               onPress={() =>
@@ -75,15 +75,15 @@ export default function WorkDetail() {
             />
           </>
         ) : !work ? (
-          <Text className="text-muted">
+          <Text className="text-muted dark:text-slate-400">
             El trabajo no está disponible o no tienes permiso para verlo.
           </Text>
         ) : (
           <>
-            <Text className="font-display text-2xl text-navy">
+            <Text className="font-display text-2xl text-navy dark:text-slate-100">
               {work.title}
             </Text>
-            <Text className="text-muted">
+            <Text className="text-muted dark:text-slate-400">
               {work.category} · {work.completed_month.slice(0, 7)}
             </Text>
             <Text className={work.confirmed ? "text-success" : "text-muted"}>
@@ -91,10 +91,10 @@ export default function WorkDetail() {
                 ? "Servicio confirmado en la app"
                 : "Trabajo añadido al portafolio"}
             </Text>
-            <Text className="text-ink leading-6">{work.description}</Text>
+            <Text className="text-ink leading-6 dark:text-slate-200">{work.description}</Text>
             {work.media.map((photo) => (
-              <View key={photo.path} className="rounded-2xl bg-white p-3">
-                <Text className="mb-2 font-medium text-navy">
+              <View key={photo.path} className="rounded-2xl bg-white p-3 dark:bg-slate-800">
+                <Text className="mb-2 font-medium text-navy dark:text-slate-100">
                   {photo.kind === "before"
                     ? "Antes"
                     : photo.kind === "after"
@@ -130,7 +130,7 @@ export default function WorkDetail() {
           </>
         )}
         {Boolean(error) && (
-          <Text accessibilityRole="alert" className="text-brand">
+          <Text accessibilityRole="alert" className="text-brand dark:text-rose-400">
             {error}
           </Text>
         )}
@@ -143,11 +143,11 @@ export default function WorkDetail() {
         }}
       >
         <View className="flex-1 justify-center bg-black/40 px-6">
-          <View className="gap-4 rounded-2xl bg-white p-5">
-            <Text className="font-display text-xl text-navy">
+          <View className="gap-4 rounded-2xl bg-white p-5 dark:bg-slate-800">
+            <Text className="font-display text-xl text-navy dark:text-slate-100">
               ¿Eliminar este trabajo?
             </Text>
-            <Text className="text-muted">
+            <Text className="text-muted dark:text-slate-400">
               Se retirará del portafolio y se intentarán borrar sus fotos. Esta
               acción no elimina el acuerdo relacionado.
             </Text>

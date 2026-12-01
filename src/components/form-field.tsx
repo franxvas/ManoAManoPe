@@ -1,3 +1,4 @@
+import { useColorScheme } from "react-native";
 import { Text, TextInput, View, type TextInputProps } from "react-native";
 
 import { colors } from "@/constants/theme";
@@ -8,19 +9,20 @@ export function FormField({
   multiline,
   ...props
 }: TextInputProps & { label: string; error?: string }) {
+  const isDark = useColorScheme() === "dark";
   return (
     <View className="mb-4">
-      <Text className="mb-2 font-medium text-xs text-muted">{label}</Text>
+      <Text className="mb-2 font-medium text-xs text-muted dark:text-slate-400">{label}</Text>
       <TextInput
         {...props}
         multiline={multiline}
-        placeholderTextColor={colors.muted}
+        placeholderTextColor={isDark ? "#94A3B8" : colors.muted}
         textAlignVertical={multiline ? "top" : "center"}
         accessibilityLabel={props.accessibilityLabel ?? label}
-        className={`rounded-2xl border bg-white px-4 font-sans text-[15px] text-ink ${multiline ? "min-h-28 py-4" : "h-12"} ${error ? "border-brand" : "border-line"}`}
+        className={`rounded-2xl border bg-white dark:bg-slate-800 dark:text-slate-100 px-4 font-sans text-[15px] text-ink ${multiline ? "min-h-28 py-4" : "h-12"} ${error ? "border-brand dark:border-rose-400" : "border-line dark:border-slate-700"}`}
       />
       {Boolean(error) && (
-        <Text className="mt-1.5 font-sans text-xs text-brand">{error}</Text>
+        <Text className="mt-1.5 font-sans text-xs text-brand dark:text-rose-400">{error}</Text>
       )}
     </View>
   );

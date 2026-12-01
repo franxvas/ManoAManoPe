@@ -109,9 +109,9 @@ export default function EditWork() {
   }
   if (!authReady) return null;
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={id ? "Editar trabajo" : "Añadir trabajo"} showBack />
-      <Text className="px-6 py-2 text-xs text-muted">{PHOTO_GUIDANCE}</Text>
+      <Text className="px-6 py-2 text-xs text-muted dark:text-slate-400">{PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -121,7 +121,7 @@ export default function EditWork() {
           contentContainerClassName="p-5 pb-12 gap-3"
         >
           {!owner || !isSupabaseConfigured ? (
-            <Text className="text-muted">
+            <Text className="text-muted dark:text-slate-400">
               Inicia sesión con Supabase para gestionar tu portafolio. Los
               trabajos de demostración no generan confianza real.
             </Text>
@@ -129,7 +129,7 @@ export default function EditWork() {
             <ActivityIndicator color={colors.red} />
           ) : id && (query.isError || !work) ? (
             <>
-              <Text className="text-brand">
+              <Text className="text-brand dark:text-rose-400">
                 No pudimos abrir este trabajo. Solo puedes editar tus trabajos.
               </Text>
               <PrimaryButton
@@ -139,7 +139,7 @@ export default function EditWork() {
             </>
           ) : saved ? (
             <>
-              <Text className="text-success">
+              <Text className="text-success dark:text-emerald-400">
                 El trabajo se guardó correctamente.
               </Text>
               <PrimaryButton
@@ -181,33 +181,33 @@ export default function EditWork() {
                 maxLength={7}
               />
               <View className="mb-4 flex-row items-center justify-between">
-                <Text className="text-ink">Visible en mi perfil público</Text>
+                <Text className="text-ink dark:text-slate-200">Visible en mi perfil público</Text>
                 <Switch
                   accessibilityLabel="Mostrar trabajo públicamente"
                   value={visible}
                   onValueChange={setVisible}
                 />
               </View>
-              <Text className="font-medium text-navy">
+              <Text className="font-medium text-navy dark:text-slate-100">
                 Servicio confirmado relacionado (opcional)
               </Text>
-              <Text className="mt-1 text-xs text-muted">
+              <Text className="mt-1 text-xs text-muted dark:text-slate-400">
                 Solo puedes vincular servicios reales completados a tu nombre.
                 Una carga manual no se confirma por sí sola.
               </Text>
               <Pressable
                 accessibilityRole="button"
                 onPress={() => setDealId(null)}
-                className="my-2 min-h-11 justify-center rounded-xl border border-line px-3"
+                className="my-2 min-h-11 justify-center rounded-xl border border-line px-3 dark:border-slate-700"
               >
-                <Text className="text-ink">
+                <Text className="text-ink dark:text-slate-200">
                   {dealId === null ? "✓ " : ""}Trabajo añadido manualmente
                 </Text>
               </Pressable>
               {deals.isLoading ? (
                 <ActivityIndicator color={colors.red} />
               ) : deals.isError ? (
-                <Text className="text-brand">
+                <Text className="text-brand dark:text-rose-400">
                   No se pudo consultar servicios confirmados. Puedes guardar un
                   trabajo manual.
                 </Text>
@@ -217,22 +217,22 @@ export default function EditWork() {
                     key={deal.id}
                     accessibilityRole="button"
                     onPress={() => setDealId(deal.id)}
-                    className="mb-2 min-h-11 justify-center rounded-xl border border-line px-3"
+                    className="mb-2 min-h-11 justify-center rounded-xl border border-line px-3 dark:border-slate-700"
                   >
-                    <Text className="text-ink">
+                    <Text className="text-ink dark:text-slate-200">
                       {dealId === deal.id ? "✓ " : ""}
                       {deal.title}
                     </Text>
                   </Pressable>
                 ))
               )}
-              <Text className="mt-3 font-medium text-navy">
+              <Text className="mt-3 font-medium text-navy dark:text-slate-100">
                 Fotos del trabajo (hasta seis)
               </Text>
               {photos.map((photo, index) => (
                 <View
                   key={photo.path ?? photo.uri}
-                  className="mt-3 rounded-xl bg-white p-3"
+                  className="mt-3 rounded-xl bg-white p-3 dark:bg-slate-800"
                 >
                   <Image
                     source={{ uri: photo.uri }}
@@ -253,11 +253,11 @@ export default function EditWork() {
                               ),
                             )
                           }
-                          className={`min-h-11 justify-center rounded-xl px-3 ${photo.kind === kind ? "bg-brand" : "bg-canvas"}`}
+                          className={`min-h-11 justify-center rounded-xl px-3 ${photo.kind === kind ? "bg-brand" : "bg-canvas dark:bg-slate-900"}`}
                         >
                           <Text
                             className={
-                              photo.kind === kind ? "text-white" : "text-ink"
+                              photo.kind === kind ? "text-white" : "text-ink dark:text-slate-200"
                             }
                           >
                             {kind === "work"
@@ -277,7 +277,7 @@ export default function EditWork() {
                       }
                       className="min-h-11 justify-center px-3"
                     >
-                      <Text className="text-brand">Quitar</Text>
+                      <Text className="text-brand dark:text-rose-400">Quitar</Text>
                     </Pressable>
                   </View>
                 </View>
@@ -300,7 +300,7 @@ export default function EditWork() {
             </View>
           )}
           {Boolean(error) && (
-            <Text accessibilityRole="alert" className="text-brand">
+            <Text accessibilityRole="alert" className="text-brand dark:text-rose-400">
               {error}
             </Text>
           )}

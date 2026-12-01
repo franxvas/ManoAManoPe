@@ -1,3 +1,4 @@
+import { useColorScheme } from "react-native";
 import {
   ActivityIndicator,
   Pressable,
@@ -21,12 +22,13 @@ export function PrimaryButton({
   className = "",
   ...props
 }: Props) {
+  const isDark = useColorScheme() === "dark";
   const backgrounds =
     variant === "primary"
       ? "bg-brand"
       : variant === "secondary"
         ? "bg-navy"
-        : "border border-line bg-white";
+        : "border border-line bg-white dark:border-slate-600 dark:bg-slate-800";
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,11 +38,11 @@ export function PrimaryButton({
     >
       {loading ? (
         <ActivityIndicator
-          color={variant === "outline" ? colors.navy : colors.white}
+          color={variant === "outline" ? (isDark ? "#E2E8F0" : colors.navy) : colors.white}
         />
       ) : (
         <Text
-          className={`font-medium text-sm ${variant === "outline" ? "text-navy" : "text-white"}`}
+          className={`font-medium text-sm ${variant === "outline" ? "text-navy dark:text-slate-100" : "text-white"}`}
         >
           {label}
         </Text>

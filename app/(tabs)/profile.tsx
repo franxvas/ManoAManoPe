@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { fetchMyListings } from "@/services/listings";
+import { ShareProfileButton } from "@/components/share-profile-button";
 import { Ionicons } from "@expo/vector-icons";
 import { Image } from "expo-image";
 import { router } from "expo-router";
@@ -63,22 +66,29 @@ const menuItems: {
 export default function ProfileScreen() {
   const { profile, isError, refresh } = useProfile();
 
-  const { listings: allListings } = useListings();
+  const { listings: allListings } = useListings("", undefined, false);
 
-  const listings = allListings.filter((item) => item.ownerId === profile?.id);
+  const myListings = useQuery({
+    queryKey: ["my-listings", profile?.id],
+    queryFn: fetchMyListings,
+    enabled: isSupabaseConfigured && Boolean(profile?.id),
+  });
+  const listings = (isSupabaseConfigured ? myListings.data ?? [] : allListings)
+    .filter((item) => item.ownerId === profile?.id);
+  const publicationCount = isSupabaseConfigured && !myListings.data ? "—" : String(listings.length);
 
   const { signOut, isAuthenticated } = useAuth();
 
   if (!isAuthenticated) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas px-6">
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas px-6 dark:bg-slate-900">
         <Ionicons name="person-circle-outline" size={72} color={colors.navy} />
 
-        <Text className="mt-4 font-display text-2xl text-navy">
+        <Text className="mt-4 font-display text-2xl text-navy dark:text-slate-100">
           Tu perfil te está esperando
         </Text>
 
-        <Text className="mt-2 text-center font-sans text-muted">
+        <Text className="mt-2 text-center font-sans text-muted dark:text-slate-400">
           Inicia sesión para publicar, guardar favoritos y construir tu
           reputación.
         </Text>
@@ -102,12 +112,12 @@ export default function ProfileScreen() {
 
   if (!profile && isError) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas px-6">
-        <Text className="font-display text-2xl text-navy">
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas px-6 dark:bg-slate-900">
+        <Text className="font-display text-2xl text-navy dark:text-slate-100">
           No pudimos cargar tu perfil
         </Text>
 
-        <Text className="mt-2 text-center text-muted">
+        <Text className="mt-2 text-center text-muted dark:text-slate-400">
           Revisa tu conexión e inténtalo otra vez.
         </Text>
 
@@ -123,14 +133,14 @@ export default function ProfileScreen() {
 
   if (!profile) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
-        <Text className="font-medium text-navy">Cargando perfil…</Text>
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900">
+        <Text className="font-medium text-navy dark:text-slate-100">Cargando perfil…</Text>
       </SafeAreaView>
     );
   }
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScrollView
         contentContainerClassName="pb-36"
         showsVerticalScrollIndicator={false}
@@ -147,9 +157,9 @@ export default function ProfileScreen() {
           )}
         </View>
 
-        <View className="mx-5 rounded-b-3xl bg-white px-4 pb-5">
+        <View className="mx-5 rounded-b-3xl bg-white px-4 pb-5 dark:bg-slate-800">
           <View className="-mt-8 flex-row items-end justify-between">
-            <View className="rounded-full border-4 border-white">
+            <View className="rounded-full border-4 border-white dark:border-slate-900">
               <Avatar
                 uri={profile.avatarUrl}
                 name={profile.displayName}
@@ -161,32 +171,32 @@ export default function ProfileScreen() {
               onPress={() => router.push("/profile/edit")}
               className="mb-2 rounded-full border border-navy px-4 py-2"
             >
-              <Text className="font-medium text-xs text-navy">
+              <Text className="font-medium text-xs text-navy dark:text-slate-100">
                 Editar perfil
               </Text>
             </Pressable>
           </View>
 
           <View className="mt-3 flex-row items-center">
-            <Text className="font-display text-2xl text-navy">
+            <Text className="font-display text-2xl text-navy dark:text-slate-100">
               {profile.displayName}
             </Text>
             {profile.verified && <VerifiedBadge size={22} />}
           </View>
 
-          <Text className="mt-1 font-sans text-sm text-muted">
+          <Text className="mt-1 font-sans text-sm text-muted dark:text-slate-400">
             {profile.profession}
           </Text>
 
-          <Text className="mt-3 font-sans leading-5 text-ink">
+          <Text className="mt-3 font-sans leading-5 text-ink dark:text-slate-200">
             {profile.bio}
           </Text>
 
-          <View className="mt-5 flex-row rounded-2xl bg-canvas py-4">
-            <Stat value={String(listings.length)} label="Publicaciones" />
+          <View className="mt-5 flex-row rounded-2xl bg-canvas py-4 dark:bg-slate-900">
+            <Stat value={publicationCount} label="Publicaciones" />
 
-            <View className="flex-1 items-center border-r border-line">
-              <Text className="font-display text-xl text-navy">
+            <View className="flex-1 items-center border-r border-line dark:border-slate-700">
+              <Text className="font-display text-xl text-navy dark:text-slate-100">
                 {isSupabaseConfigured ? profile.ratingAverage.toFixed(1) : "—"}
               </Text>
               {isSupabaseConfigured && (
@@ -194,7 +204,7 @@ export default function ProfileScreen() {
                   <StarRating rating={profile.ratingAverage} size={16} single />
                 </View>
               )}
-              <Text className="mt-1 font-sans text-[11px] text-muted">
+              <Text className="mt-1 font-sans text-[11px] text-muted dark:text-slate-400">
                 Valoración
               </Text>
             </View>
@@ -213,18 +223,18 @@ export default function ProfileScreen() {
             label="Portafolio"
             onPress={() => router.push("/portafolio")}
           />
-          <PublicReviews ownerId={profile.id} />
+          <View className="my-3"><ShareProfileButton id={profile.id} name={profile.displayName} /></View><PublicReviews ownerId={profile.id} />
         </View>
-        <View className="mx-5 mt-3 rounded-3xl bg-white px-4 py-2">
+        <View className="mx-5 mt-3 rounded-3xl bg-white px-4 py-2 dark:bg-slate-800">
           {menuItems.map((item) => (
             <Pressable
               key={item.label}
               onPress={() => router.push(item.route)}
-              className="flex-row items-center border-t border-line py-4"
+              className="flex-row items-center border-t border-line py-4 dark:border-slate-700"
             >
               <Ionicons name={item.icon} size={22} color={colors.navy} />
 
-              <Text className="ml-3 flex-1 font-medium text-sm text-ink">
+              <Text className="ml-3 flex-1 font-medium text-sm text-ink dark:text-slate-200">
                 {item.label}
               </Text>
 
@@ -236,11 +246,11 @@ export default function ProfileScreen() {
             onPress={() =>
               void signOut().then(() => router.replace("/(auth)/welcome"))
             }
-            className="flex-row items-center border-t border-line py-4"
+            className="flex-row items-center border-t border-line py-4 dark:border-slate-700"
           >
             <Ionicons name="log-out-outline" size={22} color={colors.red} />
 
-            <Text className="ml-3 font-medium text-sm text-brand">
+            <Text className="ml-3 font-medium text-sm text-brand dark:text-rose-400">
               Cerrar sesión
             </Text>
           </Pressable>
@@ -263,9 +273,9 @@ function Stat({
     <View
       className={`flex-1 items-center ${last ? "" : "border-r border-line"}`}
     >
-      <Text className="font-display text-xl text-navy">{value}</Text>
+      <Text className="font-display text-xl text-navy dark:text-slate-100">{value}</Text>
 
-      <Text className="mt-1 font-sans text-[11px] text-muted">{label}</Text>
+      <Text className="mt-1 font-sans text-[11px] text-muted dark:text-slate-400">{label}</Text>
     </View>
   );
 }
