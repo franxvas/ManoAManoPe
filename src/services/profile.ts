@@ -28,7 +28,7 @@ export async function fetchProfile(): Promise<Profile | null> {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
     )
     .eq("id", auth.user.id)
     .single();
@@ -58,7 +58,7 @@ export async function fetchPublicProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
     )
     .eq("id", profileId)
     .maybeSingle();
@@ -71,7 +71,10 @@ export async function updateRemoteProfile(changes: Partial<Profile>) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Debes iniciar sesión");
   const payload = {
-    username: changes.username ? changes.username.replace(/^@/, "").trim().toLowerCase() : undefined,
+    username:
+      changes.username !== undefined
+        ? changes.username.replace(/^@/, "").trim().toLowerCase() || null
+        : undefined,
     display_name: changes.displayName,
     avatar_url: changes.avatarUrl,
     cover_url: changes.coverUrl,
