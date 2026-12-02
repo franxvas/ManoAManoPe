@@ -5,6 +5,7 @@ export type MessageType = 'text' | 'image' | 'offer' | 'system';
 
 export interface Profile {
   id: string;
+  username?: string;
   displayName: string;
   avatarUrl: string;
   coverUrl?: string;

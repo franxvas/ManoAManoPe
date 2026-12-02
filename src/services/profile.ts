@@ -4,6 +4,7 @@ import type { Profile } from "@/types/domain";
 
 interface ProfileRow {
   id: string;
+  username: string | null;
   display_name: string;
   avatar_url: string | null;
   cover_url: string | null;
