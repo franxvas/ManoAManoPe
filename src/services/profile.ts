@@ -42,9 +42,9 @@ export async function searchProfiles(query: string): Promise<Profile[]> {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
     )
-    .or(`display_name.ilike.%${safe}%,profession.ilike.%${safe}%`)
+    .or(`display_name.ilike.%${safe}%,username.ilike.%${safe}%,profession.ilike.%${safe}%`)
     .order("verified", { ascending: false })
     .limit(10);
   if (error) throw error;
@@ -71,6 +71,7 @@ export async function updateRemoteProfile(changes: Partial<Profile>) {
   const { data: auth } = await supabase.auth.getUser();
   if (!auth.user) throw new Error("Debes iniciar sesión");
   const payload = {
+    username: changes.username ? changes.username.replace(/^@/, "").trim().toLowerCase() : undefined,
     display_name: changes.displayName,
     avatar_url: changes.avatarUrl,
     cover_url: changes.coverUrl,
@@ -114,6 +115,7 @@ async function uploadRemoteProfileImage(uri: string, kind: "avatar" | "cover") {
 function mapProfile(row: ProfileRow): Profile {
   return {
     id: row.id,
+    username: row.username ?? undefined,
     displayName: row.display_name,
     avatarUrl: row.avatar_url ?? "",
     coverUrl: row.cover_url ?? undefined,
