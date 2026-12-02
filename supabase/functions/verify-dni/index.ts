@@ -38,8 +38,10 @@ Deno.serve(async (req) => {
   const { data: auth } = await admin.auth.getUser(jwt);
   if (!auth?.user) return json({ error: "Inicia sesión para verificarte" }, 401);
 
-  const { dni } = await req.json().catch(() => ({ dni: "" }));
+  const { dni, legalName } = await req.json().catch(() => ({ dni: "", legalName: "" }));
   if (!/^\d{8}$/.test(String(dni))) return json({ error: "El DNI debe tener 8 dígitos" }, 400);
+  const cleanLegalName = String(legalName ?? "").trim();
+  if (cleanLegalName.length < 4) return json({ error: "Ingresa tu nombre completo tal como figura en tu DNI" }, 400);
 
   const { data: profile } = await admin.from("profiles").select("display_name, verified").eq("id", auth.user.id).single();
   if (profile?.verified) return json({ verified: true });
@@ -65,18 +67,21 @@ Deno.serve(async (req) => {
   if (!res.ok) return json({ error: "El servicio de RENIEC no responde, intenta más tarde" }, 502);
   const person = await res.json();
 
-  // El nombre del perfil debe contener el primer nombre y el apellido paterno del DNI.
-  const profileWords = new Set(normalize(profile?.display_name ?? ""));
+  // El nombre legal ingresado debe contener el primer nombre y el apellido paterno del DNI.
+  const legalWords = new Set(normalize(cleanLegalName));
   const firstName = normalize(person.first_name ?? "")[0];
   const lastName = normalize(person.first_last_name ?? "")[0];
-  if (!firstName || !lastName || !profileWords.has(firstName) || !profileWords.has(lastName)) {
-    return json({ error: "El nombre de tu perfil no coincide con el del DNI. Usa tu nombre y apellido reales." }, 409);
+  if (!firstName || !lastName || !legalWords.has(firstName) || !legalWords.has(lastName)) {
+    return json({ error: "El nombre legal ingresado no coincide con el registrado en RENIEC para ese DNI." }, 409);
   }
 
   const now = new Date().toISOString();
   const { error: lockError } = await admin
     .from("identity_verifications")
-    .upsert({ user_id: auth.user.id, dni_hash: dniHash, verified_at: now }, { onConflict: "user_id" });
+    .upsert(
+      { user_id: auth.user.id, dni_hash: dniHash, legal_name: cleanLegalName, verified_at: now },
+      { onConflict: "user_id" },
+    );
 
   if (lockError) {
     if (lockError.code === "23505") return json({ error: DNI_ALREADY_USED_ERROR }, 409);

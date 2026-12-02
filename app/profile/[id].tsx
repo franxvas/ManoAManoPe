@@ -66,6 +66,7 @@ export default function PublicProfileScreen() {
           <View className="border-b border-line bg-white px-5 pb-6 dark:bg-slate-800 dark:border-slate-700">
             <View className="-mt-11 self-start rounded-full border-4 border-white dark:border-slate-900"><Avatar uri={profile.avatarUrl} name={profile.displayName} size={88} /></View>
             <View className="mt-3 flex-row items-center"><Text className="font-display text-2xl text-navy dark:text-slate-100">{profile.displayName}</Text>{profile.verified && <VerifiedBadge size={22} />}</View>
+            {Boolean(profile.username) && <Text className="mt-0.5 text-xs text-muted dark:text-slate-400">@{profile.username}</Text>}
             {Boolean(profile.profession) && <Text className="mt-1 font-medium text-sm text-brand dark:text-rose-400">{profile.profession}</Text>}
             {Boolean(profile.city) && (
               <View className="mt-1.5 flex-row items-center">

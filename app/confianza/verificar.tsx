@@ -19,6 +19,7 @@ export default function VerifyIdentityScreen() {
   const { profile } = useProfile();
   const cache = useQueryClient();
   const [dni, setDni] = useState("");
+  const [legalName, setLegalName] = useState(profile?.displayName ?? "");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -29,13 +30,16 @@ export default function VerifyIdentityScreen() {
     if (!/^\d{8}$/.test(dni)) {
       return setError("Ingresa un número de DNI válido de 8 dígitos numéricos.");
     }
+    if (legalName.trim().length < 4) {
+      return setError("Ingresa tu nombre completo tal como figura en tu DNI.");
+    }
     if (!supabase || !session) {
       return setError("Debes iniciar sesión con una cuenta real para verificar tu identidad.");
     }
     setBusy(true);
     setError("");
     const { data, error: fnError } = await supabase.functions.invoke("verify-dni", {
-      body: { dni },
+      body: { dni, legalName: legalName.trim() },
     });
     setBusy(false);
 
@@ -111,6 +115,24 @@ export default function VerifyIdentityScreen() {
             </View>
 
             <View className="gap-1.5">
+              <Text className="font-medium text-sm text-navy">Nombre completo (según DNI)</Text>
+              <TextInput
+                value={legalName}
+                onChangeText={(t) => {
+                  setLegalName(t);
+                  if (error) setError("");
+                }}
+                placeholder="Ej. Carlos Galoc Valle"
+                placeholderTextColor={colors.muted}
+                autoCapitalize="words"
+                className="rounded-xl border border-line bg-canvas px-4 py-3 text-base text-ink"
+              />
+              <Text className="text-[11px] text-muted">
+                Solo se usa para validar ante RENIEC y no se mostrará si usas otro nombre en tu perfil.
+              </Text>
+            </View>
+
+            <View className="gap-1.5">
               <View className="flex-row items-center justify-between">
                 <Text className="font-medium text-sm text-navy">Número de DNI</Text>
                 <Text className="text-xs text-muted">{dni.length}/8 dígitos</Text>
@@ -143,7 +165,7 @@ export default function VerifyIdentityScreen() {
             <PrimaryButton
               label={busy ? "Validando en RENIEC…" : "Enviar y verificar identidad"}
               loading={busy}
-              disabled={busy || dni.length !== 8}
+              disabled={busy || dni.length !== 8 || legalName.trim().length < 4}
               onPress={() => void verify()}
             />
           </View>
