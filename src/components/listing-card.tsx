@@ -27,7 +27,7 @@ export function ListingCard({ listing, horizontal = false, compact = false, mapP
   return (
     <Pressable
       onPress={() => router.push({ pathname: '/listing/[id]', params: { id: listing.id } })}
-      className={`overflow-hidden rounded-2xl border border-line bg-white dark:border-slate-700 dark:bg-slate-800 ${horizontal ? (compact ? 'mr-3 w-44' : 'mr-4 w-64') : 'mb-4 flex-1'}`}
+      className={`overflow-hidden rounded-3xl border border-line bg-white shadow-sm dark:border-slate-700 dark:bg-slate-800 ${horizontal ? (compact ? 'mr-3 w-44' : 'mr-4 w-64') : 'mb-4 flex-1'}`}
       accessibilityLabel={`Abrir ${listing.title}`}
     >
       <View className={`relative bg-slate-200 dark:bg-slate-700 ${compact ? 'h-28' : 'h-36'}`}>

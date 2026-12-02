@@ -29,6 +29,7 @@ export default function ListingDetailScreen() {
   const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
+  const [carouselWidth, setCarouselWidth] = useState(Math.min(width, 760));
   const localListing = useAppStore((state) => state.listings.find((item) => item.id === id));
   const remote = useQuery({ queryKey: ['listing', id], queryFn: () => fetchListing(id), enabled: isSupabaseConfigured && Boolean(id) });
   const listing = isSupabaseConfigured ? remote.data : localListing;
@@ -90,8 +91,37 @@ export default function ListingDetailScreen() {
         <Pressable onPress={() => goBackOr('/(tabs)')} className="h-11 w-11 items-center justify-center rounded-full bg-white/95 shadow dark:bg-slate-800/95"><Ionicons name="arrow-back" size={24} color={colors.navy} /></Pressable>
         <FavoriteButton type="listing" id={listing.id} />
       </View>
-      <ScrollView contentContainerClassName="pb-32" showsVerticalScrollIndicator={false}>
-        <FlatList horizontal pagingEnabled data={listing.images.length ? listing.images : ['']} keyExtractor={(_, index) => String(index)} renderItem={({ item }) => item ? <Image source={{ uri: item }} style={{ width, height: 330 }} contentFit="cover" /> : <View style={{ width, height: 330 }} className="bg-slate-200 dark:bg-slate-800" />} showsHorizontalScrollIndicator={false} />
+      <ScrollView
+        contentContainerClassName="pb-32"
+        showsVerticalScrollIndicator={false}
+        onLayout={(e) => {
+          const w = e.nativeEvent.layout.width;
+          if (w > 0 && Math.abs(w - carouselWidth) > 2) setCarouselWidth(w);
+        }}
+      >
+        <FlatList
+          horizontal
+          pagingEnabled
+          data={listing.images.length ? listing.images : ['']}
+          keyExtractor={(_, index) => String(index)}
+          renderItem={({ item }) => (
+            <View
+              style={{ width: carouselWidth, height: 330 }}
+              className="items-center justify-center bg-slate-100 dark:bg-slate-800"
+            >
+              {item ? (
+                <Image
+                  source={{ uri: item }}
+                  style={{ width: '100%', height: '100%' }}
+                  contentFit="contain"
+                />
+              ) : (
+                <Ionicons name="image-outline" size={48} color={colors.muted} />
+              )}
+            </View>
+          )}
+          showsHorizontalScrollIndicator={false}
+        />
         <View className="px-5 py-5">
           <View style={palette ? { backgroundColor: palette.background } : undefined} className="self-start rounded-full px-3.5 py-1.5">
             <Text style={palette ? { color: palette.foreground } : undefined} className="font-medium text-[11px] uppercase tracking-wide">{listingLabels[listing.type]}</Text>
