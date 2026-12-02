@@ -18,6 +18,7 @@
     },
     "android": {
       "package": "pe.manoamano.app",
+      "versionCode": 2,
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
@@ -36,6 +37,14 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-keep class androidx.work.impl.WorkDatabase_Impl { public <init>(); }\n-keepclassmembers class androidx.work.OverwritingInputMerger { public <init>(); }"
+          }
+        }
+      ],
       "expo-router",
       "expo-image",
       "expo-secure-store",
