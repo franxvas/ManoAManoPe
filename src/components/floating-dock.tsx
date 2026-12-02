@@ -66,16 +66,25 @@ export function FloatingDock({ state, descriptors, navigation }: DockProps & { n
                   label={options?.title ?? route.name}
                   icon={names[active ? 1 : 0]}
                   onPress={() => {
-                    const event = navigation.emit({
+                    const event = navigation?.emit?.({
                       type: "tabPress",
                       target: route.key,
                       canPreventDefault: true,
                     });
-                    if (!active && !event.defaultPrevented)
-                      navigation.navigate(route.name, route.params);
+                    if (!active && !event?.defaultPrevented) {
+                      if (navigation?.navigate) {
+                        navigation.navigate(route.name, route.params);
+                      } else {
+                        router.navigate(
+                          route.name === "index"
+                            ? "/(tabs)"
+                            : (`/(tabs)/${route.name}` as never),
+                        );
+                      }
+                    }
                   }}
                   onLongPress={() =>
-                    navigation.emit({ type: "tabLongPress", target: route.key })
+                    navigation?.emit?.({ type: "tabLongPress", target: route.key })
                   }
                 />
               );
