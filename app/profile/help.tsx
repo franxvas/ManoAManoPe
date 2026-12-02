@@ -3,7 +3,7 @@ import { ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ScreenHeader } from '@/components/screen-header';
-import { useAppTheme } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 
 const faqs = [
   ['¿Cómo hago un trato?', 'Contacta desde una publicación, conversa y envía una oferta. Cuando la otra persona acepta, se registra el acuerdo.'],
@@ -13,65 +13,6 @@ const faqs = [
 ];
 
 export default function HelpScreen() {
-  const theme = useAppTheme();
-
-  return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
-      <ScreenHeader title="Centro de ayuda" showBack />
-      <ScrollView contentContainerClassName="p-5 pb-10">
-        <View
-          style={{
-            marginBottom: 20,
-            alignItems: 'center',
-            borderRadius: 24,
-            backgroundColor: theme.isDark ? '#1E3A8A' : '#0B2D5D',
-            padding: 24,
-          }}
-        >
-          <Ionicons name="help-buoy-outline" size={36} color="#FFFFFF" />
-          <Text style={{ color: '#FFFFFF' }} className="mt-3 font-display text-2xl">
-            Estamos para ayudarte
-          </Text>
-          <Text style={{ color: 'rgba(255,255,255,0.75)' }} className="mt-2 text-center font-sans text-sm">
-            Respuestas rápidas para comprar, ofrecer y negociar con confianza.
-          </Text>
-        </View>
-        {faqs.map(([question, answer]) => (
-          <View
-            key={question}
-            style={{
-              marginBottom: 12,
-              borderRadius: 16,
-              backgroundColor: theme.surface,
-              borderWidth: theme.isDark ? 1 : 0,
-              borderColor: theme.border,
-              padding: 20,
-            }}
-          >
-            <Text style={{ color: theme.navy }} className="font-display text-lg">
-              {question}
-            </Text>
-            <Text style={{ color: theme.muted }} className="mt-2 font-sans text-sm leading-6">
-              {answer}
-            </Text>
-          </View>
-        ))}
-        <View
-          style={{
-            marginTop: 8,
-            flexDirection: 'row',
-            alignItems: 'flex-start',
-            borderRadius: 16,
-            backgroundColor: theme.isDark ? '#3B280D' : '#FFFBEB',
-            padding: 16,
-          }}
-        >
-          <Ionicons name="shield-checkmark-outline" size={22} color={theme.rating} />
-          <Text style={{ color: theme.text }} className="ml-3 flex-1 font-sans text-xs leading-5">
-            Reúnete en lugares seguros, revisa la reputación del perfil y nunca compartas códigos de verificación.
-          </Text>
-        </View>
-      </ScrollView>
-    </SafeAreaView>
-  );
+  const colors = useThemeColors();
+  return <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900"><ScreenHeader title="Centro de ayuda" showBack /><ScrollView contentContainerClassName="p-5 pb-10"><View className="mb-5 items-center rounded-3xl bg-navy p-6"><Ionicons name="help-buoy-outline" size={36} color="white" /><Text className="mt-3 font-display text-2xl text-white">Estamos para ayudarte</Text><Text className="mt-2 text-center font-sans text-sm text-white/70">Respuestas rápidas para comprar, ofrecer y negociar con confianza.</Text></View>{faqs.map(([question, answer]) => <View key={question} className="mb-3 rounded-2xl bg-white dark:bg-slate-800 p-5"><Text className="font-display text-lg text-navy">{question}</Text><Text className="mt-2 font-sans text-sm leading-6 text-muted">{answer}</Text></View>)}<View className="mt-2 flex-row items-start rounded-2xl bg-amber-50 dark:bg-amber-950 p-4"><Ionicons name="shield-checkmark-outline" size={22} color={colors.rating} /><Text className="ml-3 flex-1 font-sans text-xs leading-5 text-ink">Reúnete en lugares seguros, revisa la reputación del perfil y nunca compartas códigos de verificación.</Text></View></ScrollView></SafeAreaView>;
 }

@@ -1,7 +1,8 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Ionicons } from "@expo/vector-icons";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import * as Location from "expo-location";
 import { Image } from "expo-image";
 import { router, useLocalSearchParams } from "expo-router";
@@ -30,7 +31,8 @@ import { FormField } from "@/components/form-field";
 import { PrimaryButton } from "@/components/primary-button";
 import { ScreenHeader } from "@/components/screen-header";
 import { demoCategories } from "@/constants/demo";
-import { colors, listingLabels } from "@/constants/theme";
+import { listingLabels } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import {
   useDeviceLocation,
   type DeviceCoordinates,
@@ -100,7 +102,7 @@ export default function PublishFormScreen() {
 
   if (!isAuthenticated) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Publicar" showBack />
 
         <View className="flex-1 justify-center px-6">
@@ -128,7 +130,7 @@ export default function PublishFormScreen() {
 
   if (!type) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Publicar" showBack />
 
         <EmptyState
@@ -142,7 +144,7 @@ export default function PublishFormScreen() {
 
   if (isSupabaseConfigured && listingId && remoteExisting.isLoading) {
     return (
-      <SafeAreaView className="flex-1 items-center justify-center bg-canvas">
+      <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900">
         <Text className="font-medium text-navy">Cargando publicación…</Text>
       </SafeAreaView>
     );
@@ -154,7 +156,7 @@ export default function PublishFormScreen() {
       (isSupabaseConfigured ? remoteExisting.data === null : !localExisting))
   ) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader
           title="Editar publicación"
           showBack
@@ -189,6 +191,7 @@ function PublishFormContent({
   type: ListingType;
   existing?: Listing;
 }) {
+  const colors = useThemeColors();
   const queryClient = useQueryClient();
 
   const localProfile = useAppStore((state) => state.profile);
@@ -214,6 +217,7 @@ function PublishFormContent({
     );
 
   const [submitError, setSubmitError] = useState("");
+  const { pick, isProcessing } = usePhotoPicker(setSubmitError);
 
   const [progress, setProgress] = useState("");
 
@@ -295,47 +299,23 @@ function PublishFormContent({
     listingCoordinates ?? (!existing ? deviceCoordinates : null);
 
   const pickPhotos = async () => {
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
-
-    if (!permission.granted) {
-      return setSubmitError(
-        "Permite el acceso a tus fotos para poder añadirlas.",
-      );
-    }
-
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ["images"],
-      allowsMultipleSelection: true,
-      selectionLimit: Math.max(1, 6 - photos.length),
-      quality: 0.8,
-    });
-
-    if (!result.canceled) {
-      setPhotos((current) =>
-        [...current, ...result.assets.map((asset) => asset.uri)].slice(0, 6),
-      );
+    const selected = await pick('library', { limit: 6 - photos.length });
+    if (selected.length) {
+      setPhotos((current) => [
+        ...current,
+        ...selected.map((photo) => photo.uri),
+      ].slice(0, 6));
     }
   };
-
   const takePhoto = async () => {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-
-    if (!permission.granted) {
-      return setSubmitError(
-        "Permite el acceso a la cámara para tomar una foto.",
-      );
-    }
-
-    const result = await ImagePicker.launchCameraAsync({
-      allowsEditing: true,
-      quality: 0.8,
-    });
-
-    if (!result.canceled && result.assets[0]) {
-      setPhotos((current) => [...current, result.assets[0]!.uri].slice(0, 6));
+    const selected = await pick('camera', { allowsEditing: true, limit: 6 - photos.length });
+    if (selected.length) {
+      setPhotos((current) => [
+        ...current,
+        ...selected.map((photo) => photo.uri),
+      ].slice(0, 6));
     }
   };
-
   const choosePhotoSource = () => {
     if (Platform.OS === "web") {
       return void pickPhotos();
@@ -574,7 +554,7 @@ function PublishFormContent({
     : listingLabels[type];
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={title} showBack />
 
       <KeyboardAvoidingView
@@ -594,7 +574,7 @@ function PublishFormContent({
           )}
           <Section
             title="Fotos"
-            subtitle={`${photos.length}/6 · La primera será la portada`}
+            subtitle={`${photos.length}/6 · La primera será la portada · ${PHOTO_GUIDANCE}`}
           >
             <ScrollView
               horizontal
@@ -626,13 +606,15 @@ function PublishFormContent({
 
               {photos.length < 6 && (
                 <Pressable
+                  accessibilityHint={PHOTO_GUIDANCE}
+                  disabled={isProcessing}
                   onPress={choosePhotoSource}
-                  className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white"
+                  className="h-24 w-24 items-center justify-center rounded-2xl border border-dashed border-navy bg-white dark:bg-slate-800"
                 >
                   <Ionicons name="add" size={26} color={colors.navy} />
 
                   <Text className="mt-1 font-medium text-[10px] text-navy">
-                    Añadir foto
+                    {isProcessing ? "Preparando…" : "Añadir foto"}
                   </Text>
                 </Pressable>
               )}
@@ -681,7 +663,7 @@ function PublishFormContent({
                       })
                     }
                     className={`rounded-full border px-4 py-2.5 ${
-                      active ? "border-brand bg-brand" : "border-line bg-white"
+                      active ? "border-brand bg-brand" : "border-line dark:border-slate-700 bg-white dark:bg-slate-800"
                     }`}
                   >
                     <Text
@@ -697,7 +679,7 @@ function PublishFormContent({
             </ScrollView>
 
             {errors.categoryId?.message && (
-              <Text className="mb-3 text-xs text-brand">
+              <Text className="mb-3 text-xs text-brand dark:text-rose-300">
                 {errors.categoryId.message}
               </Text>
             )}
@@ -808,7 +790,7 @@ function PublishFormContent({
 
           {(type === "service" || type === "promotion") && (
             <Section title="Proveedor">
-              <View className="flex-row items-center rounded-2xl bg-canvas p-3">
+              <View className="flex-row items-center rounded-2xl bg-canvas dark:bg-slate-900 p-3">
                 <Avatar
                   uri={profile.avatarUrl}
                   name={profile.displayName}
@@ -855,7 +837,7 @@ function PublishFormContent({
 
             <Pressable
               onPress={() => void selectCurrentLocation()}
-              className="mb-4 flex-row items-center self-start rounded-full bg-blue-50 px-4 py-2"
+              className="mb-4 flex-row items-center self-start rounded-full bg-blue-50 dark:bg-blue-950 px-4 py-2"
             >
               <Ionicons name="locate-outline" size={17} color={colors.navy} />
 
@@ -865,14 +847,14 @@ function PublishFormContent({
             </Pressable>
 
             {effectiveCoordinates ? (
-              <View className="mb-4 flex-row items-center rounded-2xl bg-green-50 p-3">
+              <View className="mb-4 flex-row items-center rounded-2xl bg-green-50 dark:bg-emerald-950 p-3">
                 <Ionicons
                   name="checkmark-circle"
                   size={20}
                   color={colors.success}
                 />
 
-                <Text className="ml-2 flex-1 font-sans text-xs text-green-800">
+                <Text className="ml-2 flex-1 font-sans text-xs text-green-800 dark:text-emerald-200">
                   Ubicación seleccionada. La publicación aparecerá cerca de esta
                   zona.
                 </Text>
@@ -884,11 +866,11 @@ function PublishFormContent({
                     ? selectCurrentLocation()
                     : openLocationSettings())
                 }
-                className="mb-4 flex-row items-center rounded-2xl bg-red-50 p-3"
+                className="mb-4 flex-row items-center rounded-2xl bg-red-50 dark:bg-rose-950 p-3"
               >
                 <Ionicons name="alert-circle" size={20} color={colors.red} />
 
-                <Text className="ml-2 flex-1 font-sans text-xs text-brand">
+                <Text className="ml-2 flex-1 font-sans text-xs text-brand dark:text-rose-300">
                   Debes activar la ubicación para publicar en tu zona.
                 </Text>
               </Pressable>
@@ -960,7 +942,7 @@ function PublishFormContent({
           </Section>
 
           {Boolean(submitError) && (
-            <Text className="mb-4 rounded-xl bg-red-50 p-3 font-sans text-sm text-brand">
+            <Text className="mb-4 rounded-xl bg-red-50 dark:bg-rose-950 p-3 font-sans text-sm text-brand dark:text-rose-300">
               {submitError}
             </Text>
           )}
@@ -976,7 +958,8 @@ function PublishFormContent({
               existing ? "Guardar cambios" : `Publicar ${listingLabels[type]}`
             }
             loading={isSubmitting}
-            onPress={submit}
+            disabled={isProcessing}
+            onPress={() => void submit()}
           />
         </ScrollView>
       </KeyboardAvoidingView>
@@ -994,7 +977,7 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <View className="mb-5 rounded-3xl bg-white p-5">
+    <View className="mb-5 rounded-3xl bg-white dark:bg-slate-800 p-5">
       <View className="mb-4">
         <Text className="font-display text-xl text-navy">{title}</Text>
 
@@ -1017,8 +1000,9 @@ function Toggle({
   value: boolean;
   onValueChange: (value: boolean) => void;
 }) {
+  const colors = useThemeColors();
   return (
-    <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-canvas px-4 py-3">
+    <View className="mb-4 flex-row items-center justify-between rounded-2xl bg-canvas dark:bg-slate-900 px-4 py-3">
       <Text className="font-medium text-sm text-ink">{label}</Text>
 
       <Switch

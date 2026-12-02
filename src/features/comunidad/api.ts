@@ -1,4 +1,4 @@
-import { imageType } from '@/features/portafolio/model';
+import { readImage } from '@/services/images';
 import { supabase } from '@/lib/supabase';
 
 const BUCKET = 'community-media';
@@ -35,12 +35,9 @@ export async function uploadPhotos(folder: string, photos: { uri: string; path?:
       paths.push(photo.path);
       continue;
     }
-    const response = await fetch(photo.uri);
-    const bytes = new Uint8Array(await response.arrayBuffer());
-    const contentType = imageType(bytes);
-    const extension = contentType === 'image/png' ? 'png' : contentType === 'image/webp' ? 'webp' : 'jpg';
+    const { buffer, contentType, extension } = await readImage(photo.uri);
     const path = `${userId}/${folder}/${Date.now()}-${index}.${extension}`;
-    const { error } = await db().storage.from(BUCKET).upload(path, bytes, { contentType, upsert: false });
+    const { error } = await db().storage.from(BUCKET).upload(path, buffer, { contentType, upsert: false });
     if (error) throw error;
     paths.push(path);
   }

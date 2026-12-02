@@ -50,7 +50,7 @@ export default function LoginScreen() {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -101,24 +101,24 @@ export default function LoginScreen() {
             className="mb-6 self-end"
             onPress={() => router.push("/(auth)/forgot-password")}
           >
-            <Text className="font-medium text-sm text-brand">
+            <Text className="font-medium text-sm text-brand dark:text-rose-300">
               ¿Olvidaste tu contraseña?
             </Text>
           </Pressable>
           {errors.root?.message && (
-            <Text className="mb-4 rounded-xl bg-red-50 p-3 font-sans text-sm text-brand">
+            <Text className="mb-4 rounded-xl bg-red-50 dark:bg-rose-950 p-3 font-sans text-sm text-brand dark:text-rose-300">
               {errors.root.message}
             </Text>
           )}
           <PrimaryButton
             label="Ingresar"
             loading={isSubmitting}
-            onPress={submit}
+            onPress={() => void submit()}
           />
           <Text className="mt-6 text-center font-sans text-muted">
             ¿Aún no tienes cuenta?{" "}
             <Text
-              className="font-medium text-brand"
+              className="font-medium text-brand dark:text-rose-300"
               onPress={() => router.push("/(auth)/signup")}
             >
               Regístrate

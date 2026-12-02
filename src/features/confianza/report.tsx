@@ -57,7 +57,7 @@ export function ReportListingModal({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <Pressable className="flex-1 justify-end bg-black/40" onPress={close}>
         <Pressable
-          className="gap-2 rounded-t-[32px] bg-white p-6 pb-10"
+          className="gap-2 rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10"
           onPress={(event) => event.stopPropagation()}
         >
           <Text className="font-display text-2xl text-navy">
@@ -68,7 +68,7 @@ export function ReportListingModal({
               <Pressable
                 key={r.value}
                 onPress={() => setReason(r.value)}
-                className={`rounded-xl border px-4 py-3 ${reason === r.value ? "border-brand bg-red-50" : "border-line"}`}
+                className={`rounded-xl border px-4 py-3 ${reason === r.value ? "border-brand bg-red-50 dark:bg-rose-950" : "border-line dark:border-slate-700"}`}
               >
                 <Text className="text-ink">{r.label}</Text>
               </Pressable>
@@ -80,11 +80,11 @@ export function ReportListingModal({
               placeholder="Detalles (opcional)"
               maxLength={500}
               multiline
-              className="min-h-16 rounded-xl border border-line px-4 py-3 text-ink"
+              className="min-h-16 rounded-xl border border-line dark:border-slate-700 px-4 py-3 text-ink"
             />
           )}
           {Boolean(message) && (
-            <Text className={sent ? "text-success" : "text-brand"}>{message}</Text>
+            <Text className={sent ? "text-success dark:text-emerald-300" : "text-brand dark:text-rose-300"}>{message}</Text>
           )}
           {sent ? (
             <PrimaryButton label="Cerrar" onPress={close} />

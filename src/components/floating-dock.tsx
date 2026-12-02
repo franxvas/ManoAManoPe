@@ -1,9 +1,9 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Tabs } from "expo-router";
+import { router, Tabs } from "expo-router";
 import type { ComponentProps } from "react";
 import { BlurView } from "expo-blur";
 import { useEffect, useState } from "react";
-import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from "react-native";
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View, useColorScheme } from "react-native";
 import Animated, {
   ReduceMotion,
   useAnimatedStyle,
@@ -28,8 +28,9 @@ const icons: Record<
 type DockProps = Parameters<
   NonNullable<ComponentProps<typeof Tabs>["tabBar"]>
 >[0];
-export function FloatingDock({ state, descriptors, navigation }: DockProps) {
+export function FloatingDock({ state, descriptors, navigation }: DockProps & { navigation?: any }) {
   const insets = useSafeAreaInsets();
+  const isDark = useColorScheme() === "dark";
   const [keyboard, K] = useState(false);
   useEffect(() => {
     const a = Keyboard.addListener("keyboardDidShow", () => K(true)),
@@ -45,10 +46,10 @@ export function FloatingDock({ state, descriptors, navigation }: DockProps) {
       style={[styles.position, { bottom: Math.max(insets.bottom, 12) + 8, pointerEvents: "box-none" }]}
     >
       <View style={styles.shadow}>
-        <View style={styles.shell}>
+        <View style={[styles.shell, isDark && { backgroundColor: "#1E293B", borderColor: "#334155" }]}>
           <BlurView
             intensity={75}
-            tint="light"
+            tint={isDark ? "dark" : "light"}
             style={StyleSheet.absoluteFill}
           />
           <View style={styles.row}>
@@ -65,16 +66,25 @@ export function FloatingDock({ state, descriptors, navigation }: DockProps) {
                   label={options?.title ?? route.name}
                   icon={names[active ? 1 : 0]}
                   onPress={() => {
-                    const event = navigation.emit({
+                    const event = navigation?.emit?.({
                       type: "tabPress",
                       target: route.key,
                       canPreventDefault: true,
                     });
-                    if (!active && !event.defaultPrevented)
-                      navigation.navigate(route.name, route.params);
+                    if (!active && !event?.defaultPrevented) {
+                      if (navigation?.navigate) {
+                        navigation.navigate(route.name, route.params);
+                      } else {
+                        router.navigate(
+                          route.name === "index"
+                            ? "/(tabs)"
+                            : (`/(tabs)/${route.name}` as never),
+                        );
+                      }
+                    }
                   }}
                   onLongPress={() =>
-                    navigation.emit({ type: "tabLongPress", target: route.key })
+                    navigation?.emit?.({ type: "tabLongPress", target: route.key })
                   }
                 />
               );
@@ -100,6 +110,7 @@ function DockItem({
   onPress: () => void;
   onLongPress: () => void;
 }) {
+  const isDark = useColorScheme() === "dark";
   const scale = useSharedValue(1);
   const motion = useAnimatedStyle(() => ({
     transform: [{ scale: scale.get() }],
@@ -125,16 +136,17 @@ function DockItem({
         style={[
           styles.icon,
           publish ? styles.publish : active ? styles.active : undefined,
+          active && !publish && isDark ? { backgroundColor: "#334155" } : undefined,
           motion,
         ]}
       >
         <Ionicons
           name={icon}
           size={publish ? 27 : 23}
-          color={publish ? "white" : active ? colors.red : colors.muted}
+          color={publish ? "white" : active ? (isDark ? "#FDA4AF" : colors.red) : (isDark ? "#CBD5E1" : colors.muted)}
         />
       </Animated.View>
-      {!publish && <Text style={{fontFamily:"Inter_600SemiBold",fontSize:10,marginTop:2,color:active?colors.red:colors.muted}}>{label}</Text>}
+      {!publish && <Text className="text-ink" style={{fontFamily:"Inter_600SemiBold",fontSize:10,marginTop:2,color:active?(isDark ? "#FDA4AF" : colors.red):(isDark ? "#CBD5E1" : colors.muted)}}>{label}</Text>}
     </Pressable>
   );
 }

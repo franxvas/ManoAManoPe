@@ -51,7 +51,7 @@ export default function SignupScreen() {
   });
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
       <KeyboardAvoidingView
         className="flex-1"
         behavior={Platform.OS === "ios" ? "padding" : undefined}
@@ -67,13 +67,13 @@ export default function SignupScreen() {
             Crear cuenta
           </Text>
           {confirmationSent ? (
-            <View className="rounded-2xl bg-green-50 p-5">
-              <Text className="font-medium text-success">
+            <View className="rounded-2xl bg-green-50 dark:bg-emerald-950 p-5">
+              <Text className="font-medium text-success dark:text-emerald-300">
                 Cuenta creada. Revisa tu correo para confirmarla y luego inicia
                 sesión.
               </Text>
               <Text
-                className="mt-4 font-medium text-brand"
+                className="mt-4 font-medium text-brand dark:text-rose-300"
                 onPress={() => router.replace("/(auth)/login")}
               >
                 Ir a iniciar sesión
@@ -114,14 +114,14 @@ export default function SignupScreen() {
                 ),
               )}
               {errors.root?.message && (
-                <Text className="mb-4 rounded-xl bg-red-50 p-3 font-sans text-sm text-brand">
+                <Text className="mb-4 rounded-xl bg-red-50 dark:bg-rose-950 p-3 font-sans text-sm text-brand dark:text-rose-300">
                   {errors.root.message}
                 </Text>
               )}
               <PrimaryButton
                 label="Crear cuenta"
                 loading={isSubmitting}
-                onPress={submit}
+                onPress={() => void submit()}
               />
               <Text className="mt-5 text-center font-sans text-muted">
                 Al continuar aceptas los términos y la política de privacidad.

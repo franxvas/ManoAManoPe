@@ -26,55 +26,37 @@ export const darkColors = {
   rating: '#FBBF24',
 } as const;
 
-export type AppThemeTokens = {
-  isDark: boolean;
-  navy: string;
-  red: string;
-  background: string;
-  surface: string;
-  surfaceElevated: string;
-  text: string;
-  muted: string;
-  border: string;
-  success: string;
-  rating: string;
-};
+export const themeColors = {
+  light: {
+    ...colors,
+    success: '#15803D',
+    surface: '#FFFFFF',
+    surfaceElevated: '#FFFFFF',
+    soft: '#F1F5F9',
+    primary: '#1E293B',
+    danger: '#B91C1C',
+  },
+  dark: {
+    ...colors,
+    navy: '#E2E8F0',
+    background: '#0F172A',
+    surface: '#1E293B',
+    surfaceElevated: '#334155',
+    soft: '#334155',
+    primary: '#1E293B',
+    text: '#F8FAFC',
+    muted: '#94A3B8',
+    border: '#475569',
+    success: '#34D399',
+    danger: '#FDA4AF',
+  },
+} as const;
 
-export function getThemeTokens(isDark: boolean): AppThemeTokens {
-  if (isDark) {
-    return {
-      isDark: true,
-      navy: darkColors.navy,
-      red: darkColors.red,
-      background: darkColors.background,
-      surface: darkColors.surface,
-      surfaceElevated: darkColors.surfaceElevated,
-      text: darkColors.text,
-      muted: darkColors.muted,
-      border: darkColors.border,
-      success: darkColors.success,
-      rating: darkColors.rating,
-    };
-  }
+export type ThemeColors = { [Key in keyof typeof themeColors.light]: string };
 
-  return {
-    isDark: false,
-    navy: colors.navy,
-    red: colors.red,
-    background: colors.background,
-    surface: colors.white,
-    surfaceElevated: colors.background,
-    text: colors.text,
-    muted: colors.muted,
-    border: colors.border,
-    success: colors.success,
-    rating: colors.rating,
-  };
-}
-
-export function useAppTheme(): AppThemeTokens {
-  const scheme = useColorScheme();
-  return getThemeTokens(scheme === 'dark');
+export function useAppTheme() {
+  const isDark = useColorScheme() === 'dark';
+  return { ...(isDark ? themeColors.dark : themeColors.light), isDark };
 }
 
 export const listingLabels = {

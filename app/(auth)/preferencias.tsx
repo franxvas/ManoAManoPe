@@ -5,10 +5,11 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { guardarIntereses, intereses, type InteresId } from '@/features/preferencias/intereses';
 
 export default function PreferenciasScreen() {
+  const colors = useThemeColors();
   const [elegidos, setElegidos] = useState<InteresId[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
@@ -28,7 +29,7 @@ export default function PreferenciasScreen() {
   };
 
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
       <ScrollView contentContainerClassName="px-6 pb-8 pt-5">
         <Pressable accessibilityRole="button" onPress={entrar} className="self-end p-2">
           <Text className="font-medium text-muted">Omitir</Text>
@@ -45,7 +46,7 @@ export default function PreferenciasScreen() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
                 onPress={() => toggle(item.id)}
-                className={`min-h-14 flex-row items-center gap-3 rounded-2xl border px-4 ${on ? 'border-brand bg-red-50' : 'border-line bg-white'}`}
+                className={`min-h-14 flex-row items-center gap-3 rounded-2xl border px-4 ${on ? 'border-brand bg-red-50 dark:bg-rose-950' : 'border-line dark:border-slate-700 bg-white dark:bg-slate-800'}`}
               >
                 <Ionicons name={item.icon} size={22} color={on ? colors.red : colors.muted} />
                 <Text className="flex-1 font-medium text-base text-ink">{item.label}</Text>

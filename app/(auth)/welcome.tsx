@@ -6,13 +6,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { BrandLogo } from "@/components/brand-logo";
 import { PrimaryButton } from "@/components/primary-button";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 
 export default function WelcomeScreen() {
+  const colors = useThemeColors();
   const { continueAsGuest, backendReady } = useAuth();
   return (
-    <SafeAreaView className="flex-1 bg-white">
+    <SafeAreaView className="flex-1 bg-white dark:bg-slate-800">
       <View className="flex-1 px-6 pb-6 pt-5">
         <BrandLogo compact />
         <View className="mt-8 flex-1 overflow-hidden rounded-[32px] bg-navy">

@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useQueryClient } from '@tanstack/react-query';
 import { confirmAction } from '@/features/comunidad/confirm';
 import { FavoriteButton } from '@/features/guardados/favorite-button';
@@ -13,7 +14,9 @@ import { nearby, type ApproximateArea } from "./area";
 import { AreaPicker, NearbyFilter } from "./area-picker";
 import { useCallback, useEffect, useState } from "react";
 import { router, useLocalSearchParams } from "expo-router";
-import * as ImagePicker from "expo-image-picker";
+import { usePhotoPicker } from "@/hooks/use-photo-picker";
+import type { PreparedImage } from "@/services/prepare-image";
+import { PHOTO_GUIDANCE } from "@/utils/image-format";
 import { Alert, Image, Pressable, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "@/features/auth/auth-provider";
@@ -22,12 +25,7 @@ import * as api from "./api";
 import { TaskEditor } from "./task-editor";
 import { validateRequest } from "./validation";
 
-const card = {
-  backgroundColor: "#fff",
-  padding: 16,
-  borderRadius: 16,
-  marginVertical: 8,
-} as const;
+
 function Button({ text, onPress }: { text: string; onPress: () => void }) {
   return <PrimaryButton label={text} onPress={onPress} />;
 }
@@ -63,6 +61,7 @@ function Choice<T extends string>({
   options: readonly T[];
   onChange: (v: T) => void;
 }) {
+  const theme = useThemeColors();
   return (
     <View
       style={{
@@ -79,10 +78,10 @@ function Choice<T extends string>({
           style={{
             padding: 8,
             borderRadius: 12,
-            backgroundColor: value === x ? "#0b2d5d" : "#eaf0f8",
+            backgroundColor: value === x ? "#0b2d5d" : theme.soft,
           }}
         >
-          <Text style={{ color: value === x ? "white" : "#0b2d5d" }}>
+          <Text className="text-ink" style={{ color: value === x ? "white" : theme.navy }}>
             {choiceLabel[x] ?? x}
           </Text>
         </Pressable>
@@ -124,6 +123,14 @@ function errorText(e: unknown) {
   return errorMessage(e);
 }
 export function ManoRemote() {
+  const theme = useThemeColors();
+  const card = {
+    backgroundColor: theme.surface,
+    padding: 16,
+    borderRadius: 16,
+    marginVertical: 8,
+  } as const;
+
   const queryClient = useQueryClient();
   const { requestId, taskId } = useLocalSearchParams<{
     requestId?: string;
@@ -162,7 +169,7 @@ export function ManoRemote() {
   const [since, Since] = useState("");
   const [transport, Tr] = useState("");
   const [taskLines, TL] = useState("");
-  const [photos, Photos] = useState<ImagePicker.ImagePickerAsset[]>([]);
+  const [photos, Photos] = useState<PreparedImage[]>([]);
   const [qkind, QK] = useState<api.QuoteKind>("fixed");
   const [qmin, QM] = useState("");
   const [qmax, QX] = useState("");
@@ -183,6 +190,7 @@ export function ManoRemote() {
   const [revisionScope, RevisionScope] = useState("");
   const [revisionMax, RevisionMax] = useState("");
   const [error, SetError] = useState("");
+  const { pick, isProcessing } = usePhotoPicker(SetError);
   const [rating, Rating] = useState("5");
   const [comment, Comment] = useState("");
   const run = useCallback(async (fn: () => Promise<void>) => {
@@ -387,7 +395,7 @@ export function ManoRemote() {
     SetMessages((v) => ({ ...v, [p.id]: m }));
   }
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: "#f4f5f7" }}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader
         title="Necesito una mano"
         showBack
@@ -404,11 +412,11 @@ export function ManoRemote() {
           paddingBottom: 70,
         }}
       >
-        {busy && <Text>Procesando…</Text>}
+        {busy && <Text className="text-ink">Procesando…</Text>}
         {!!error && (
-          <Text
+          <Text className="text-ink"
             accessibilityRole="alert"
-            style={{ color: "#b91c1c", padding: 12 }}
+            style={{ color: theme.danger, padding: 12 }}
           >
             {error}
           </Text>
@@ -459,19 +467,19 @@ export function ManoRemote() {
                   <View style={{ position: "absolute", right: 12, top: 12, zIndex: 1 }}>
                     <FavoriteButton type="mano" id={r.id} size="sm" />
                   </View>
-                  <Text style={{ color: "#d7192d" }}>
+                  <Text className="text-ink" style={{ color: theme.danger }}>
                     {labels[r.kind]} · {r.category}
                   </Text>
-                  <Text
+                  <Text className="text-ink"
                     style={{
                       fontSize: 20,
                       fontWeight: "700",
-                      color: "#0b2d5d",
+                      color: theme.navy,
                     }}
                   >
                     {r.title}
                   </Text>
-                  <Text>
+                  <Text className="text-ink">
                     {r.approximate_location}
                     {r.distance != null
                       ? ` · ${r.distance.toFixed(1)} km aprox.`
@@ -483,7 +491,7 @@ export function ManoRemote() {
         )}
         {screen === "form" && (
           <View style={card}>
-            <Text>Tipo de solicitud</Text>
+            <Text className="text-ink">Tipo de solicitud</Text>
             <Choice
               value={kind}
               options={["help", "repair", "project"] as const}
@@ -508,7 +516,7 @@ export function ManoRemote() {
               set={Deadline}
             />
             <AreaPicker value={requestArea} onChange={SetRequestArea} />
-            <Text>Modalidad</Text>
+            <Text className="text-ink">Modalidad</Text>
             <Choice
               value={modality}
               options={["home", "worker_location", "remote"] as const}
@@ -538,18 +546,21 @@ export function ManoRemote() {
               <TaskEditor value={taskLines} onChange={TL} />
             )}
             <Button
-              text="Añadir fotografías"
+              text={isProcessing ? 'Preparando fotografías…' : 'Añadir fotografías'}
               onPress={() => {
-                void ImagePicker.launchImageLibraryAsync({
-                  mediaTypes: ["images"],
-                  allowsMultipleSelection: true,
-                  quality: 0.7,
-                }).then((result) => {
-                  if (!result.canceled) Photos(result.assets.slice(0, 4));
+                void pick('library', { limit: 4 - photos.length }).then((selected) => {
+                  if (selected.length) Photos((current) => [...current, ...selected].slice(0, 4));
                 });
               }}
             />
-            <Text>{photos.length} fotografía(s) seleccionadas</Text>
+            <Text className="text-ink">{PHOTO_GUIDANCE}</Text>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
+              {photos.map((photo, index) => <Pressable key={photo.uri} accessibilityRole="button" accessibilityLabel={`Quitar foto ${index + 1}`} onPress={() => Photos((current) => current.filter((_, i) => i !== index))}>
+                <Image source={{ uri: photo.uri }} style={{ width: 80, height: 80, borderRadius: 12 }} />
+                <Text className="text-ink">Quitar foto</Text>
+              </Pressable>)}
+            </View>
+            <Text className="text-ink">{photos.length}/4 fotografía(s) seleccionadas</Text>
             <Button
               text={
                 kind === "repair"
@@ -557,7 +568,7 @@ export function ManoRemote() {
                   : "Publicar solicitud"
               }
               onPress={() => {
-                if (!busy) void run(create);
+                if (!busy && !isProcessing) void run(create);
               }}
             />
           </View>
@@ -566,15 +577,15 @@ export function ManoRemote() {
           <>
             <View style={card}>
               <View className="mb-3 self-end"><FavoriteButton type="mano" id={current.id} returnTo={`/mano?requestId=${current.id}`} /></View>
-              <Text style={{ color: "#d7192d" }}>
+              <Text className="text-ink" style={{ color: theme.danger }}>
                 {labels[current.kind]} · {current.category}
               </Text>
-              <Text
-                style={{ fontSize: 24, fontWeight: "700", color: "#0b2d5d" }}
+              <Text className="text-ink"
+                style={{ fontSize: 24, fontWeight: "700", color: theme.navy }}
               >
                 {current.title}
               </Text>
-              <Text>{current.description}</Text>
+              <Text className="text-ink">{current.description}</Text>
               {current.owner_id === user && <PrimaryButton label="Eliminar publicación" variant="outline" disabled={busy} onPress={() => {
                 if (busy) return;
                 const request = current;
@@ -591,13 +602,13 @@ export function ManoRemote() {
                   await queryClient.invalidateQueries({ queryKey: ['home-mano-requests'] });
                 });
               }} />}
-              <Text>
+              <Text className="text-ink">
                 Presupuesto disponible:{" "}
                 {budgetLabel(current.budget_min, current.budget_max)}
               </Text>
-              <Text>Ubicación aproximada: {current.approximate_location}</Text>
+              <Text className="text-ink">Ubicación aproximada: {current.approximate_location}</Text>
               {current.kind === "repair" && (
-                <Text>
+                <Text className="text-ink">
                   Objeto: {current.repair_item || "No indicado"} · Modelo:{" "}
                   {current.brand_model || "No indicado"} · Desde:{" "}
                   {current.problem_since || "No indicado"} · Traslado:{" "}
@@ -620,16 +631,16 @@ export function ManoRemote() {
               </View>
             </View>
             <View style={card}>
-              <Text style={{ fontWeight: "700" }}>Tareas y estado</Text>
+              <Text className="text-ink" style={{ fontWeight: "700" }}>Tareas y estado</Text>
               {tasks.map((t) => (
                 <Pressable
                   key={t.id}
                   onPress={() => void run(() => selectTask(t))}
                 >
-                  <Text
+                  <Text className="text-ink"
                     style={{
                       padding: 8,
-                      color: task?.id === t.id ? "#d7192d" : "#0b2d5d",
+                      color: task?.id === t.id ? theme.danger : theme.navy,
                     }}
                   >
                     {t.title} · {states[t.status]} ·{" "}
@@ -638,7 +649,7 @@ export function ManoRemote() {
                 </Pressable>
               ))}
               {current.kind === "project" && (
-                <Text>
+                <Text className="text-ink">
                   {tasks.length > 0 &&
                   tasks.every(
                     (t) => t.status === "completed" || t.status === "cancelled",
@@ -653,7 +664,7 @@ export function ManoRemote() {
               current.owner_id !== user &&
               task.status === "open" && (
                 <View style={card}>
-                  <Text style={{ fontWeight: "700" }}>
+                  <Text className="text-ink" style={{ fontWeight: "700" }}>
                     {current.kind === "repair"
                       ? "Enviar presupuesto"
                       : "Enviar propuesta"}
@@ -665,7 +676,7 @@ export function ManoRemote() {
                       onChange={QK}
                     />
                   )}
-                  <Text style={{ color: "#6b7280", marginBottom: 8 }}>
+                  <Text className="text-ink" style={{ color: theme.muted, marginBottom: 8 }}>
                     {qkind === "diagnosis"
                       ? "La revisión tiene su propio costo; el precio de reparación se confirma después."
                       : qkind === "estimate"
@@ -708,16 +719,16 @@ export function ManoRemote() {
               )}
             {task && (
               <View style={card}>
-                <Text style={{ fontWeight: "700" }}>
+                <Text className="text-ink" style={{ fontWeight: "700" }}>
                   Propuestas{" "}
                   {current.owner_id === user ? "recibidas" : "propias"}
                 </Text>
-                {!user && <Text>Inicia sesión para ver tus propuestas.</Text>}
+                {!user && <Text className="text-ink">Inicia sesión para ver tus propuestas.</Text>}
                 {proposals.map((p) => (
                   <View
                     key={p.id}
                     style={{
-                      borderColor: "#ddd",
+                      borderColor: theme.border,
                       borderWidth: 1,
                       borderRadius: 10,
                       padding: 12,
@@ -732,13 +743,13 @@ export function ManoRemote() {
                         })
                       }
                     >
-                      <Text style={{ fontWeight: "700" }}>
+                      <Text className="text-ink" style={{ fontWeight: "700" }}>
                         {p.profile?.display_name || "Trabajador"} ·{" "}
                         {p.profile?.profession || "Perfil"} ·{" "}
                         {p.profile?.rating_average ?? 0} ★ · Ver perfil
                       </Text>
                     </Pressable>
-                    <Text>
+                    <Text className="text-ink">
                       {p.quote_kind === "diagnosis"
                         ? "Diagnóstico"
                         : p.quote_kind === "estimate"
@@ -747,18 +758,18 @@ export function ManoRemote() {
                       : S/ {p.amount_min}
                       {p.amount_max != null ? ` – ${p.amount_max}` : ""}
                     </Text>
-                    <Text>Alcance: {p.scope}</Text>
-                    <Text>
+                    <Text className="text-ink">Alcance: {p.scope}</Text>
+                    <Text className="text-ink">
                       Tiempo: {p.duration} · Inicio: {p.available_from}
                     </Text>
-                    <Text>
+                    <Text className="text-ink">
                       Materiales: {p.materials} · Revisión:{" "}
                       {p.inspection_cost == null
                         ? "No indicado"
                         : `S/ ${p.inspection_cost}`}
                     </Text>
-                    <Text>{p.note}</Text>
-                    <Text>Estado: {p.status}</Text>
+                    <Text className="text-ink">{p.note}</Text>
+                    <Text className="text-ink">Estado: {p.status}</Text>
                     {current.owner_id === user &&
                       p.status === "pending" &&
                       task.status === "open" && (
@@ -824,11 +835,11 @@ export function ManoRemote() {
                     />
                     {messages[p.id] && (
                       <>
-                        <Text style={{ fontWeight: "700" }}>
+                        <Text className="text-ink" style={{ fontWeight: "700" }}>
                           Conversación vinculada a esta solicitud
                         </Text>
                         {messages[p.id]?.map((m) => (
-                          <Text key={m.id}>
+                          <Text className="text-ink" key={m.id}>
                             {m.sender_id === user ? "Tú" : "Otra persona"}:{" "}
                             {m.body}
                           </Text>
@@ -849,7 +860,7 @@ export function ManoRemote() {
                     )}
                     {revisions[p.id]?.map((r) => (
                       <View key={r.id}>
-                        <Text>
+                        <Text className="text-ink">
                           Actualización: S/ {r.amount_min}{" "}
                           {r.amount_max != null ? `– ${r.amount_max}` : ""} ·{" "}
                           {r.scope} · {r.status}
@@ -970,7 +981,7 @@ export function ManoRemote() {
               current.owner_id === user &&
               task.status === "completed" && (
                 <View style={card}>
-                  <Text>Calificar trabajo</Text>
+                  <Text className="text-ink">Calificar trabajo</Text>
                   <Field
                     label="Calificación del 1 al 5"
                     value={rating}

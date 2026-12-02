@@ -8,7 +8,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
 import { ScreenHeader } from "@/components/screen-header";
 import { EmptyState } from "@/components/empty-state";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
 import { PrimaryButton } from "@/components/primary-button";
 import { isSupabaseConfigured, supabase } from "@/lib/supabase";
@@ -29,6 +29,7 @@ const statusLabels = {
 } as const;
 
 export default function MessagesScreen() {
+  const colors = useThemeColors();
   const localConversations = useAppStore((state) => state.conversations);
   const queryClient = useQueryClient();
   const { session, isAuthenticated } = useAuth();
@@ -70,7 +71,7 @@ export default function MessagesScreen() {
   }, [queryClient, session]);
   if (!isAuthenticated)
     return (
-      <SafeAreaView className="flex-1 justify-center bg-canvas px-6">
+      <SafeAreaView className="flex-1 justify-center bg-canvas dark:bg-slate-900 px-6">
         <EmptyState
           icon="chatbubbles-outline"
           title="Inicia sesión para conversar"
@@ -88,7 +89,7 @@ export default function MessagesScreen() {
       </SafeAreaView>
     );
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas">
+    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mensajes" />
       <FlatList
         data={conversations}
@@ -97,14 +98,14 @@ export default function MessagesScreen() {
         ListHeaderComponent={
           <View>
             {requests.isError && (
-              <Text className="mb-3 text-brand">
+              <Text className="mb-3 text-brand dark:text-rose-300">
                 No se pudieron cargar las conversaciones de solicitudes.
               </Text>
             )}
             {requests.data?.map((thread) => (
               <Pressable
                 key={thread.proposal_id}
-                className="mb-3 rounded-2xl bg-white p-4"
+                className="mb-3 rounded-2xl bg-white dark:bg-slate-800 p-4"
                 onPress={() =>
                   router.push(
                     ("/mano?requestId=" +
@@ -117,7 +118,7 @@ export default function MessagesScreen() {
                 <Text className="font-display text-lg text-navy">
                   {thread.participant_name}
                 </Text>
-                <Text className="text-sm text-brand">
+                <Text className="text-sm text-brand dark:text-rose-300">
                   Necesito una mano · {thread.request_title}
                 </Text>
                 <Text className="text-sm text-muted">
@@ -142,7 +143,7 @@ export default function MessagesScreen() {
                 params: { id: item.id },
               })
             }
-            className="mb-3 flex-row items-center rounded-2xl border border-line bg-white p-4"
+            className="mb-3 flex-row items-center rounded-2xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-4"
           >
             <Avatar
               uri={item.participantAvatar}

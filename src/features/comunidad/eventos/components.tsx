@@ -4,7 +4,7 @@ import { es } from 'date-fns/locale';
 import { Image } from 'expo-image';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 
-import { colors } from '@/constants/theme';
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { FavoriteButton } from '@/features/guardados/favorite-button';
 import { photoUrl } from '../api';
 import { StatusBadge } from '../components';
@@ -28,11 +28,11 @@ export function DayStrip({ days, selected, marked, onSelect }: { days: Date[]; s
             accessibilityLabel={format(day, "EEEE d 'de' MMMM", { locale: es })}
             accessibilityState={{ selected: active }}
             onPress={() => onSelect(key)}
-            className={`w-14 items-center rounded-2xl py-2 ${active ? 'bg-brand' : 'bg-white'}`}
+            className={`w-14 items-center rounded-2xl py-2 ${active ? 'bg-brand' : 'bg-white dark:bg-slate-800'}`}
           >
             <Text className={`font-sans text-[11px] capitalize ${active ? 'text-white' : 'text-muted'}`}>{format(day, 'EEE', { locale: es }).replace('.', '')}</Text>
             <Text className={`font-display text-xl ${active ? 'text-white' : 'text-navy'}`}>{day.getDate()}</Text>
-            <View className={`mt-0.5 h-1.5 w-1.5 rounded-full ${marked?.has(key) ? (active ? 'bg-white' : 'bg-brand') : 'bg-transparent'}`} />
+            <View className={`mt-0.5 h-1.5 w-1.5 rounded-full ${marked?.has(key) ? (active ? 'bg-white dark:bg-slate-800' : 'bg-brand') : 'bg-transparent'}`} />
           </Pressable>
         );
       })}
@@ -41,11 +41,12 @@ export function DayStrip({ days, selected, marked, onSelect }: { days: Date[]; s
 }
 
 export function EventCard({ event, onPress, showDate = false }: { event: CommunityEvent; onPress: () => void; showDate?: boolean }) {
+  const colors = useThemeColors();
   const start = new Date(event.starts_at);
   const section = sections[event.kind === 'workshop' ? 'talleres' : 'eventos'];
   const seats = seatsInfo(event);
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={event.title} onPress={onPress} className="flex-row rounded-3xl bg-white p-3">
+    <Pressable accessibilityRole="button" accessibilityLabel={event.title} onPress={onPress} className="flex-row rounded-3xl bg-white dark:bg-slate-800 p-3">
       {event.photo ? (
         <Image source={{ uri: photoUrl(event.photo) }} style={{ width: 80, height: 80, borderRadius: 14 }} contentFit="cover" />
       ) : (
@@ -62,7 +63,7 @@ export function EventCard({ event, onPress, showDate = false }: { event: Communi
         {event.requires_registration && (
           <View className="mt-1 flex-row items-center">
             <Ionicons name="people-outline" size={13} color={seats.full ? colors.red : section.color} />
-            <Text className={`ml-1 font-medium text-xs ${seats.full ? 'text-brand' : section.text}`}>{seats.text}</Text>
+            <Text className={`ml-1 font-medium text-xs ${seats.full ? 'text-brand dark:text-rose-300' : section.text}`}>{seats.text}</Text>
           </View>
         )}
         <View className="mt-2 flex-row gap-2">

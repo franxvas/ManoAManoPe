@@ -30,28 +30,17 @@ export function RegistrationPanel({ event, userId }: { event: CommunityEvent; us
 
   if (!event.requires_registration) {
     return (
-      <View style={panelStyle}>
-        <Text style={{ color: theme.text }} className="font-medium">
-          No necesita inscripción
-        </Text>
-        <Text style={{ color: theme.muted }} className="mt-1 font-sans text-sm">
-          {finished ? 'Este evento ya finalizó.' : 'Solo acércate en el horario indicado.'}
-        </Text>
+      <View className="mt-3 bg-white dark:bg-slate-800 p-5">
+        <Text className="font-medium text-ink">No necesita inscripción</Text>
+        <Text className="mt-1 font-sans text-sm text-muted">{finished ? 'Este evento ya finalizó.' : 'Solo acércate en el horario indicado.'}</Text>
       </View>
     );
   }
 
   return (
-    <View style={panelStyle}>
-      <Text style={{ color: theme.navy }} className="font-display text-xl">
-        Inscripción
-      </Text>
-      <Text
-        style={{ color: seats.full ? theme.red : theme.success }}
-        className="mt-1 font-medium text-sm"
-      >
-        {seats.text}
-      </Text>
+    <View className="mt-3 bg-white dark:bg-slate-800 p-5">
+      <Text className="font-display text-xl text-navy">Inscripción</Text>
+      <Text className={`mt-1 font-medium text-sm ${seats.full ? 'text-brand dark:text-rose-300' : 'text-success dark:text-emerald-300'}`}>{seats.text}</Text>
       {finished ? (
         <Text style={{ color: theme.muted }} className="mt-3 font-sans text-sm">
           Este evento ya finalizó. Estar inscrito no significa que se haya asistido.

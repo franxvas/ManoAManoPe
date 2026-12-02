@@ -117,6 +117,12 @@ export default function CommunityScreen() {
         contentContainerClassName="p-5 pb-36"
         showsVerticalScrollIndicator={false}
       >
+        <View className="mb-5 rounded-3xl bg-brand p-5 shadow-sm">
+          <Text className="font-display text-2xl text-white">Tu comunidad local</Text>
+          <Text className="mt-1 font-sans text-sm leading-5 text-white/90">
+            Donaciones, adopciones, eventos y talleres cerca de ti.
+          </Text>
+        </View>
         <View className="flex-row flex-wrap justify-between gap-y-3">
           {(Object.keys(sections) as SectionKey[]).map((key) => (
             <SectionTile key={key} section={key} count={counts[key]} />

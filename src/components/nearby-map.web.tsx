@@ -1,3 +1,4 @@
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { Ionicons } from '@expo/vector-icons';
 import L from 'leaflet';
 import { useEffect } from 'react';
@@ -64,7 +65,8 @@ function MapViewport({ region }: { region: MapRegion }) {
   return null;
 }
 
-export function NearbyMap({ listings, region, selectedId, userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
+export function NearbyMap({ listings, region, selectedId, mapMode = 'standard', userCoordinates, locationUnavailable, onRegionChange, onSelect, onRequestLocation }: NearbyMapProps) {
+  const theme = useThemeColors();
   const places = groupByPlace(listings);
   const positions = spreadPositions(places);
   const centerOnUser = () => {
@@ -73,9 +75,19 @@ export function NearbyMap({ listings, region, selectedId, userCoordinates, locat
   };
 
   return (
-    <View className="flex-1 overflow-hidden bg-slate-100">
-      <MapContainer center={[region.latitude, region.longitude]} zoom={15} style={{ height: '100%', width: '100%' }} zoomControl={false}>
-        <TileLayer attribution="&copy; OpenStreetMap contributors" url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
+    <View className="flex-1 overflow-hidden bg-slate-100 dark:bg-slate-700">
+      <MapContainer center={[region.latitude, region.longitude]} zoom={15} maxZoom={19} style={{ height: '100%', width: '100%' }} zoomControl={false}>
+        <TileLayer
+          key={mapMode}
+          maxZoom={19}
+          maxNativeZoom={mapMode === 'satellite' ? 16 : 18}
+          attribution={mapMode === 'satellite' ? '&copy; Esri' : '&copy; OpenStreetMap contributors'}
+          url={
+            mapMode === 'satellite'
+              ? 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'
+              : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
+          }
+        />
         <MapEvents onRegionChange={onRegionChange} />
         <MapViewport region={region} />
         {userCoordinates && <Marker position={[userCoordinates.latitude, userCoordinates.longitude]} icon={userIcon} />}
@@ -92,13 +104,13 @@ export function NearbyMap({ listings, region, selectedId, userCoordinates, locat
         })}
       </MapContainer>
       {locationUnavailable && (
-        <Pressable onPress={onRequestLocation} className="absolute left-5 right-20 top-4 flex-row items-center rounded-2xl bg-white p-3 shadow-md">
+        <Pressable onPress={onRequestLocation} className="absolute left-5 right-20 top-4 flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-3 shadow-md">
           <Ionicons name="location-outline" size={21} color={colors.red} />
           <Text className="ml-2 flex-1 font-sans text-xs text-muted">Activa la ubicación para ver publicaciones cercanas.</Text>
         </Pressable>
       )}
-      <Pressable className="absolute right-5 top-4 h-12 w-12 items-center justify-center rounded-full bg-white shadow-md" onPress={centerOnUser} accessibilityLabel="Centrar mapa en mi ubicación">
-        <Ionicons name="locate" size={23} color={colors.navy} />
+      <Pressable className="absolute right-5 top-4 h-12 w-12 items-center justify-center rounded-full bg-white dark:bg-slate-800 shadow-md" onPress={centerOnUser} accessibilityLabel="Centrar mapa en mi ubicación">
+        <Ionicons name="locate" size={23} color={theme.navy} />
       </Pressable>
     </View>
   );

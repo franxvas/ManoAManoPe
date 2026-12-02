@@ -14,7 +14,7 @@ import { ScreenHeader } from "@/components/screen-header";
 import { SearchBar } from "@/components/search-bar";
 import { ListingCard } from "@/components/listing-card";
 import { EmptyState } from "@/components/empty-state";
-import { colors } from "@/constants/theme";
+import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useListings } from "@/hooks/use-listings";
 const shortcuts: {
   name: string;
@@ -72,6 +72,7 @@ const shortcuts: {
   },
 ];
 export default function SearchScreen() {
+  const colors = useThemeColors();
   const [query, Q] = useState("");
   const deferred = useDeferredValue(query.trim());
   const { listings, isLoading, isError, refresh } = useListings(
@@ -93,7 +94,7 @@ export default function SearchScreen() {
         .includes(normalized),
   );
   return (
-    <SafeAreaView className="flex-1 bg-canvas">
+    <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Buscar" showBack hideSearch />
       <View className="px-5 pb-4">
         <SearchBar
@@ -120,7 +121,7 @@ export default function SearchScreen() {
         ListHeaderComponent={
           <>
             {actions.length > 0 && (
-              <View className="mb-4 overflow-hidden rounded-3xl bg-white">
+              <View className="mb-4 overflow-hidden rounded-3xl bg-white dark:bg-slate-800">
                 {actions.map((a, i) => (
                   <Pressable
                     key={a.name}
@@ -129,7 +130,7 @@ export default function SearchScreen() {
                       Keyboard.dismiss();
                       router.push(a.route);
                     }}
-                    className={`flex-row items-center gap-3 px-4 py-4 ${i ? "border-t border-line" : ""}`}
+                    className={`flex-row items-center gap-3 px-4 py-4 ${i ? "border-t border-line dark:border-slate-700" : ""}`}
                   >
                     <Ionicons name={a.icon} size={20} color={colors.navy} />
                     <Text className="flex-1 font-medium text-sm text-navy">
@@ -149,7 +150,7 @@ export default function SearchScreen() {
             )}
             {isError && (
               <Pressable onPress={() => void refresh()}>
-                <Text className="py-5 text-center text-brand">
+                <Text className="py-5 text-center text-brand dark:text-rose-300">
                   No pudimos buscar. Reintentar
                 </Text>
               </Pressable>
@@ -162,7 +163,7 @@ export default function SearchScreen() {
               title="Sin resultados"
               description="Prueba otra palabra."
             />
-          ) : null
+          ) : undefined
         }
       />
     </SafeAreaView>
