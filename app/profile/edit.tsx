@@ -28,6 +28,11 @@ import { uploadRemoteAvatar, uploadRemoteCover } from "@/services/profile";
 import type { Profile } from "@/types/domain";
 
 const schema = z.object({
+  username: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z0-9._]*$/, "Solo letras, números, puntos o guion bajo")
+    .optional(),
   displayName: z.string().min(3, "Ingresa tu nombre"),
   profession: z.string().min(2, "Ingresa tu ocupación"),
   bio: z.string().max(300, "Máximo 300 caracteres"),
@@ -158,6 +163,20 @@ function EditProfileForm({
               Cambiar foto
             </Text>
           </Pressable>
+          <Controller
+            control={control}
+            name="username"
+            render={({ field }) => (
+              <FormField
+                label="Nombre de usuario (@)"
+                autoCapitalize="none"
+                placeholder="Ej. alexcast19"
+                value={field.value ?? ""}
+                onChangeText={(t) => field.onChange(t.replace(/^@/, "").toLowerCase())}
+                error={errors.username?.message}
+              />
+            )}
+          />
           <Controller
             control={control}
             name="displayName"
