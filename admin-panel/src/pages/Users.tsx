@@ -6,10 +6,10 @@ import { Badge, CODE_LABEL, ReasonDialog, Status, fmt, useLoad } from '../ui';
 const TONE = { active: 'ok', deactivated: 'muted', suspended: 'bad' } as const;
 const LABEL = { active: 'Activa', deactivated: 'Desactivada', suspended: 'Suspendida' } as const;
 
-export function UsersPage() {
+export function UsersPage({ initialStatus = '' }: { initialStatus?: AccountStatus | '' }) {
   const [search, setSearch] = useState('');
   const [query, setQuery] = useState('');
-  const [status, setStatus] = useState<AccountStatus | ''>('');
+  const [status, setStatus] = useState<AccountStatus | ''>(initialStatus);
   const { data, error, loading, reload } = useLoad(() => api.users(query, status || null), [query, status]);
   const [suspending, setSuspending] = useState<AdminUser | null>(null);
   const [deleting, setDeleting] = useState<AdminUser | null>(null);
@@ -67,13 +67,11 @@ export function UsersPage() {
         <ReasonDialog title={`Eliminar a ${deleting.display_name}`} confirm="Eliminar cuenta" required onCancel={() => setDeleting(null)}
           onConfirm={async (reason) => {
             const r = await api.deleteUser(deleting.id, reason);
-            setOk(r.result === 'deleted'
-              ? `La cuenta de ${deleting.display_name} se eliminó.`
-              : `La cuenta de ${deleting.display_name} tiene tratos o registros que otras personas necesitan, así que quedó anonimizada y sin acceso.`);
+            setOk(`La cuenta de ${deleting.display_name} se eliminó por completo de la base de datos.`);
             setDeleting(null); await reload();
           }} />
       )}
-      <p className="muted small">Eliminar borra la cuenta y lo suyo. Si tiene tratos o solicitudes con otras personas, se anonimiza (sin nombre, foto ni correo) para no romper esos registros. Suspender pausa todas las publicaciones de la persona. Desactivar no las toca. Una cuenta desactivada por inactividad (90 días) la reactiva su dueña al iniciar sesión.</p>
+      <p className="muted small">Eliminar borra la cuenta y todo lo suyo de la base de datos (publicaciones, tratos, mensajes, DNI…); no se puede deshacer. Suspender pausa todas las publicaciones de la persona. Desactivar no las toca. Una cuenta desactivada por inactividad (90 días) la reactiva su dueña al iniciar sesión.</p>
     </>
   );
 }
