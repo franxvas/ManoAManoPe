@@ -156,7 +156,7 @@ export default function PublishFormScreen() {
       (isSupabaseConfigured ? remoteExisting.data === null : !localExisting))
   ) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader
           title="Editar publicación"
           showBack
@@ -429,7 +429,8 @@ function PublishFormContent({
       return setSubmitError("Escribe la vigencia con el formato AAAA-MM-DD.");
     }
 
-    const currentCoordinates = listingCoordinates;
+    // Misma regla que el aviso verde de la pantalla: sirve la ubicación elegida o, si no, la del teléfono.
+    const currentCoordinates = effectiveCoordinates;
 
     if (!currentCoordinates) {
       return setSubmitError(

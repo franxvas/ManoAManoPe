@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PublicReviews } from '@/features/confianza/reviews';
 import { Avatar } from '@/components/avatar';
@@ -27,6 +27,7 @@ import { goBackOr } from '@/utils/navigation';
 
 export default function ListingDetailScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const [carouselWidth, setCarouselWidth] = useState(Math.min(width, 760));
@@ -232,8 +233,8 @@ export default function ListingDetailScreen() {
           </View>
         </View>
       </ScrollView>
-      {Boolean(actionError) && <Pressable onPress={() => setActionError('')} className="absolute bottom-24 left-5 right-5 z-20 rounded-xl bg-red-50 p-3 dark:bg-red-950"><Text className="text-center text-sm text-brand dark:text-red-300">{actionError}</Text></Pressable>}
-      <View className="absolute bottom-0 left-0 right-0 flex-row gap-2 border-t border-line bg-white px-4 pb-7 pt-3 dark:border-slate-800 dark:bg-slate-900">
+      {Boolean(actionError) && <Pressable onPress={() => setActionError('')} style={{ bottom: Math.max(insets.bottom, 12) + 84 }} className="absolute left-5 right-5 z-20 rounded-xl bg-red-50 p-3 dark:bg-red-950"><Text className="text-center text-sm text-brand dark:text-red-300">{actionError}</Text></Pressable>}
+      <View className="absolute bottom-0 left-0 right-0 flex-row gap-2 border-t border-line bg-white px-4 pt-3 dark:border-slate-800 dark:bg-slate-900" style={{ paddingBottom: Math.max(insets.bottom, 12) + 12 }}>
         {ownListing ? (
           <PrimaryButton label="Editar mi publicación" className="flex-1" onPress={() => router.push({ pathname: '/publish/[type]', params: { type: listing.type, listingId: listing.id } })} />
         ) : (

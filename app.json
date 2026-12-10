@@ -3,7 +3,7 @@
     "name": "MANO A MANO.PE",
     "slug": "mano-a-mano-pe",
     "scheme": "manoamano",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -18,16 +18,19 @@
     },
     "android": {
       "package": "pe.manoamano.app",
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyCUKuAbdwIlG0w78uBJMqhnXOaSLD5buq8"
+        }
+      },
       "permissions": [
         "android.permission.ACCESS_COARSE_LOCATION",
         "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.CAMERA",
-        "android.permission.ACCESS_COARSE_LOCATION",
-        "android.permission.ACCESS_FINE_LOCATION",
         "android.permission.RECORD_AUDIO"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#FFFFFF",
+        "backgroundColor": "#E11D48",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -66,7 +69,17 @@
         }
       ],
       "expo-splash-screen",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "enableMinifyInReleaseBuilds": false,
+            "enableShrinkResourcesInReleaseBuilds": false
+          }
+        }
+      ],
+      "expo-status-bar"
     ],
     "experiments": {
       "typedRoutes": true
@@ -78,8 +91,9 @@
         }
       },
       "eas": {
-        "projectId": "5a894440-120e-46c8-b0e5-0929c1c92566"
+        "projectId": "5def429c-afe5-439a-8097-b4fcd4714c7b"
       }
-    }
+    },
+    "owner": "mrblu3333"
   }
 }

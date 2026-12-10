@@ -143,6 +143,9 @@ export const api = {
     rpc<AdminUser[]>('admin_list_users', { p_search: search || null, p_status: status, p_limit: 50, p_offset: offset }),
   setStatus: (userId: string, status: AccountStatus, reason?: string, code?: SuspensionCode) =>
     rpc<void>('admin_set_account_status', { p_user_id: userId, p_status: status, p_reason: reason ?? null, p_code: code ?? null }),
+  // 'deleted' = la cuenta se borró; 'anonymized' = tenía tratos u otros registros que se conservan, así que quedó anonimizada.
+  deleteUser: (userId: string, reason: string) =>
+    rpc<{ result: 'deleted' | 'anonymized' }>('admin_delete_user', { p_user_id: userId, p_reason: reason }),
   userReports: (status: string | null) => rpc<UserReport[]>('admin_list_user_reports', { p_status: status }),
   resolveUserReport: (userId: string, action: 'dismiss' | 'suspend', code?: SuspensionCode, reason?: string) =>
     rpc<void>('admin_resolve_user_report', { p_user_id: userId, p_action: action, p_code: code ?? null, p_reason: reason ?? null }),
