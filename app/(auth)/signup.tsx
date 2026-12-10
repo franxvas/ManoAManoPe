@@ -16,13 +16,14 @@ import { z } from "zod";
 import { FormField } from "@/components/form-field";
 import { PrimaryButton } from "@/components/primary-button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { GoogleButton } from "@/features/auth/google-button";
 import { goBackOr } from "@/utils/navigation";
 
 const schema = z
   .object({
     name: z.string().min(3, "Ingresa tu nombre completo"),
     email: z.string().email("Ingresa un correo válido"),
-    password: z.string().min(8, "Usa al menos 8 caracteres"),
+    password: z.string().min(8, "Usa al menos 8 caracteres").regex(/[A-Za-z]/, "Incluye al menos una letra").regex(/\d/, "Incluye al menos un número"),
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
@@ -123,6 +124,7 @@ export default function SignupScreen() {
                 loading={isSubmitting}
                 onPress={() => void submit()}
               />
+              <GoogleButton onError={(message) => setError("root", { message })} />
               <Text className="mt-5 text-center font-sans text-muted">
                 Al continuar aceptas los términos y la política de privacidad.
               </Text>

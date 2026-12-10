@@ -65,7 +65,8 @@
           "cameraPermission": "Permite tomar fotos para tus publicaciones."
         }
       ],
-      "expo-splash-screen"
+      "expo-splash-screen",
+      "expo-web-browser"
     ],
     "experiments": {
       "typedRoutes": true

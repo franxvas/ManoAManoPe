@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { api, type AccountStatus, type AdminUser } from '../api';
-import { Badge, ReasonDialog, Status, fmt, useLoad } from '../ui';
+import { Badge, CODE_LABEL, ReasonDialog, Status, fmt, useLoad } from '../ui';
 
 const TONE = { active: 'ok', deactivated: 'muted', suspended: 'bad' } as const;
 const LABEL = { active: 'Activa', deactivated: 'Desactivada', suspended: 'Suspendida' } as const;
@@ -43,7 +43,7 @@ export function UsersPage() {
               <td>{u.email}</td>
               <td className="row wrap">{u.verified && <Badge tone="ok">DNI</Badge>}{u.professional_verified && <Badge tone="ok">Profesional</Badge>}
                 {u.business_verified && <Badge tone="ok">Negocio</Badge>}{!u.verified && !u.professional_verified && !u.business_verified && <span className="muted">—</span>}</td>
-              <td><Badge tone={TONE[u.status]}>{LABEL[u.status]}</Badge>{u.suspension_code && <div className="small">{u.suspension_code === 'fraude' ? 'Fraude (sin apelación)' : u.suspension_code}</div>}{u.status_reason && <div className="muted small">{u.status_reason}</div>}</td>
+              <td><Badge tone={TONE[u.status]}>{LABEL[u.status]}</Badge>{u.suspension_code && <div className="small">{CODE_LABEL[u.suspension_code] ?? u.suspension_code}</div>}{u.status_reason && <div className="muted small">{u.status_reason}</div>}</td>
               <td>{fmt(u.last_active_at)}</td>
               <td className="row end">{!u.is_admin && (u.status === 'active'
                 ? <><button className="ghost" onClick={() => void setState(u, 'deactivated')}>Desactivar</button><button className="danger" onClick={() => setSuspending(u)}>Suspender</button></>

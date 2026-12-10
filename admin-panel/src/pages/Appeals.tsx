@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { api, type Appeal } from '../api';
-import { Badge, Status, fmt, useLoad } from '../ui';
+import { Badge, CODE_LABEL, Status, fmt, useLoad } from '../ui';
 
 export function AppealsPage() {
   const [filter, setFilter] = useState<'pending' | 'accepted' | 'rejected'>('pending');
@@ -38,7 +38,7 @@ export function AppealsPage() {
           <div className="row between">
             <div><strong>{a.display_name}</strong> {a.username && <span className="muted">@{a.username}</span>}
               <div className="muted small">{a.email} · enviada {fmt(a.created_at)} · {a.total_reports} denuncias en total</div></div>
-            <Badge tone="warn">{a.suspension_code ?? 'suspendida'}</Badge>
+            <Badge tone="warn">{a.suspension_code ? (CODE_LABEL[a.suspension_code] ?? a.suspension_code) : 'suspendida'}</Badge>
           </div>
           <p className="small"><strong>Motivo de la suspensión:</strong> {a.suspension_reason ?? '—'} <span className="muted">({fmt(a.suspended_at)})</span></p>
           <p>“{a.message}”</p>

@@ -30,6 +30,11 @@ export function Status({ loading, error, empty }: { loading: boolean; error: str
 }
 
 // Diálogo para acciones que exigen motivo (rechazar, suspender).
+export const CODE_LABEL: Record<string, string> = {
+  fraude: 'Fraude (sin apelación)', incumplimiento: 'Incumplimiento', spam: 'Spam', otro: 'Otro',
+  denuncias: 'Preventiva (5 denuncias)',
+};
+
 export const SUSPENSION_CODES = [
   ['incumplimiento', 'Incumplimiento de normas (se puede apelar)'],
   ['spam', 'Spam o abuso (se puede apelar)'],
