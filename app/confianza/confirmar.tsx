@@ -95,7 +95,7 @@ export default function ConfirmationScreen() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={product ? "Confirmar entrega" : "Confirmar servicio"} showBack />
       <KeyboardAvoidingView
         className="flex-1"

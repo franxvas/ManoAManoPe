@@ -42,7 +42,7 @@ export default function SavedScreen() {
   const theme = useAppTheme();
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Mis guardados" showBack />
       {isSupabaseConfigured ? <SavedList /> : <DemoFavorites />}
     </SafeAreaView>

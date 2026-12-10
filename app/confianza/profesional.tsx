@@ -110,7 +110,7 @@ export default function ProfessionalVerificationScreen() {
   const needsDoc = kind === 'professional' && !docs.some((d) => d.type === 'cv' || d.type === 'certificate');
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Verificación profesional" showBack backFallback="/(tabs)/profile" />
       <ScrollView contentContainerClassName="gap-4 p-5 pb-12" keyboardShouldPersistTaps="handled">
         {requests.length > 0 && (

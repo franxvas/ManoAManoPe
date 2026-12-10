@@ -24,7 +24,7 @@ export default function AttendeesScreen() {
 
   if (event.isLoading || attendees.isLoading) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Inscritos" showBack />
         <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
@@ -32,7 +32,7 @@ export default function AttendeesScreen() {
   }
   if (!event.data || event.data.organizer_id !== session?.user.id) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Inscritos" showBack />
         <EmptyState icon="lock-closed-outline" title="Solo para quien organiza" description="La lista de inscritos es privada." />
       </SafeAreaView>
@@ -45,7 +45,7 @@ export default function AttendeesScreen() {
   const attended = active.filter((item) => item.attended).length;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Inscritos" showBack />
       <FlatList
         data={active}

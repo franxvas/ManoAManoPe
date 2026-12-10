@@ -248,7 +248,7 @@ export default function ListingDetailScreen() {
       <ReportListingModal listingId={listing.id} visible={reportVisible} onClose={() => setReportVisible(false)} />
       <Modal visible={offerVisible} transparent animationType="slide" onRequestClose={() => setOfferVisible(false)}>
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOfferVisible(false)}>
-          <Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10" onPress={(event) => event.stopPropagation()}>
+          <Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6" style={{ paddingBottom: insets.bottom + 24 }} onPress={(event) => event.stopPropagation()}>
             <View className="mb-5 h-1 w-12 self-center rounded-full bg-line" /><Text className="font-display text-2xl text-navy">Haz una oferta</Text><Text className="mt-2 font-sans text-sm text-muted">Precio publicado: {formatMoney(amount)}</Text>
             <View className="my-6 flex-row items-center rounded-2xl border border-line dark:border-slate-700 px-4"><Text className="font-display text-2xl text-brand dark:text-rose-300">S/</Text><TextInput value={offerAmount} onChangeText={setOfferAmount} keyboardType="decimal-pad" className="ml-3 h-16 flex-1 font-display text-3xl text-ink" autoFocus /></View>
             <PrimaryButton label="Enviar oferta" onPress={() => void submitOffer()} /><Pressable onPress={() => setOfferVisible(false)} className="mt-3 py-3"><Text className="text-center font-medium text-muted">Cancelar</Text></Pressable>

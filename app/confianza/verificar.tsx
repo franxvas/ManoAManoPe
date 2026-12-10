@@ -59,7 +59,7 @@ export default function VerifyIdentityScreen() {
   };
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Verificar identidad" showBack backFallback="/(tabs)/profile" />
       <ScrollView contentContainerClassName="gap-4 p-5 pb-12" keyboardShouldPersistTaps="handled">
         {isVerified ? (

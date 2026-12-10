@@ -102,7 +102,7 @@ export default function PublishFormScreen() {
 
   if (!isAuthenticated) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Publicar" showBack />
 
         <View className="flex-1 justify-center px-6">
@@ -130,7 +130,7 @@ export default function PublishFormScreen() {
 
   if (!type) {
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Publicar" showBack />
 
         <EmptyState
@@ -555,7 +555,7 @@ function PublishFormContent({
     : listingLabels[type];
 
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={title} showBack />
 
       <KeyboardAvoidingView

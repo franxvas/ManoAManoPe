@@ -74,7 +74,7 @@ export default function MyListingsScreen() {
     ]);
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Mis publicaciones" showBack />
       {Boolean(actionError) && <Pressable onPress={() => setActionError('')} className="mx-5 mt-4 rounded-xl bg-red-50 dark:bg-rose-950 p-3"><Text className="text-center text-xs text-brand dark:text-rose-300">{actionError}</Text></Pressable>}
       {remote.isLoading && <ActivityIndicator className="mt-8" color={colors.red} />}

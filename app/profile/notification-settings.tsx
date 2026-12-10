@@ -11,7 +11,7 @@ export default function NotificationSettingsScreen() {
   const setPreference = useAppStore((state) => state.setNotificationPreference);
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Notificaciones" showBack />
       <View
         style={{

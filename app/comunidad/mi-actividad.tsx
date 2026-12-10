@@ -47,7 +47,7 @@ export default function MyActivityScreen() {
   const userId = session?.user.id;
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title="Mi actividad" showBack />
       {!userId ? (
         <View className="flex-1 justify-center px-6">

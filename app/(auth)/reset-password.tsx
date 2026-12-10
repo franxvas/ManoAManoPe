@@ -55,7 +55,7 @@ export default function ResetPasswordScreen() {
   });
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Nueva contraseña" showBack backFallback="/(auth)/welcome" />
       <View className="m-6 rounded-3xl bg-white dark:bg-slate-800 p-6">
         <Text className="font-display text-3xl text-navy">Nueva contraseña</Text>

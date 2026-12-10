@@ -56,7 +56,7 @@ export default function AdoptionDetail() {
 
   return (
     <SafeAreaView
-      edges={["top"]}
+      edges={["top", "bottom"]}
       style={{ flex: 1, backgroundColor: theme.background }}
     >
       <ScreenHeader title="Adopción" showBack />

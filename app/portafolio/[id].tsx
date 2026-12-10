@@ -50,7 +50,7 @@ export default function WorkDetail() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Detalle del trabajo" showBack />
       <ScrollView contentContainerClassName="p-5 pb-10 gap-4">
         {query.isLoading ? (

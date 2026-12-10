@@ -52,7 +52,7 @@ export default function AdoptionsScreen() {
 
   return (
     <SafeAreaView
-      edges={["top"]}
+      edges={["top", "bottom"]}
       style={{ flex: 1, backgroundColor: theme.background }}
     >
       <ScreenHeader

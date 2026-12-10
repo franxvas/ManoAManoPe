@@ -110,7 +110,7 @@ export default function EditWork() {
   }
   if (!authReady) return null;
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title={id ? "Editar trabajo" : "Añadir trabajo"} showBack />
       <Text className="px-6 py-2 text-xs text-muted dark:text-slate-400">{PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
