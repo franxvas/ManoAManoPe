@@ -37,6 +37,9 @@ interface AuthContextValue {
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (name: string, email: string, password: string) => Promise<AuthResult>;
   signInWithGoogle: () => Promise<AuthResult>;
+  /** Entró con Google y aún no creó su contraseña propia. */
+  needsPassword: boolean;
+  createPassword: (password: string) => Promise<AuthResult>;
   recoverPassword: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   continueAsGuest: () => void;
@@ -190,6 +193,13 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return sessionError ? { error: sessionError.message } : {};
   }, []);
 
+  // Quien entra con Google crea además una contraseña propia (para poder ingresar también con correo).
+  const createPassword = useCallback(async (password: string): Promise<AuthResult> => {
+    if (!supabase) return {};
+    const { error } = await supabase.auth.updateUser({ password, data: { has_password: true } });
+    return error ? { error: error.message } : {};
+  }, []);
+
   const recoverPassword = useCallback(async (email: string): Promise<AuthResult> => {
     if (!supabase) return {};
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: 'manoamano://reset-password' });
@@ -209,11 +219,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const accountReason = current?.reason ?? null;
   const accountInfo: AccountInfo = current?.info ?? NO_ACCOUNT_INFO;
 
+  const meta = session?.user;
+  const needsPassword = Boolean(meta)
+    && !((meta?.app_metadata?.providers as string[] | undefined) ?? []).includes('email')
+    && !meta?.user_metadata?.has_password;
+
   const value = useMemo<AuthContextValue>(() => ({
     session, loading: loading || !guestChecked, isGuest: accessMode === 'guest', isAuthenticated: Boolean(session) || accessMode === 'demo', backendReady: isSupabaseConfigured,
     accountState, accountReason, accountInfo, reactivateAccount, submitAppeal, refreshAccount,
-    signIn, signUp, signInWithGoogle, recoverPassword, signOut, continueAsGuest,
-  }), [accessMode, accountInfo, accountReason, accountState, continueAsGuest, guestChecked, loading, reactivateAccount, recoverPassword, refreshAccount, session, signIn, signInWithGoogle, signOut, signUp, submitAppeal]);
+    signIn, signUp, signInWithGoogle, needsPassword, createPassword, recoverPassword, signOut, continueAsGuest,
+  }), [createPassword, needsPassword, accessMode, accountInfo, accountReason, accountState, continueAsGuest, guestChecked, loading, reactivateAccount, recoverPassword, refreshAccount, session, signIn, signInWithGoogle, signOut, signUp, submitAppeal]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

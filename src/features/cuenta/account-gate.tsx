@@ -16,17 +16,13 @@ const MIN_APPEAL = 20;
  */
 export function AccountGate({ children }: PropsWithChildren) {
   const colors = useThemeColors();
-  const { session, accountState, accountReason, accountInfo, reactivateAccount, submitAppeal, refreshAccount, signOut } = useAuth();
+  const { session, needsPassword, createPassword, accountState, accountReason, accountInfo, reactivateAccount, submitAppeal, refreshAccount, signOut } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [appeal, setAppeal] = useState('');
 
-  if (!session || accountState === 'active') return <>{children}</>;
-
-  const suspended = accountState === 'suspended';
-  const fraud = accountInfo.code === 'fraude';
-  const preventive = accountInfo.code === 'denuncias';
-  const pending = accountInfo.appealStatus === 'pending';
+  const [password, setPassword] = useState('');
+  const [password2, setPassword2] = useState('');
 
   const run = async (action: () => Promise<{ error?: string }>) => {
     setBusy(true);
@@ -36,6 +32,42 @@ export function AccountGate({ children }: PropsWithChildren) {
     setBusy(false);
     return !result.error;
   };
+
+  if (session && needsPassword && accountState === 'active') {
+    const tooShort = password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password);
+    const mismatch = password !== password2;
+    return (
+      <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">
+        <ScrollView contentContainerClassName="flex-grow justify-center gap-4 p-6" keyboardShouldPersistTaps="handled">
+          <View className="h-16 w-16 items-center justify-center self-center rounded-full bg-white dark:bg-slate-800">
+            <Ionicons name="key" size={30} color="#1877F2" />
+          </View>
+          <Text className="text-center font-display text-2xl text-navy">Crea tu contraseña</Text>
+          <Text className="text-center leading-6 text-ink">
+            Entraste con Google. Crea una contraseña para poder ingresar también con tu correo. La insignia de verificado se obtiene después, con tu DNI.
+          </Text>
+          <TextInput value={password} onChangeText={(t) => { setPassword(t); if (error) setError(''); }} secureTextEntry autoCapitalize="none"
+            placeholder="Mínimo 8 caracteres, con letras y números" placeholderTextColor={colors.muted} accessibilityLabel="Contraseña nueva"
+            className="rounded-xl border border-line bg-white px-4 py-3 text-base text-ink dark:border-slate-700 dark:bg-slate-800" />
+          <TextInput value={password2} onChangeText={(t) => { setPassword2(t); if (error) setError(''); }} secureTextEntry autoCapitalize="none"
+            placeholder="Repite la contraseña" placeholderTextColor={colors.muted} accessibilityLabel="Repetir contraseña"
+            className="rounded-xl border border-line bg-white px-4 py-3 text-base text-ink dark:border-slate-700 dark:bg-slate-800" />
+          {Boolean(password2) && mismatch && <Text className="text-xs text-brand">Las contraseñas no coinciden.</Text>}
+          {Boolean(error) && <Text accessibilityRole="alert" className="text-center text-sm text-brand">{error}</Text>}
+          <PrimaryButton label="Guardar contraseña" loading={busy} disabled={busy || tooShort || mismatch}
+            onPress={() => void run(() => createPassword(password)).then((ok) => { if (ok) { setPassword(''); setPassword2(''); } })} />
+          <PrimaryButton label="Cerrar sesión" variant="outline" disabled={busy} onPress={() => void signOut()} />
+        </ScrollView>
+      </SafeAreaView>
+    );
+  }
+
+  if (!session || accountState === 'active') return <>{children}</>;
+
+  const suspended = accountState === 'suspended';
+  const fraud = accountInfo.code === 'fraude';
+  const preventive = accountInfo.code === 'denuncias';
+  const pending = accountInfo.appealStatus === 'pending';
 
   return (
     <SafeAreaView className="flex-1 bg-canvas dark:bg-slate-900">

@@ -23,7 +23,7 @@ const schema = z
   .object({
     name: z.string().min(3, "Ingresa tu nombre completo"),
     email: z.string().email("Ingresa un correo válido"),
-    password: z.string().min(8, "Usa al menos 8 caracteres"),
+    password: z.string().min(8, "Usa al menos 8 caracteres").regex(/[A-Za-z]/, "Incluye al menos una letra").regex(/\d/, "Incluye al menos un número"),
     confirmPassword: z.string(),
   })
   .refine((values) => values.password === values.confirmPassword, {
