@@ -32,7 +32,7 @@ export default function ReviewScreen() {
   const context = useQuery({
     queryKey: ["review-context", conversationId],
     queryFn: () =>
-      trustRpc<{ completed: boolean; reviewed: boolean }>(
+      trustRpc<{ completed: boolean; reviewed: boolean; can_review?: boolean }>(
         "get_review_context",
         { p_conversation_id: conversationId },
       ),
@@ -52,7 +52,7 @@ export default function ReviewScreen() {
       setError("Elige una calificación de una a cinco estrellas.");
       return;
     }
-    if (!context.data?.completed || context.data.reviewed) return;
+    if (!context.data?.completed || context.data.reviewed || context.data.can_review === false) return;
     lock.current = true;
     setBusy(true);
     try {
@@ -120,6 +120,14 @@ export default function ReviewScreen() {
               <View className="w-full">
                 <PrimaryButton label="Ir al inicio" onPress={goHome} />
               </View>
+            </View>
+          ) : context.data?.can_review === false ? (
+            <View className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-6">
+              <Text className="font-display text-xl text-navy">Esta reseña no es para ti</Text>
+              <Text className="text-sm leading-5 text-muted">
+                Solo quien compró o recibió el servicio puede calificar a quien vendió o prestó el servicio. Cuando la persona te califique, la verás en tu perfil.
+              </Text>
+              <PrimaryButton label="Ir al inicio" onPress={goHome} />
             </View>
           ) : !context.data?.completed ? (
             <Text className="text-muted">

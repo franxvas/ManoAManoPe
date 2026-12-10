@@ -105,7 +105,7 @@ export default function ConfirmationScreen() {
           keyboardShouldPersistTaps="handled"
           contentContainerClassName="p-5 pb-10 gap-4"
         >
-          {state.data && <Steps current={step} product={product} />}
+          {state.data && <Steps current={step} product={product} worker={state.data.role === "worker"} />}
           {state.data && step < 3 && (
             <View className="flex-row gap-3 rounded-2xl bg-red-50 dark:bg-rose-950 p-4">
               <Ionicons name="information-circle-outline" size={22} color={colors.red} />
@@ -141,18 +141,27 @@ export default function ConfirmationScreen() {
                 </Text>
                 {state.data.status === "confirmed" ? (
                   <>
-                    <Text className="text-success dark:text-emerald-300">
-                      ¡Listo! Ahora califica {product ? "el producto" : "el servicio"} con estrellas y deja tu reseña.
-                    </Text>
-                    <PrimaryButton
-                      label="Calificar y reseñar"
-                      onPress={() =>
-                        router.push({
-                          pathname: "/review/[conversationId]",
-                          params: { conversationId },
-                        })
-                      }
-                    />
+                    {/* Solo quien compró o recibió el servicio califica; el vendedor no recibe esta solicitud. */}
+                    {state.data.role === "worker" ? (
+                      <Text className="text-success dark:text-emerald-300">
+                        ¡Listo! {product ? "La entrega" : "El servicio"} quedó confirmado. El cliente podrá calificarte.
+                      </Text>
+                    ) : (
+                      <>
+                        <Text className="text-success dark:text-emerald-300">
+                          ¡Listo! Ahora califica {product ? "el producto" : "el servicio"} con estrellas y deja tu reseña.
+                        </Text>
+                        <PrimaryButton
+                          label="Calificar y reseñar"
+                          onPress={() =>
+                            router.push({
+                              pathname: "/review/[conversationId]",
+                              params: { conversationId },
+                            })
+                          }
+                        />
+                      </>
+                    )}
                   </>
                 ) : state.data.role === "worker" ? (
                   <>
@@ -241,9 +250,9 @@ export default function ConfirmationScreen() {
   );
 }
 
-// Los tres pasos: pedir confirmación, código y reseña.
-function Steps({ current, product }: { current: number; product: boolean }) {
-  const steps = [product ? "Entrega" : "Servicio", "Código", "Reseña"];
+// Los tres pasos: pedir confirmación, código y reseña (solo la califica quien compró; el vendedor termina en «Listo»).
+function Steps({ current, product, worker }: { current: number; product: boolean; worker: boolean }) {
+  const steps = [product ? "Entrega" : "Servicio", "Código", worker ? "Listo" : "Reseña"];
   return (
     <View className="flex-row items-center rounded-2xl bg-white dark:bg-slate-800 p-4">
       {steps.map((label, i) => {
