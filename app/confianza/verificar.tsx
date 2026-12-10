@@ -12,6 +12,7 @@ import { useAuth } from "@/features/auth/auth-provider";
 import { useProfile } from "@/hooks/use-profile";
 import { supabase } from "@/lib/supabase";
 import { goBackOr } from "@/utils/navigation";
+import { router } from "expo-router";
 
 export default function VerifyIdentityScreen() {
   const colors = useThemeColors();
@@ -170,6 +171,7 @@ export default function VerifyIdentityScreen() {
             />
           </View>
         )}
+        <PrimaryButton label="Verificación profesional o de negocio" variant="outline" onPress={() => router.push("/confianza/profesional")} />
       </ScrollView>
     </SafeAreaView>
   );

@@ -8,12 +8,29 @@ import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
 interface AuthResult { error?: string; needsConfirmation?: boolean }
 
+export type AccountState = 'active' | 'deactivated' | 'suspended';
+
+/** Datos de una suspensión que la persona necesita ver para poder apelar. */
+export interface AccountInfo {
+  code: string | null;
+  canAppeal: boolean;
+  appealStatus: 'pending' | 'accepted' | 'rejected' | null;
+  appealResponse: string | null;
+}
+
 interface AuthContextValue {
   session: Session | null;
   loading: boolean;
   isGuest: boolean;
   isAuthenticated: boolean;
   backendReady: boolean;
+  /** Estado de la cuenta en el servidor. 'active' mientras se consulta o sin sesión real. */
+  accountState: AccountState;
+  accountReason: string | null;
+  accountInfo: AccountInfo;
+  reactivateAccount: () => Promise<AuthResult>;
+  submitAppeal: (message: string) => Promise<AuthResult>;
+  refreshAccount: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (name: string, email: string, password: string) => Promise<AuthResult>;
   recoverPassword: (email: string) => Promise<AuthResult>;
@@ -21,6 +38,7 @@ interface AuthContextValue {
   continueAsGuest: () => void;
 }
 
+const NO_ACCOUNT_INFO: AccountInfo = { code: null, canAppeal: false, appealStatus: null, appealResponse: null };
 const AuthContext = createContext<AuthContextValue | null>(null);
 // Recuerda que la persona eligió "Explorar como invitado" para no volver a la bienvenida al recargar.
 const GUEST_KEY = 'mano.guest';
@@ -31,6 +49,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const [loading, setLoading] = useState(isSupabaseConfigured);
   const [accessMode, setAccessMode] = useState<'none' | 'guest' | 'demo'>('none');
   const [guestChecked, setGuestChecked] = useState(false);
+  // Se guarda junto al usuario al que pertenece: si cambia la sesión, el estado anterior deja de valer.
+  const [account, setAccount] = useState<{ uid: string; state: AccountState; reason: string | null; info: AccountInfo } | null>(null);
 
   useEffect(() => {
     AsyncStorage.getItem(GUEST_KEY)
@@ -67,6 +87,58 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  // Al iniciar sesión (o volver a la app) se registra actividad y se lee el estado de la cuenta.
+  // Una cuenta desactivada o suspendida no se reactiva por abrir la app.
+  const userId = session?.user.id;
+  const loadAccount = useCallback(async (uid: string) => {
+    if (!supabase) return null;
+    const { data } = await supabase.rpc('my_account_status');
+    if (!data) return null;
+    const next = data as {
+      status?: AccountState; reason?: string | null; code?: string | null; can_appeal?: boolean;
+      appeal_status?: AccountInfo['appealStatus']; appeal_response?: string | null;
+    };
+    return {
+      uid, state: next.status ?? 'active', reason: next.reason ?? null,
+      info: { code: next.code ?? null, canAppeal: Boolean(next.can_appeal), appealStatus: next.appeal_status ?? null, appealResponse: next.appeal_response ?? null },
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!supabase || !userId) return;
+    let live = true;
+    void (async () => {
+      const { error: touchError } = await supabase.rpc('touch_activity');
+      if (touchError) return; // migración sin aplicar o sin red: no bloquear a nadie
+      const next = await loadAccount(userId);
+      if (live && next) setAccount(next);
+    })();
+    return () => { live = false; };
+  }, [userId, loadAccount]);
+
+  const refreshAccount = useCallback(async () => {
+    if (!userId) return;
+    const next = await loadAccount(userId);
+    if (next) setAccount(next);
+  }, [userId, loadAccount]);
+
+  const submitAppeal = useCallback(async (message: string): Promise<AuthResult> => {
+    if (!supabase) return {};
+    const { error } = await supabase.rpc('submit_appeal', { p_message: message });
+    if (error) return { error: error.message };
+    await refreshAccount();
+    return {};
+  }, [refreshAccount]);
+
+  const reactivateAccount = useCallback(async (): Promise<AuthResult> => {
+    if (!supabase) return {};
+    const { error } = await supabase.rpc('reactivate_my_account');
+    if (error) return { error: error.message };
+    setAccount((current) => (current ? { ...current, state: 'active', reason: null, info: NO_ACCOUNT_INFO } : current));
+    void cache.invalidateQueries();
+    return {};
+  }, [cache]);
+
   const signIn = useCallback(async (email: string, password: string): Promise<AuthResult> => {
     if (!supabase) {
       if (email && password.length >= 6) {
@@ -102,10 +174,16 @@ export function AuthProvider({ children }: PropsWithChildren) {
     void AsyncStorage.removeItem(GUEST_KEY).catch(() => {});
   }, [cache]);
 
+  const current = account && account.uid === userId ? account : null;
+  const accountState: AccountState = current?.state ?? 'active';
+  const accountReason = current?.reason ?? null;
+  const accountInfo: AccountInfo = current?.info ?? NO_ACCOUNT_INFO;
+
   const value = useMemo<AuthContextValue>(() => ({
     session, loading: loading || !guestChecked, isGuest: accessMode === 'guest', isAuthenticated: Boolean(session) || accessMode === 'demo', backendReady: isSupabaseConfigured,
+    accountState, accountReason, accountInfo, reactivateAccount, submitAppeal, refreshAccount,
     signIn, signUp, recoverPassword, signOut, continueAsGuest,
-  }), [accessMode, continueAsGuest, guestChecked, loading, recoverPassword, session, signIn, signOut, signUp]);
+  }), [accessMode, accountInfo, accountReason, accountState, continueAsGuest, guestChecked, loading, reactivateAccount, recoverPassword, refreshAccount, session, signIn, signOut, signUp, submitAppeal]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

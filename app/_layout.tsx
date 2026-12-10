@@ -17,6 +17,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { AuthProvider } from "@/features/auth/auth-provider";
+import { AccountGate } from "@/features/cuenta/account-gate";
 import { LocationProvider } from "@/features/location/location-provider";
 
 cssInterop(Image, { className: "style" });
@@ -76,6 +77,7 @@ export default function RootLayout() {
           <AuthProvider>
             <LocationProvider>
               <StatusBar style={colorScheme === "dark" ? "light" : "dark"} />
+              <AccountGate>
               <Stack
                 screenOptions={{
                   headerShown: false,
@@ -98,6 +100,7 @@ export default function RootLayout() {
                   }}
                 />
               </Stack>
+              </AccountGate>
             </LocationProvider>
           </AuthProvider>
         </QueryClientProvider>

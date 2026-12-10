@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
+import { useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, ScrollView, Text, View } from 'react-native';
 
 import { fetchMyPublications, type MyPublication } from '@/features/comunidad/actividad';
@@ -11,6 +12,7 @@ import { StatusBadge } from '@/features/comunidad/components';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PrimaryButton } from '@/components/primary-button';
+import { ReportUserModal } from '@/features/confianza/report';
 import { PublicReviews } from '@/features/confianza/reviews';
 import { TrustSummary } from '@/features/confianza/summary';
 import { Avatar } from '@/components/avatar';
@@ -21,6 +23,8 @@ import { StarRating } from '@/components/star-rating';
 import { VerifiedBadge } from '@/components/verified-badge';
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { demoListings, demoProfile } from '@/constants/demo';
+import { useAuth } from '@/features/auth/auth-provider';
+import { useProtectedAction } from '@/hooks/use-protected-action';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { fetchListingsByOwner } from '@/services/listings';
 import { fetchPublicProfile } from '@/services/profile';
@@ -43,6 +47,9 @@ function Stat({ value, label, last = false }: { value: string; label: string; la
 export default function PublicProfileScreen() {
   const colors = useThemeColors();
   const { id } = useLocalSearchParams<{ id: string }>();
+  const { session } = useAuth();
+  const protect = useProtectedAction();
+  const [reportVisible, setReportVisible] = useState(false);
   const remoteProfile = useQuery({ queryKey: ['public-profile', id], queryFn: () => fetchPublicProfile(id), enabled: isSupabaseConfigured && Boolean(id) });
   const remoteListings = useQuery({ queryKey: ['public-profile-listings', id], queryFn: () => fetchListingsByOwner(id), enabled: isSupabaseConfigured && Boolean(id) });
   const community = useQuery({ queryKey: ['public-profile-community', id], queryFn: () => fetchMyPublications(id), enabled: isSupabaseConfigured && Boolean(id) });
@@ -91,7 +98,14 @@ export default function PublicProfileScreen() {
             <TrustSummary ownerId={id}/>
           </View>
           <View className="px-5 pt-4"><PrimaryButton label="Ver portafolio de trabajos" onPress={()=>router.push({pathname:"/portafolio",params:{ownerId:id}})}/></View>
-          <View className="px-5"><View className="my-3"><ShareProfileButton id={profile.id} name={profile.displayName} /></View><PublicReviews ownerId={id}/></View>
+          <View className="px-5"><View className="my-3"><ShareProfileButton id={profile.id} name={profile.displayName} /></View><PublicReviews ownerId={id}/>
+            {isSupabaseConfigured && session?.user.id !== id && (
+              <Pressable accessibilityRole="button" onPress={() => protect(() => setReportVisible(true), `/profile/${id}`)} className="mt-3 flex-row items-center self-start py-1">
+                <Ionicons name="flag-outline" size={15} color={colors.muted} /><Text className="ml-1 font-sans text-xs text-muted dark:text-slate-400">Denunciar a esta persona</Text>
+              </Pressable>
+            )}
+          </View>
+          <ReportUserModal userId={id} visible={reportVisible} onClose={() => setReportVisible(false)} />
           {(community.data?.length ?? 0) > 0 && (
             <>
               <Text className="px-5 pb-3 pt-6 font-display text-2xl text-navy dark:text-slate-100">En Comunidad</Text>
