@@ -12,14 +12,29 @@ export const reportReasons = [
   { value: "otro", label: "Otro motivo" },
 ] as const;
 
-export function ReportListingModal({
-  listingId,
+export const userReportReasons = [
+  { value: "estafa", label: "Posible estafa o fraude" },
+  { value: "suplantacion", label: "Se hace pasar por otra persona" },
+  { value: "acoso", label: "Acoso o amenazas" },
+  { value: "ofensivo", label: "Lenguaje ofensivo" },
+  { value: "spam", label: "Spam" },
+  { value: "otro", label: "Otro motivo" },
+] as const;
+
+function ReportSheet({
+  title,
+  thanks,
+  reasons,
   visible,
   onClose,
+  onSend,
 }: {
-  listingId: string;
+  title: string;
+  thanks: string;
+  reasons: readonly { value: string; label: string }[];
   visible: boolean;
   onClose: () => void;
+  onSend: (reason: string, details: string) => Promise<void>;
 }) {
   const [reason, setReason] = useState<string>();
   const [details, setDetails] = useState("");
@@ -39,13 +54,9 @@ export function ReportListingModal({
     if (!reason) return setMessage("Elige un motivo.");
     setBusy(true);
     try {
-      await trustRpc("report_listing", {
-        p_listing_id: listingId,
-        p_reason: reason,
-        p_details: details,
-      });
+      await onSend(reason, details);
       setSent(true);
-      setMessage("Gracias. Revisaremos esta publicación.");
+      setMessage(thanks);
     } catch (e) {
       setMessage(e instanceof Error ? e.message : "No se pudo enviar.");
     } finally {
@@ -60,11 +71,9 @@ export function ReportListingModal({
           className="gap-2 rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10"
           onPress={(event) => event.stopPropagation()}
         >
-          <Text className="font-display text-2xl text-navy">
-            Reportar publicación
-          </Text>
+          <Text className="font-display text-2xl text-navy">{title}</Text>
           {!sent &&
-            reportReasons.map((r) => (
+            reasons.map((r) => (
               <Pressable
                 key={r.value}
                 onPress={() => setReason(r.value)}
@@ -98,5 +107,51 @@ export function ReportListingModal({
         </Pressable>
       </Pressable>
     </Modal>
+  );
+}
+
+export function ReportListingModal({
+  listingId,
+  visible,
+  onClose,
+}: {
+  listingId: string;
+  visible: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <ReportSheet
+      title="Reportar publicación"
+      thanks="Gracias. Revisaremos esta publicación."
+      reasons={reportReasons}
+      visible={visible}
+      onClose={onClose}
+      onSend={async (reason, details) => {
+        await trustRpc("report_listing", { p_listing_id: listingId, p_reason: reason, p_details: details });
+      }}
+    />
+  );
+}
+
+export function ReportUserModal({
+  userId,
+  visible,
+  onClose,
+}: {
+  userId: string;
+  visible: boolean;
+  onClose: () => void;
+}) {
+  return (
+    <ReportSheet
+      title="Denunciar a esta persona"
+      thanks="Gracias. Un administrador revisará tu denuncia. La persona no sabrá quién la hizo."
+      reasons={userReportReasons}
+      visible={visible}
+      onClose={onClose}
+      onSend={async (reason, details) => {
+        await trustRpc("report_user", { p_user_id: userId, p_reason: reason, p_details: details });
+      }}
+    />
   );
 }

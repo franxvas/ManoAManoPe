@@ -2,6 +2,9 @@ import { readImage } from "@/services/images";
 import { supabase } from "@/lib/supabase";
 import type { Profile } from "@/types/domain";
 
+const PROFILE_COLUMNS =
+  "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,professional_verified,business_verified,rating_average,rating_count,service_area,availability";
+
 interface ProfileRow {
   id: string;
   username: string | null;
@@ -15,6 +18,8 @@ interface ProfileRow {
   region: string | null;
   seller_mode: boolean;
   verified: boolean;
+  professional_verified: boolean | null;
+  business_verified: boolean | null;
   rating_average: number;
   rating_count: number;
   service_area: string | null;
@@ -28,7 +33,7 @@ export async function fetchProfile(): Promise<Profile | null> {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      PROFILE_COLUMNS,
     )
     .eq("id", auth.user.id)
     .single();
@@ -42,7 +47,7 @@ export async function searchProfiles(query: string): Promise<Profile[]> {
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      PROFILE_COLUMNS,
     )
     .or(`display_name.ilike.%${safe}%,username.ilike.%${safe}%,profession.ilike.%${safe}%`)
     .order("verified", { ascending: false })
@@ -58,7 +63,7 @@ export async function fetchPublicProfile(
   const { data, error } = await supabase
     .from("profiles")
     .select(
-      "id,username,display_name,avatar_url,cover_url,profession,bio,phone,city,region,seller_mode,verified,rating_average,rating_count,service_area,availability",
+      PROFILE_COLUMNS,
     )
     .eq("id", profileId)
     .maybeSingle();
@@ -129,6 +134,8 @@ function mapProfile(row: ProfileRow): Profile {
     region: row.region ?? "",
     sellerMode: row.seller_mode,
     verified: row.verified,
+    professionalVerified: Boolean(row.professional_verified),
+    businessVerified: Boolean(row.business_verified),
     ratingAverage: Number(row.rating_average),
     ratingCount: row.rating_count,
     serviceArea: row.service_area ?? undefined,
