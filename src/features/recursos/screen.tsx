@@ -1,7 +1,7 @@
 import { Disclosure } from "@/components/disclosure";
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { ScrollView, Text, View } from "react-native";
+import { Linking, Pressable, ScrollView, Text, View } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { ScreenHeader } from "@/components/screen-header";
@@ -16,6 +16,7 @@ import { Image } from "expo-image";
 import { PhotoPicker, type Photo } from "@/features/comunidad/components";
 import { photoUrl, uploadPhotos } from "@/features/comunidad/api";
 import { FavoriteButton } from "@/features/guardados/favorite-button";
+import { fetchPeople, rentalPrice, whatsappNumber } from "./rentals";
 interface Post {
   photos: string[];
   id: string;
@@ -73,6 +74,13 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
       };
     },
   });
+  // Nombre, foto y teléfono de dueños y de quienes solicitan: sin esto no se sabe con quién tratar.
+  const people = useQuery({
+    queryKey: ["resource-people", (query.data?.posts ?? []).map((p) => p.id).join(","), (query.data?.responses ?? []).length],
+    enabled: Boolean(query.data),
+    queryFn: () => fetchPeople([...(query.data?.posts ?? []).map((p) => p.owner_id), ...(query.data?.responses ?? []).map((r) => r.user_id)]),
+  });
+  const who = people.data ?? {};
   async function run(action: () => Promise<unknown>) {
     if (busy) return;
     B(true);
@@ -149,7 +157,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
     cancelled: "Cancelado",
   };
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader
         title={kind === "loan" ? "Pedir un objeto" : "Alquileres"}
         showBack
@@ -273,6 +281,19 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
               <Text className="flex-1 font-display text-xl text-navy">{p.title}</Text>
               <FavoriteButton type="resource" id={p.id} size="sm" />
             </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Ver perfil de quien publicó"
+              onPress={() => router.push({ pathname: "/profile/[id]", params: { id: p.owner_id } })}
+              className="flex-row items-center gap-2"
+            >
+              {who[p.owner_id]?.avatar_url ? (
+                <Image source={{ uri: who[p.owner_id]!.avatar_url! }} style={{ width: 28, height: 28, borderRadius: 14 }} contentFit="cover" />
+              ) : null}
+              <Text className="flex-1 text-sm text-muted">
+                Publicado por <Text className="font-medium text-navy">{who[p.owner_id]?.display_name ?? "…"}</Text> · Ver perfil
+              </Text>
+            </Pressable>
             {p.photos?.map((path) => (
               <Image
                 key={path}
@@ -293,10 +314,10 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
               })}
             </Text>
             {kind === "rental" && (
-              <Text className="text-ink">
-                S/ {p.price} por {p.unit === "dia" ? "día" : "hora"} · Garantía
-                S/ {p.deposit}
-              </Text>
+              <View className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950">
+                <Text className="font-display text-2xl text-emerald-700 dark:text-emerald-300">{rentalPrice(p)}</Text>
+                <Text className="text-sm text-muted">Garantía: S/ {p.deposit} (aparte del alquiler)</Text>
+              </View>
             )}
             {user &&
               p.owner_id !== user &&
@@ -305,7 +326,7 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
               ) && (
                 <PrimaryButton
                   label={
-                    kind === "loan" ? "Puedo prestártelo" : "Solicitar alquiler"
+                    kind === "loan" ? "Puedo prestártelo" : "Contactar y solicitar alquiler"
                   }
                   loading={busy}
                   disabled={message.trim().length < 5}
@@ -338,8 +359,24 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
                 return (
                   <View key={r.id} className="gap-2 border-t border-line dark:border-slate-700 pt-3">
                     <Text className="text-ink">
-                      {status[r.status]} · {r.message}
+                      <Text className="font-medium">{who[r.user_id]?.display_name ?? "…"}</Text> · {status[r.status]} · {r.message}
                     </Text>
+                    {["accepted", "delivered"].includes(r.status) && (() => {
+                      // Con el acuerdo hecho, cada parte ve cómo contactar a la otra.
+                      const other = who[r.user_id === user ? p.owner_id : r.user_id];
+                      const wa = whatsappNumber(other?.phone);
+                      return (
+                        <View className="gap-2 rounded-xl bg-blue-50 p-3 dark:bg-slate-700">
+                          <Text className="font-medium text-navy">Contacto: {other?.display_name ?? "…"}</Text>
+                          {wa ? (
+                            <PrimaryButton label={`WhatsApp ${other?.phone}`} variant="outline" onPress={() => void Linking.openURL(`https://wa.me/${wa}`)} />
+                          ) : (
+                            <Text className="text-sm text-muted">Esta persona no registró teléfono. Escríbele desde su perfil.</Text>
+                          )}
+                          <PrimaryButton label="Ver perfil" variant="outline" onPress={() => router.push({ pathname: "/profile/[id]", params: { id: other?.id ?? p.owner_id } })} />
+                        </View>
+                      );
+                    })()}
                     {r.status === "pending" && p.owner_id === user && (
                       <PrimaryButton
                         label="Aceptar"

@@ -32,6 +32,7 @@ const schema = z.object({
     .string()
     .trim()
     .regex(/^[a-zA-Z0-9._]*$/, "Solo letras, números, puntos o guion bajo")
+    .refine((v) => v.length === 0 || (v.length >= 3 && v.length <= 30), "Entre 3 y 30 caracteres")
     .optional(),
   displayName: z.string().min(3, "Ingresa tu nombre"),
   profession: z.string().min(2, "Ingresa tu ocupación"),
@@ -45,6 +46,28 @@ const schema = z.object({
   coverUrl: z.string().optional(),
 });
 type Values = z.infer<typeof schema>;
+
+const FIELD_LABELS: Record<string, string> = {
+  username: "Nombre de usuario",
+  displayName: "Nombre",
+  profession: "Profesión u ocupación",
+  bio: "Biografía",
+  city: "Distrito o ciudad",
+  region: "Región",
+};
+
+// El servidor devuelve objetos que no son Error: sin esto el usuario solo veía un mensaje genérico.
+function describeSaveError(error: unknown): string {
+  const e = (error ?? {}) as { code?: string; message?: string; details?: string };
+  const text = `${e.message ?? ""} ${e.details ?? ""}`.toLowerCase();
+  if (e.code === "23505" || text.includes("profiles_username") || text.includes("duplicate key"))
+    return "Ese nombre de usuario ya está en uso. Prueba con otro.";
+  if (e.code === "42501" || text.includes("permission denied"))
+    return "No se pudo guardar: la base de datos no permite cambiar ese dato (suele pasar con el nombre de usuario). Avisa al equipo para habilitarlo.";
+  if (text.includes("network") || text.includes("fetch"))
+    return "Sin conexión. Revisa tu internet e inténtalo otra vez.";
+  return e.message ? `No se pudo guardar: ${e.message}` : "No se pudo actualizar el perfil.";
+}
 
 export default function EditProfileScreen() {
   const { profile, updateProfile, isError, refresh } = useProfile();
@@ -100,6 +123,7 @@ function EditProfileForm({
   };
   const submit = handleSubmit(async (values) => {
     if (isProcessing) return;
+    setSubmitError("");
     try {
       const avatarUrl =
         isSupabaseConfigured && values.avatarUrl && !values.avatarUrl.startsWith("http")
@@ -114,15 +138,17 @@ function EditProfileForm({
       await updateProfile({ ...values, avatarUrl, coverUrl });
       goBackOr("/(tabs)/profile");
     } catch (error) {
-      setSubmitError(
-        error instanceof Error
-          ? error.message
-          : "No se pudo actualizar el perfil.",
-      );
+      setSubmitError(describeSaveError(error));
     }
+  }, (invalid) => {
+    // Los errores de cada campo pueden quedar fuera de pantalla: se resumen junto al botón.
+    const detalle = Object.entries(invalid)
+      .map(([name, err]) => `${FIELD_LABELS[name] ?? name}: ${(err as { message?: string })?.message ?? "revisa este dato"}`)
+      .join(" · ");
+    setSubmitError(`No se pudo guardar. Corrige → ${detalle}`);
   });
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Editar perfil" showBack />
       <Text className="px-6 py-2 text-xs text-muted dark:text-slate-400">{isProcessing ? "Preparando fotografía…" : PHOTO_GUIDANCE}</Text>
       <KeyboardAvoidingView
@@ -257,7 +283,7 @@ function EditProfileForm({
             )}
           />
           {Boolean(submitError) && (
-            <Text className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-brand dark:text-rose-400 dark:bg-rose-950">
+            <Text accessibilityRole="alert" className="mb-4 rounded-xl bg-red-50 p-3 text-sm text-brand dark:text-rose-400 dark:bg-rose-950">
               {submitError}
             </Text>
           )}

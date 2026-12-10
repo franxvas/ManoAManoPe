@@ -46,7 +46,7 @@ export default function DonationsScreen() {
 
   return (
     <SafeAreaView
-      edges={["top"]}
+      edges={["top", "bottom"]}
       style={{ flex: 1, backgroundColor: theme.background }}
     >
       <ScreenHeader

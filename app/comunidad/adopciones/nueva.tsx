@@ -52,7 +52,7 @@ export default function AdoptionFormScreen() {
   const existing = useQuery({ queryKey: ['adoption', id], queryFn: () => fetchAdoption(id!), enabled: Boolean(id) });
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={id ? 'Editar ficha' : 'Dar en adopción'} showBack />
       {id && existing.isLoading ? <ActivityIndicator className="mt-10" color={theme.red} /> : <AdoptionForm id={id} adoption={existing.data ?? undefined} />}
     </SafeAreaView>

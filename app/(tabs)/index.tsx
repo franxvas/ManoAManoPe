@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
-import { router, useFocusEffect } from 'expo-router';
-import { useState, useCallback } from 'react';
+import { router } from 'expo-router';
+import { useState } from 'react';
 import { FlatList, Pressable, RefreshControl, ScrollView, Text, View, Image, useColorScheme } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -20,7 +20,8 @@ import { useNearbyListings } from '@/hooks/use-nearby-listings';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { searchProfiles } from '@/services/profile';
 import type { Listing, ListingType } from '@/types/domain';
-import { getAlquileres, Recurso } from '@/features/recursos/recursosStore';
+import { useRentals, rentalPrice } from '@/features/recursos/rentals';
+import { photoUrl } from '@/features/comunidad/api';
 import { useAuth } from '@/features/auth/auth-provider';
 import { coincide, interesesDe } from '@/features/preferencias/intereses';
 
@@ -38,13 +39,9 @@ export default function HomeScreen() {
   const isDark = useColorScheme() === "dark";
   const [query, setQuery] = useState('');
   const [type, setType] = useState<ListingType | 'alquiler' | undefined>(undefined);
-  const [alquileresList, setAlquileresList] = useState<Recurso[]>([]);
-
-  useFocusEffect(
-    useCallback(() => {
-      setAlquileresList(getAlquileres());
-    }, [])
-  );
+  const rentals = useRentals();
+  const alquileresList = rentals.data?.posts ?? [];
+  const rentalOwners = rentals.data?.people ?? {};
 
   const { listings, isLoading, isError, refresh, cached } = useListings(query, type === 'alquiler' ? undefined : type);
   const { coordinates, isLocating, error: locationError, requestLocation, canAskAgain, openLocationSettings } = useDeviceLocation();
@@ -76,7 +73,7 @@ export default function HomeScreen() {
 
   // Filtrar alquileres si el tipo seleccionado es 'alquiler'
   const filteredAlquileres = alquileresList.filter(item =>
-    !query.trim() || `${item.titulo} ${item.propietario} ${item.condiciones}`.toLowerCase().includes(query.trim().toLowerCase())
+    !query.trim() || `${item.title} ${rentalOwners[item.owner_id]?.display_name ?? ''} ${item.description}`.toLowerCase().includes(query.trim().toLowerCase())
   );
 
   return (
@@ -157,7 +154,7 @@ export default function HomeScreen() {
                 <View className="h-5 w-1 rounded-full bg-red-600"/>
                 <Text className="font-display text-xl text-ink">{filteredAlquileres.length} resultados de Alquileres</Text>
               </View>
-              <Pressable accessibilityRole="button" onPress={() => router.push('/alquileres/nuevo')} className="bg-red-600 px-4 py-3 rounded-xl">
+              <Pressable accessibilityRole="button" onPress={() => router.push('/alquileres')} className="bg-red-600 px-4 py-3 rounded-xl">
                 <Text className="text-white font-bold text-sm">+ Publicar</Text>
               </Pressable>
             </View>
@@ -175,18 +172,19 @@ export default function HomeScreen() {
                   <Pressable
                     accessibilityRole="button"
                     className="w-48 bg-white dark:bg-slate-800 rounded-2xl border border-line dark:border-slate-700 overflow-hidden"
-                    onPress={() => router.push(`/alquileres/${item.id}` as any)}
+                    onPress={() => router.push({ pathname: '/alquileres', params: { postId: item.id } })}
                   >
                     <View className="relative">
-                      <Image source={{ uri: item.foto }} className="w-full h-32 bg-gray-200 dark:bg-slate-700" />
+                      <Image source={{ uri: item.photos[0] ? photoUrl(item.photos[0]) : undefined }} className="w-full h-32 bg-gray-200 dark:bg-slate-700" />
                       <View className="absolute top-2 left-2 bg-red-600 px-2 py-0.5 rounded-md">
                         <Text className="text-white text-[11px] font-bold uppercase">ALQUILER</Text>
                       </View>
                     </View>
                     <View className="p-3">
-                      <Text numberOfLines={2} className="font-medium text-sm text-ink mb-1">{item.titulo}</Text>
-                      <Text className="font-bold text-sm text-emerald-600 mb-1">{item.precio}</Text>
-                      <Text numberOfLines={1} className="text-[11px] text-muted">Por: {item.propietario}</Text>
+                      <Text numberOfLines={2} className="font-medium text-sm text-ink mb-1">{item.title}</Text>
+                      <Text className="font-bold text-sm text-emerald-600 mb-1">{rentalPrice(item)}</Text>
+                      <Text className="text-[11px] text-muted mb-1">Garantía S/ {item.deposit}</Text>
+                      <Text numberOfLines={1} className="text-[11px] text-muted">Publica: {rentalOwners[item.owner_id]?.display_name ?? '…'}</Text>
                     </View>
                   </Pressable>
                 )}

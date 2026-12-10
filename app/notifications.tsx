@@ -85,7 +85,7 @@ export default function NotificationsScreen() {
   }
   if (!isAuthenticated)
     return (
-      <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+      <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
         <ScreenHeader title="Notificaciones" showBack />
         <View className="flex-1 justify-center px-6">
           <EmptyState
@@ -107,7 +107,7 @@ export default function NotificationsScreen() {
     );
   return (
     <SafeAreaView
-      edges={["top"]}
+      edges={["top", "bottom"]}
       className="flex-1 bg-canvas dark:bg-slate-900"
     >
       <ScreenHeader title="Notificaciones" showBack />

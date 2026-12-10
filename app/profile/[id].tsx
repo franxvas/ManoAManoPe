@@ -58,10 +58,10 @@ export default function PublicProfileScreen() {
   const listings = isSupabaseConfigured ? (remoteListings.data ?? []) : demoListings.filter((item) => item.ownerId === id && item.status === 'published');
 
   if (remoteProfile.isLoading || remoteListings.isLoading) return <SafeAreaView className="flex-1 items-center justify-center bg-canvas dark:bg-slate-900"><ActivityIndicator color={colors.red} /><Text className="mt-3 text-muted dark:text-slate-400">Cargando perfil…</Text></SafeAreaView>;
-  if (!profile || remoteProfile.isError) return <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900"><ScreenHeader title="Perfil" showBack /><EmptyState icon="person-circle-outline" title="Perfil no disponible" description="No pudimos encontrar este perfil." /></SafeAreaView>;
+  if (!profile || remoteProfile.isError) return <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900"><ScreenHeader title="Perfil" showBack /><EmptyState icon="person-circle-outline" title="Perfil no disponible" description="No pudimos encontrar este perfil." /></SafeAreaView>;
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Perfil profesional" showBack />
       <FlatList
         data={listings}

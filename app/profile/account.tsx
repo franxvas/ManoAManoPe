@@ -12,7 +12,7 @@ export default function AccountScreen() {
   const { session, backendReady } = useAuth();
 
   return (
-    <SafeAreaView edges={['top']} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={['top', 'bottom']} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Cuenta y seguridad" showBack />
       <View className="m-5 rounded-3xl bg-white dark:bg-slate-800 p-5">
         <Text className="font-medium text-xs uppercase tracking-wide text-muted">Correo de acceso</Text><Text className="mt-2 font-sans text-base text-ink">{session?.user.email ?? 'demo@manoamano.pe'}</Text>

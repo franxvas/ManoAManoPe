@@ -16,7 +16,11 @@
       "environment": "preview"
     },
     "production": {
+      "distribution": "store",
       "autoIncrement": true,
+      "android": {
+        "buildType": "app-bundle"
+      },
       "environment": "production"
     }
   },

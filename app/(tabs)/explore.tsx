@@ -4,7 +4,7 @@ import * as Location from "expo-location";
 import { router } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Linking, Pressable, ScrollView, Text, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ListingCard } from "@/components/listing-card";
 import { NearbyMap } from "@/components/nearby-map";
@@ -24,6 +24,9 @@ import { getListingAmount } from "@/utils/format";
 import { useAuth } from "@/features/auth/auth-provider";
 import { errorMessage } from "@/utils/errors";
 
+// Menú flotante: 8 de margen + 70 de alto + 12 de separación. Se suma el espacio de la barra del sistema.
+const DOCK_CLEARANCE = 90;
+
 const BAGUA_REGION: MapRegion = {
   latitude: -5.6395,
   longitude: -78.5325,
@@ -40,6 +43,7 @@ const filters: { label: string; value?: ListingType }[] = [
 
 export default function ExploreScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { session } = useAuth();
   const [notice, setNotice] = useState("");
   const [saving, setSaving] = useState(false);
@@ -278,7 +282,8 @@ export default function ExploreScreen() {
             {mapMode === "satellite" ? "Mapa" : "Satélite"}
           </Text>
         </Pressable>
-        <View className="absolute bottom-28 left-0 right-0">
+        {/* Queda siempre por encima del menú flotante: su altura (68) + separación + espacio de la barra del sistema. */}
+        <View className="absolute left-0 right-0" style={{ bottom: Math.max(insets.bottom, 12) + DOCK_CLEARANCE }}>
           {selected ? (
             <View className="px-5">
               <View className="mb-2 flex-row items-center gap-2">

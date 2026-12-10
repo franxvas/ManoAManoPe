@@ -1,5 +1,6 @@
 import { router } from "expo-router";
 import { useState } from "react";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Modal, Pressable, Text, TextInput } from "react-native";
 import { PrimaryButton } from "@/components/primary-button";
 import { useProfile } from "@/hooks/use-profile";
@@ -41,6 +42,7 @@ function ReportSheet({
   onClose: () => void;
   onSend: (reason: string, details: string) => Promise<void>;
 }) {
+  const insets = useSafeAreaInsets();
   const [reason, setReason] = useState<string>();
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
@@ -73,7 +75,8 @@ function ReportSheet({
     <Modal visible={visible} transparent animationType="slide" onRequestClose={close}>
       <Pressable className="flex-1 justify-end bg-black/40" onPress={close}>
         <Pressable
-          className="gap-2 rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10"
+          className="gap-2 rounded-t-[32px] bg-white dark:bg-slate-800 p-6"
+          style={{ paddingBottom: insets.bottom + 24 }}
           onPress={(event) => event.stopPropagation()}
         >
           <Text className="font-display text-2xl text-navy">{title}</Text>

@@ -63,7 +63,7 @@ export default function Agenda() {
   };
   if (!authReady) return null;
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Agenda" showBack />
       <ScrollView
         contentContainerClassName="p-5 gap-4 pb-12"

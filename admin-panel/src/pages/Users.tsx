@@ -12,7 +12,14 @@ export function UsersPage() {
   const [status, setStatus] = useState<AccountStatus | ''>('');
   const { data, error, loading, reload } = useLoad(() => api.users(query, status || null), [query, status]);
   const [suspending, setSuspending] = useState<AdminUser | null>(null);
+  const [deleting, setDeleting] = useState<AdminUser | null>(null);
+  const [ok, setOk] = useState('');
   const [msg, setMsg] = useState('');
+
+  const askDelete = (u: AdminUser) => {
+    setMsg(''); setOk('');
+    if (window.confirm(`¿Eliminar la cuenta de ${u.display_name} (${u.email})? Esta acción no se puede deshacer.`)) setDeleting(u);
+  };
 
   const setState = async (u: AdminUser, next: AccountStatus) => {
     setMsg('');
@@ -33,6 +40,7 @@ export function UsersPage() {
         <button>Buscar</button>
       </form>
       {msg && <p className="error" role="alert">{msg}</p>}
+      {ok && <p className="ok" role="status">{ok}</p>}
       <Status loading={loading} error={error} empty={data && data.length === 0 ? 'Sin resultados.' : ''} />
       {data && data.length > 0 && (
         <div className="tablewrap"><table>
@@ -47,7 +55,7 @@ export function UsersPage() {
               <td>{fmt(u.last_active_at)}</td>
               <td className="row end">{!u.is_admin && (u.status === 'active'
                 ? <><button className="ghost" onClick={() => void setState(u, 'deactivated')}>Desactivar</button><button className="danger" onClick={() => setSuspending(u)}>Suspender</button></>
-                : <button onClick={() => void setState(u, 'active')}>Reactivar</button>)}</td>
+                : <button onClick={() => void setState(u, 'active')}>Reactivar</button>)}{!u.is_admin && <button className="danger" onClick={() => askDelete(u)}>Eliminar</button>}</td>
             </tr>))}</tbody>
         </table></div>
       )}
@@ -55,7 +63,17 @@ export function UsersPage() {
         <ReasonDialog title={`Suspender a ${suspending.display_name}`} confirm="Suspender" required withCode onCancel={() => setSuspending(null)}
           onConfirm={async (reason, code) => { await api.setStatus(suspending.id, 'suspended', reason, code); setSuspending(null); await reload(); }} />
       )}
-      <p className="muted small">Suspender pausa todas las publicaciones de la persona. Desactivar no las toca. Una cuenta desactivada por inactividad (90 días) la reactiva su dueña al iniciar sesión.</p>
+      {deleting && (
+        <ReasonDialog title={`Eliminar a ${deleting.display_name}`} confirm="Eliminar cuenta" required onCancel={() => setDeleting(null)}
+          onConfirm={async (reason) => {
+            const r = await api.deleteUser(deleting.id, reason);
+            setOk(r.result === 'deleted'
+              ? `La cuenta de ${deleting.display_name} se eliminó.`
+              : `La cuenta de ${deleting.display_name} tiene tratos o registros que otras personas necesitan, así que quedó anonimizada y sin acceso.`);
+            setDeleting(null); await reload();
+          }} />
+      )}
+      <p className="muted small">Eliminar borra la cuenta y lo suyo. Si tiene tratos o solicitudes con otras personas, se anonimiza (sin nombre, foto ni correo) para no romper esos registros. Suspender pausa todas las publicaciones de la persona. Desactivar no las toca. Una cuenta desactivada por inactividad (90 días) la reactiva su dueña al iniciar sesión.</p>
     </>
   );
 }

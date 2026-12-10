@@ -81,7 +81,7 @@ export default function ReviewScreen() {
     }
   }
   return (
-    <SafeAreaView edges={["top"]} className="flex-1 bg-canvas dark:bg-slate-900">
+    <SafeAreaView edges={["top", "bottom"]} className="flex-1 bg-canvas dark:bg-slate-900">
       <ScreenHeader title="Reseña del trato" showBack />
       <KeyboardAvoidingView
         className="flex-1"

@@ -35,7 +35,7 @@ export default function EventDetail() {
 
   if (query.isLoading) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Evento" showBack />
         <ActivityIndicator className="mt-10" color={theme.red} />
       </SafeAreaView>
@@ -43,7 +43,7 @@ export default function EventDetail() {
   }
   if (!event) {
     return (
-      <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+      <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
         <ScreenHeader title="Evento" showBack />
         <EmptyState icon="calendar-clear-outline" title="Evento no encontrado" description="Puede que lo hayan eliminado." />
       </SafeAreaView>
@@ -60,7 +60,7 @@ export default function EventDetail() {
   const openMap = () => void Linking.openURL(`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${event.place}, Bagua`)}`);
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={isWorkshop ? 'Taller' : 'Evento'} showBack />
       <ScrollView contentContainerClassName="pb-12">
         {event.photo ? (

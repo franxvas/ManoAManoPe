@@ -113,7 +113,7 @@ export default function EventFormScreen() {
   const noun = isWorkshop ? 'taller' : 'evento';
 
   return (
-    <SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: theme.background }}>
+    <SafeAreaView edges={['top', 'bottom']} style={{ flex: 1, backgroundColor: theme.background }}>
       <ScreenHeader title={id ? `Editar ${noun}` : `Nuevo ${noun}`} showBack />
       {id && existing.isLoading ? (
         <ActivityIndicator className="mt-10" color={theme.red} />

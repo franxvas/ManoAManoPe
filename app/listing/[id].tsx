@@ -6,7 +6,7 @@ import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Modal, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { PublicReviews } from '@/features/confianza/reviews';
 import { Avatar } from '@/components/avatar';
@@ -27,6 +27,7 @@ import { goBackOr } from '@/utils/navigation';
 
 export default function ListingDetailScreen() {
   const colors = useThemeColors();
+  const insets = useSafeAreaInsets();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const [carouselWidth, setCarouselWidth] = useState(Math.min(width, 760));
@@ -232,8 +233,8 @@ export default function ListingDetailScreen() {
           </View>
         </View>
       </ScrollView>
-      {Boolean(actionError) && <Pressable onPress={() => setActionError('')} className="absolute bottom-24 left-5 right-5 z-20 rounded-xl bg-red-50 p-3 dark:bg-red-950"><Text className="text-center text-sm text-brand dark:text-red-300">{actionError}</Text></Pressable>}
-      <View className="absolute bottom-0 left-0 right-0 flex-row gap-2 border-t border-line bg-white px-4 pb-7 pt-3 dark:border-slate-800 dark:bg-slate-900">
+      {Boolean(actionError) && <Pressable onPress={() => setActionError('')} style={{ bottom: Math.max(insets.bottom, 12) + 84 }} className="absolute left-5 right-5 z-20 rounded-xl bg-red-50 p-3 dark:bg-red-950"><Text className="text-center text-sm text-brand dark:text-red-300">{actionError}</Text></Pressable>}
+      <View className="absolute bottom-0 left-0 right-0 flex-row gap-2 border-t border-line bg-white px-4 pt-3 dark:border-slate-800 dark:bg-slate-900" style={{ paddingBottom: Math.max(insets.bottom, 12) + 12 }}>
         {ownListing ? (
           <PrimaryButton label="Editar mi publicación" className="flex-1" onPress={() => router.push({ pathname: '/publish/[type]', params: { type: listing.type, listingId: listing.id } })} />
         ) : (
@@ -247,7 +248,7 @@ export default function ListingDetailScreen() {
       <ReportListingModal listingId={listing.id} visible={reportVisible} onClose={() => setReportVisible(false)} />
       <Modal visible={offerVisible} transparent animationType="slide" onRequestClose={() => setOfferVisible(false)}>
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOfferVisible(false)}>
-          <Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10" onPress={(event) => event.stopPropagation()}>
+          <Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6" style={{ paddingBottom: insets.bottom + 24 }} onPress={(event) => event.stopPropagation()}>
             <View className="mb-5 h-1 w-12 self-center rounded-full bg-line" /><Text className="font-display text-2xl text-navy">Haz una oferta</Text><Text className="mt-2 font-sans text-sm text-muted">Precio publicado: {formatMoney(amount)}</Text>
             <View className="my-6 flex-row items-center rounded-2xl border border-line dark:border-slate-700 px-4"><Text className="font-display text-2xl text-brand dark:text-rose-300">S/</Text><TextInput value={offerAmount} onChangeText={setOfferAmount} keyboardType="decimal-pad" className="ml-3 h-16 flex-1 font-display text-3xl text-ink" autoFocus /></View>
             <PrimaryButton label="Enviar oferta" onPress={() => void submitOffer()} /><Pressable onPress={() => setOfferVisible(false)} className="mt-3 py-3"><Text className="text-center font-medium text-muted">Cancelar</Text></Pressable>
