@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { api, type UserReport } from '../api';
-import { Badge, ReasonDialog, Status, fmt, useLoad } from '../ui';
+import { Badge, CODE_LABEL, ReasonDialog, Status, fmt, useLoad } from '../ui';
 
 const REASON: Record<string, string> = {
   estafa: 'Estafa', suplantacion: 'Suplantación', acoso: 'Acoso', ofensivo: 'Ofensivo', spam: 'Spam', otro: 'Otro',
@@ -37,8 +37,21 @@ export function UserReportsPage() {
               <Badge tone="bad">{r.reports} {r.reports === 1 ? 'denuncia' : 'denuncias'}</Badge>
             </div>
           </div>
+          {r.suspension_code === 'denuncias' && (
+            <p className="small"><Badge tone="warn">{CODE_LABEL.denuncias}</Badge> La cuenta se suspendió sola al llegar a 5 denuncias de personas verificadas.
+              Si descartas las denuncias, se reactiva.</p>)}
           <ul>{r.items.map((i, k) => (
-            <li key={k}><strong>{REASON[i.reason] ?? i.reason}</strong> — {i.details || 'sin detalle'} <span className="muted small">({i.reporter}, {fmt(i.at)})</span></li>))}</ul>
+            <li key={k}><strong>{REASON[i.reason] ?? i.reason}</strong> — {i.details || 'sin detalle'} <span className="muted small">({i.reporter}, {fmt(i.at)})</span>
+              {i.evidence && i.evidence.length > 0 && (
+                <details>
+                  <summary className="small">Conversación denunciada ({i.evidence.length} mensajes)</summary>
+                  <div className="evidence">{i.evidence.map((m, n) => (
+                    <p key={n} className={m.from === 'denunciado' ? 'msg bad' : 'msg'}>
+                      <span className="muted small">{m.from === 'denunciado' ? 'Denunciado' : 'Denunciante'} · {fmt(m.at)}</span><br />
+                      {m.type === 'text' ? m.body : `[${m.type}]`}
+                    </p>))}</div>
+                </details>)}
+            </li>))}</ul>
           {filter === 'open' && !r.is_admin && (
             <div className="row end">
               <button className="ghost" onClick={() => void dismiss(r)}>Descartar</button>

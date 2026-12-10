@@ -16,6 +16,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { FormField } from "@/components/form-field";
 import { PrimaryButton } from "@/components/primary-button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { GoogleButton } from "@/features/auth/google-button";
 import { goBackOr } from "@/utils/navigation";
 
 const schema = z.object({
@@ -115,6 +116,7 @@ export default function LoginScreen() {
             loading={isSubmitting}
             onPress={() => void submit()}
           />
+          <GoogleButton returnTo={returnTo} onError={(message) => setError("root", { message })} />
           <Text className="mt-6 text-center font-sans text-muted">
             ¿Aún no tienes cuenta?{" "}
             <Text

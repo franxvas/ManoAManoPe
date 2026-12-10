@@ -42,6 +42,37 @@ export async function offersServices(): Promise<boolean> {
   return !error && (count ?? 0) > 0;
 }
 
+export interface RucResult {
+  valid: boolean;
+  tipo: 'persona' | 'empresa';
+  razon_social: string;
+  estado: string;
+  condicion: string;
+  ruc_hint: string;
+  owner_match: boolean;
+  message?: string;
+}
+
+/** Lo último que respondió SUNAT para esta cuenta (o null si nunca validó un RUC). */
+export const myRucCheck = () => trustRpc<{
+  ruc_hint: string; razon_social: string; tipo: 'persona' | 'empresa'; estado: string; condicion: string; valid: boolean;
+} | null>('my_ruc_check');
+
+/** Consulta el RUC en SUNAT a través de la Edge Function (el token del proveedor nunca está en la app). */
+export async function verifyRuc(ruc: string): Promise<RucResult> {
+  if (!supabase) throw new Error('Necesitas una sesión real para validar tu RUC.');
+  const { data, error } = await supabase.functions.invoke('verify-ruc', { body: { ruc } });
+  if (error) {
+    let message = 'No pudimos validar el RUC en este momento.';
+    try {
+      const body = await (error as { context?: Response }).context?.json();
+      if (body?.error) message = body.error;
+    } catch {}
+    throw new Error(message);
+  }
+  return data as RucResult;
+}
+
 export const myVerifications = () => trustRpc<MyVerification[]>('my_verification_requests');
 
 /** Sube los archivos a la carpeta privada de la persona y envía la solicitud. */

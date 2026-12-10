@@ -2,7 +2,7 @@ import { supabase } from './supabase';
 
 export type AccountStatus = 'active' | 'deactivated' | 'suspended';
 
-export type SuspensionCode = 'fraude' | 'incumplimiento' | 'spam' | 'otro';
+export type SuspensionCode = 'fraude' | 'incumplimiento' | 'spam' | 'otro' | 'denuncias';
 
 export interface Dashboard {
   pending_verifications: number;
@@ -12,6 +12,19 @@ export interface Dashboard {
   suspended_users: number;
   deactivated_users: number;
   total_users: number;
+}
+
+export interface EvidenceMessage { at: string; from: 'denunciante' | 'denunciado'; type: string; body: string }
+export interface RucCheck {
+  hint: string;
+  razon_social: string;
+  tipo: 'persona' | 'empresa';
+  estado: string;
+  condicion: string;
+  direccion: string | null;
+  owner_match: boolean;
+  checked_at: string;
+  other_accounts: number;
 }
 
 export interface VerificationDoc { id: string; type: string; name: string; path: string }
@@ -28,10 +41,19 @@ export interface Verification {
   username: string | null;
   email: string;
   identity_verified: boolean;
+  ruc: RucCheck | null;
   documents: VerificationDoc[];
 }
 
-export interface ReportItem { reason: string; details: string | null; reporter: string; at: string; status: string }
+export interface ReportItem {
+  reason: string;
+  details: string | null;
+  reporter: string;
+  at: string;
+  status: string;
+  conversation_id?: string | null;
+  evidence?: EvidenceMessage[] | null;
+}
 export interface Report {
   listing_id: string;
   title: string;
@@ -51,6 +73,7 @@ export interface UserReport {
   username: string | null;
   email: string;
   account_status: AccountStatus;
+  suspension_code: SuspensionCode | null;
   is_admin: boolean;
   published_listings: number;
   reports: number;

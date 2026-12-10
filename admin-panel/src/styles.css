@@ -27,3 +27,7 @@ nav { display:flex; flex-wrap:wrap; gap:.25rem; }
 th, td { text-align:left; padding:.6rem .75rem; border-bottom:1px solid var(--line); vertical-align:top; } th { color:var(--muted); font-weight:600; font-size:.82rem; }
 .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:grid; place-items:center; padding:1rem; }
 .dialog { background:var(--card); border-radius:12px; padding:1.25rem; width:min(460px,100%); }
+.ruc { border:1px solid var(--line); border-radius:8px; padding:.6rem .8rem; margin:.5rem 0; }
+.evidence { border-left:3px solid var(--line); padding-left:.75rem; margin:.4rem 0; max-height:260px; overflow:auto; }
+.evidence .msg { margin:.35rem 0; } .evidence .msg.bad { color:var(--bad); }
+details summary { cursor:pointer; }

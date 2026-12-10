@@ -41,6 +41,20 @@ export function VerificationsPage() {
               {v.identity_verified ? <Badge tone="ok">DNI verificado</Badge> : <Badge tone="warn">Sin DNI verificado</Badge>}</div>
           </div>
           {v.message && <p>“{v.message}”</p>}
+          {v.ruc && (
+            <div className="ruc">
+              <strong>SUNAT:</strong> {v.ruc.razon_social} · RUC {v.ruc.hint} ({v.ruc.tipo})
+              <div className="row wrap">
+                <Badge tone={v.ruc.estado === 'ACTIVO' ? 'ok' : 'bad'}>{v.ruc.estado}</Badge>
+                <Badge tone={v.ruc.condicion === 'HABIDO' ? 'ok' : 'bad'}>{v.ruc.condicion}</Badge>
+                {v.ruc.tipo === 'persona'
+                  ? <Badge tone={v.ruc.owner_match ? 'ok' : 'bad'}>{v.ruc.owner_match ? 'DNI coincide con la cuenta' : 'DNI no coincide'}</Badge>
+                  : <Badge tone="warn">Empresa: verifica la titularidad con los documentos</Badge>}
+                {v.ruc.other_accounts > 0 && <Badge tone="bad">{v.ruc.other_accounts} otra(s) cuenta(s) usan este RUC</Badge>}
+              </div>
+              {v.ruc.direccion && <div className="muted small">{v.ruc.direccion}</div>}
+            </div>)}
+          {v.kind === 'business' && !v.ruc && <p className="muted small">Sin consulta a SUNAT registrada.</p>}
           <div className="row wrap">{v.documents.map((d) => (
             <button key={d.id} className="ghost" onClick={() => void open(d.path)}>{DOC[d.type] ?? d.type}: {d.name}</button>))}</div>
           {v.status === 'pending' ? (

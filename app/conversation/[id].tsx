@@ -15,6 +15,7 @@ import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from '@/features/auth/auth-provider';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { fetchRemoteConversation, fetchRemoteMessages, markRemoteMessagesRead, removeRealtimeChannel, respondRemoteOffer, sendRemoteMessage, sendRemoteOffer, subscribeToConversation } from '@/services/social';
+import { ReportUserModal } from '@/features/confianza/report';
 import { useAppStore } from '@/stores/app-store';
 import type { Offer } from '@/types/domain';
 import { formatMoney, getListingAmount } from '@/utils/format';
@@ -45,6 +46,7 @@ export default function ConversationScreen() {
   const [counterParent, setCounterParent] = useState<string>();
   const [amount, setAmount] = useState('');
   const [actionError, setActionError] = useState('');
+  const [reportVisible, setReportVisible] = useState(false);
   const offersById = Object.fromEntries(offers.map((offer) => [offer.id, offer]));
 
   useEffect(() => {
@@ -82,7 +84,7 @@ export default function ConversationScreen() {
             <Avatar uri={conversation.participantAvatar} name={conversation.participantName} size={43} />
             <View className="ml-3 flex-1"><Text className="font-display text-lg text-navy">{conversation.participantName}</Text><Text className="font-sans text-[11px] text-success dark:text-emerald-300">{conversation.participantId ? 'Toca para ver su perfil' : 'Activo recientemente'}</Text></View>
           </Pressable>
-          <Pressable onPress={() => Alert.alert('Conversación', undefined, [{ text: 'Ver publicación', onPress: () => router.push({ pathname: '/listing/[id]', params: { id: listing.id } }) }, { text: 'Cancelar', style: 'cancel' }])} className="h-10 w-10 items-center justify-center" accessibilityLabel="Opciones de conversación"><Ionicons name="ellipsis-vertical" size={22} color={colors.navy} /></Pressable>
+          <Pressable onPress={() => Alert.alert('Conversación', undefined, [{ text: 'Ver publicación', onPress: () => router.push({ pathname: '/listing/[id]', params: { id: listing.id } }) }, ...(isSupabaseConfigured && conversation.participantId ? [{ text: 'Denunciar conversación', style: 'destructive' as const, onPress: () => setReportVisible(true) }] : []), { text: 'Cancelar', style: 'cancel' as const }])} className="h-10 w-10 items-center justify-center" accessibilityLabel="Opciones de conversación"><Ionicons name="ellipsis-vertical" size={22} color={colors.navy} /></Pressable>
         </View>
         <Pressable onPress={() => router.push({ pathname: '/listing/[id]', params: { id: listing.id } })} className="mx-4 mt-3 flex-row items-center rounded-2xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-3">
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-red-50 dark:bg-rose-950"><Ionicons name="pricetag-outline" size={21} color={colors.red} /></View>
@@ -122,6 +124,7 @@ export default function ConversationScreen() {
       <Modal visible={offerVisible} transparent animationType="slide" onRequestClose={() => setOfferVisible(false)}>
         <Pressable className="flex-1 justify-end bg-black/40" onPress={() => setOfferVisible(false)}><Pressable className="rounded-t-[32px] bg-white dark:bg-slate-800 p-6 pb-10" onPress={(event) => event.stopPropagation()}><View className="mb-5 h-1 w-12 self-center rounded-full bg-line" /><Text className="font-display text-2xl text-navy">{counterParent ? 'Enviar contraoferta' : 'Hacer una oferta'}</Text><Text className="mt-2 font-sans text-sm text-muted">Propón un monto para llegar a un acuerdo.</Text><View className="my-6 flex-row items-center rounded-2xl border border-line dark:border-slate-700 px-4"><Text className="font-display text-2xl text-brand dark:text-rose-300">S/</Text><TextInput value={amount} onChangeText={setAmount} keyboardType="decimal-pad" className="ml-3 h-16 flex-1 font-display text-3xl text-ink" /></View><PrimaryButton label={counterParent ? 'Enviar contraoferta' : 'Enviar oferta'} onPress={() => void submitOffer()} /></Pressable></Pressable>
       </Modal>
+      {Boolean(conversation.participantId) && <ReportUserModal userId={conversation.participantId!} conversationId={id} visible={reportVisible} onClose={() => setReportVisible(false)} />}
     </SafeAreaView>
   );
 }

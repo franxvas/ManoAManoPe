@@ -25,6 +25,7 @@ export function AccountGate({ children }: PropsWithChildren) {
 
   const suspended = accountState === 'suspended';
   const fraud = accountInfo.code === 'fraude';
+  const preventive = accountInfo.code === 'denuncias';
   const pending = accountInfo.appealStatus === 'pending';
 
   const run = async (action: () => Promise<{ error?: string }>) => {
@@ -47,7 +48,9 @@ export function AccountGate({ children }: PropsWithChildren) {
         </Text>
         <Text className="text-center leading-6 text-ink">
           {suspended
-            ? 'Un administrador suspendió tu cuenta por incumplir las normas de la comunidad. Mientras tanto no puedes publicar ni escribir.'
+            ? (preventive
+              ? 'Recibiste varias denuncias de personas verificadas, así que suspendimos tu cuenta de forma preventiva mientras un administrador las revisa. Mientras tanto no puedes publicar ni escribir. Si crees que es un error, puedes apelar.'
+              : 'Un administrador suspendió tu cuenta por incumplir las normas de la comunidad. Mientras tanto no puedes publicar ni escribir.')
             : 'Pasaron 3 meses sin que usaras la app, así que desactivamos tu cuenta por seguridad. Tus datos y publicaciones siguen guardados.'}
         </Text>
         {suspended && Boolean(accountReason) && (

@@ -1,6 +1,8 @@
+import { router } from "expo-router";
 import { useState } from "react";
 import { Modal, Pressable, Text, TextInput } from "react-native";
 import { PrimaryButton } from "@/components/primary-button";
+import { useProfile } from "@/hooks/use-profile";
 import { trustRpc } from "./api";
 
 export const reportReasons = [
@@ -28,9 +30,12 @@ function ReportSheet({
   visible,
   onClose,
   onSend,
+  locked,
 }: {
   title: string;
   thanks: string;
+  /** Si existe, en lugar del formulario se muestra este aviso con una acción. */
+  locked?: { message: string; action: string; onAction: () => void };
   reasons: readonly { value: string; label: string }[];
   visible: boolean;
   onClose: () => void;
@@ -72,7 +77,14 @@ function ReportSheet({
           onPress={(event) => event.stopPropagation()}
         >
           <Text className="font-display text-2xl text-navy">{title}</Text>
-          {!sent &&
+          {locked && (
+            <>
+              <Text className="leading-6 text-ink">{locked.message}</Text>
+              <PrimaryButton label={locked.action} onPress={() => { close(); locked.onAction(); }} />
+              <PrimaryButton label="Ahora no" variant="outline" onPress={close} />
+            </>
+          )}
+          {!locked && !sent &&
             reasons.map((r) => (
               <Pressable
                 key={r.value}
@@ -82,7 +94,7 @@ function ReportSheet({
                 <Text className="text-ink">{r.label}</Text>
               </Pressable>
             ))}
-          {!sent && (
+          {!locked && !sent && (
             <TextInput
               value={details}
               onChangeText={setDetails}
@@ -92,10 +104,10 @@ function ReportSheet({
               className="min-h-16 rounded-xl border border-line dark:border-slate-700 px-4 py-3 text-ink"
             />
           )}
-          {Boolean(message) && (
+          {!locked && Boolean(message) && (
             <Text className={sent ? "text-success dark:text-emerald-300" : "text-brand dark:text-rose-300"}>{message}</Text>
           )}
-          {sent ? (
+          {locked ? null : sent ? (
             <PrimaryButton label="Cerrar" onPress={close} />
           ) : (
             <PrimaryButton
@@ -133,24 +145,42 @@ export function ReportListingModal({
   );
 }
 
+/**
+ * Denuncia a una persona. Solo pueden denunciar cuentas con identidad verificada (DNI): así cada denuncia
+ * viene de una persona real y única. Con `conversationId`, la denuncia incluye una copia de los últimos
+ * mensajes de esa conversación como evidencia para el administrador.
+ */
 export function ReportUserModal({
   userId,
+  conversationId,
   visible,
   onClose,
 }: {
   userId: string;
+  conversationId?: string;
   visible: boolean;
   onClose: () => void;
 }) {
+  const { profile } = useProfile();
+  const notVerified = Boolean(profile) && !profile?.verified;
   return (
     <ReportSheet
-      title="Denunciar a esta persona"
+      title={conversationId ? "Denunciar esta conversación" : "Denunciar a esta persona"}
       thanks="Gracias. Un administrador revisará tu denuncia. La persona no sabrá quién la hizo."
       reasons={userReportReasons}
       visible={visible}
       onClose={onClose}
+      locked={notVerified ? {
+        message: "Para evitar denuncias falsas, solo las cuentas con identidad verificada pueden denunciar. Verifica tu DNI y vuelve a intentarlo.",
+        action: "Verificar mi identidad",
+        onAction: () => router.push("/confianza/verificar"),
+      } : undefined}
       onSend={async (reason, details) => {
-        await trustRpc("report_user", { p_user_id: userId, p_reason: reason, p_details: details });
+        if (conversationId) {
+          await trustRpc("report_conversation", { p_conversation_id: conversationId, p_reason: reason, p_details: details });
+        } else {
+          await trustRpc("report_user", { p_user_id: userId, p_reason: reason, p_details: details });
+        }
       }}
     />
   );

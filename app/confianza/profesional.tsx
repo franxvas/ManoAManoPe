@@ -8,7 +8,7 @@ import { PrimaryButton } from '@/components/primary-button';
 import { ScreenHeader } from '@/components/screen-header';
 import { useAuth } from '@/features/auth/auth-provider';
 import {
-  MAX_DOCS, myVerifications, offersServices, submitVerification, validateDoc,
+  MAX_DOCS, myRucCheck, myVerifications, offersServices, submitVerification, validateDoc, verifyRuc,
   type DocType, type MyVerification, type PickedDoc, type VerificationKind,
 } from '@/features/confianza/professional';
 import { useThemeColors } from '@/hooks/use-theme-colors';
@@ -36,6 +36,11 @@ export default function ProfessionalVerificationScreen() {
   const [requests, setRequests] = useState<MyVerification[]>([]);
   // null = comprobando. El CV solo aplica a quienes ofrecen servicios.
   const [isServiceProvider, setIsServiceProvider] = useState<boolean | null>(null);
+  // RUC del negocio: debe estar ACTIVO y HABIDO en SUNAT antes de poder enviar la solicitud.
+  const [ruc, setRuc] = useState('');
+  const [rucBusy, setRucBusy] = useState(false);
+  const [rucError, setRucError] = useState('');
+  const [rucResult, setRucResult] = useState<{ valid: boolean; razon_social: string; estado: string; condicion: string; ruc_hint: string; tipo: string } | null>(null);
 
   const refresh = useCallback(() => { myVerifications().then(setRequests).catch(() => {}); }, []);
   useEffect(() => { if (session) refresh(); }, [session, refresh]);
@@ -47,6 +52,26 @@ export default function ProfessionalVerificationScreen() {
   }, [session]);
 
   const professionalLocked = isServiceProvider === false;
+
+  useEffect(() => {
+    if (!session) return;
+    let live = true;
+    void myRucCheck().then((r) => { if (live && r) setRucResult(r); }).catch(() => {});
+    return () => { live = false; };
+  }, [session]);
+
+  const checkRuc = async () => {
+    setRucBusy(true);
+    setRucError('');
+    try {
+      const result = await verifyRuc(ruc);
+      setRucResult(result);
+      if (!result.valid && result.message) setRucError(result.message);
+    } catch (e) {
+      setRucError((e as Error).message);
+    }
+    setRucBusy(false);
+  };
 
   const pending = requests.some((r) => r.kind === kind && r.status === 'pending');
 
@@ -124,6 +149,27 @@ export default function ProfessionalVerificationScreen() {
               Si tienes un local, usa «Negocio / local».
             </Text>
           )}
+          {kind === 'business' && (
+            <View className="gap-2 rounded-2xl bg-canvas p-4 dark:bg-slate-900">
+              <Text className="font-medium text-sm text-navy">1. Valida tu RUC en SUNAT</Text>
+              <Text className="text-[11px] leading-4 text-muted">
+                Debe figurar ACTIVO y HABIDO. Si es un RUC de persona natural (empieza con 10), debe corresponder al DNI que verificaste.
+              </Text>
+              <TextInput value={ruc} onChangeText={(t) => { setRuc(t.replace(/\D/g, '').slice(0, 11)); if (rucError) setRucError(''); }}
+                keyboardType="number-pad" maxLength={11} placeholder="Ej. 20601030013" placeholderTextColor={colors.muted}
+                accessibilityLabel="Número de RUC de 11 dígitos"
+                className="rounded-xl border border-line bg-white px-4 py-3 text-lg tracking-widest text-ink dark:border-slate-700 dark:bg-slate-800" />
+              <PrimaryButton label={rucBusy ? 'Consultando SUNAT…' : 'Validar RUC'} variant="outline" loading={rucBusy}
+                disabled={rucBusy || ruc.length !== 11} onPress={() => void checkRuc()} />
+              {Boolean(rucError) && <Text accessibilityRole="alert" className="text-xs text-brand">{rucError}</Text>}
+              {rucResult && (
+                <Text className={`text-xs leading-5 ${rucResult.valid ? 'text-green-700' : 'text-brand'}`}>
+                  {rucResult.valid ? '✓ ' : '✗ '}{rucResult.razon_social} · RUC {rucResult.ruc_hint} · {rucResult.estado} / {rucResult.condicion}
+                </Text>
+              )}
+              <Text className="mt-1 font-medium text-sm text-navy">2. Adjunta tus documentos</Text>
+            </View>
+          )}
           <Text className="text-xs leading-5 text-muted">
             Un administrador revisará tus documentos. Solo tú y el equipo de administración pueden verlos; no se
             muestran en tu perfil. Aceptamos PDF, JPG, PNG o WebP de hasta 10 MB (máx. {MAX_DOCS}).
@@ -161,7 +207,7 @@ export default function ProfessionalVerificationScreen() {
           {needsDoc && docs.length > 0 && <Text className="text-xs text-muted">Incluye al menos tu CV o un certificado.</Text>}
 
           <PrimaryButton label={busy ? 'Enviando…' : 'Enviar para revisión'} loading={busy}
-            disabled={busy || pending || docs.length === 0 || needsDoc || !session || (kind === 'professional' && professionalLocked)} onPress={() => void send()} />
+            disabled={busy || pending || docs.length === 0 || needsDoc || !session || (kind === 'professional' && professionalLocked) || (kind === 'business' && !rucResult?.valid)} onPress={() => void send()} />
         </View>
       </ScrollView>
     </SafeAreaView>

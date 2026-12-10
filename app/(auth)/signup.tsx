@@ -16,6 +16,7 @@ import { z } from "zod";
 import { FormField } from "@/components/form-field";
 import { PrimaryButton } from "@/components/primary-button";
 import { useAuth } from "@/features/auth/auth-provider";
+import { GoogleButton } from "@/features/auth/google-button";
 import { goBackOr } from "@/utils/navigation";
 
 const schema = z
@@ -123,6 +124,7 @@ export default function SignupScreen() {
                 loading={isSubmitting}
                 onPress={() => void submit()}
               />
+              <GoogleButton onError={(message) => setError("root", { message })} />
               <Text className="mt-5 text-center font-sans text-muted">
                 Al continuar aceptas los términos y la política de privacidad.
               </Text>

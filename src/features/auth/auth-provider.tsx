@@ -1,8 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import type { Session } from '@supabase/supabase-js';
 import { useQueryClient } from '@tanstack/react-query';
+import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type PropsWithChildren } from 'react';
+import { Platform } from 'react-native';
 
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
 
@@ -33,10 +36,14 @@ interface AuthContextValue {
   refreshAccount: () => Promise<void>;
   signIn: (email: string, password: string) => Promise<AuthResult>;
   signUp: (name: string, email: string, password: string) => Promise<AuthResult>;
+  signInWithGoogle: () => Promise<AuthResult>;
   recoverPassword: (email: string) => Promise<AuthResult>;
   signOut: () => Promise<void>;
   continueAsGuest: () => void;
 }
+
+// Cierra la ventana del navegador cuando Google devuelve a la app (necesario en web).
+WebBrowser.maybeCompleteAuthSession();
 
 const NO_ACCOUNT_INFO: AccountInfo = { code: null, canAppeal: false, appealStatus: null, appealResponse: null };
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -160,6 +167,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     return error ? { error: error.message } : data.session ? {} : { needsConfirmation: true };
   }, []);
 
+  // Inicio de sesión con Google (Supabase Auth). Confirma que el correo es real; NO verifica la identidad.
+  // Web: redirección normal. Móvil: se abre el navegador del sistema y se lee la sesión del enlace de retorno.
+  const signInWithGoogle = useCallback(async (): Promise<AuthResult> => {
+    if (!supabase) return { error: 'Iniciar sesión con Google requiere conexión con el servidor.' };
+    if (Platform.OS === 'web') {
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: globalThis.location?.origin } });
+      return error ? { error: error.message } : {};
+    }
+    const redirectTo = Linking.createURL('auth-callback');
+    const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
+    if (error || !data.url) return { error: error?.message ?? 'No se pudo iniciar con Google.' };
+    const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (result.type !== 'success') return {}; // la persona cerró la ventana
+    const params = new URLSearchParams(result.url.split('#')[1] ?? result.url.split('?')[1] ?? '');
+    const failure = params.get('error_description') ?? params.get('error');
+    if (failure) return { error: failure.replace(/\+/g, ' ') };
+    const accessToken = params.get('access_token');
+    const refreshToken = params.get('refresh_token');
+    if (!accessToken || !refreshToken) return { error: 'Google no devolvió una sesión válida. Inténtalo otra vez.' };
+    const { error: sessionError } = await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken });
+    return sessionError ? { error: sessionError.message } : {};
+  }, []);
+
   const recoverPassword = useCallback(async (email: string): Promise<AuthResult> => {
     if (!supabase) return {};
     const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: 'manoamano://reset-password' });
@@ -182,8 +212,8 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const value = useMemo<AuthContextValue>(() => ({
     session, loading: loading || !guestChecked, isGuest: accessMode === 'guest', isAuthenticated: Boolean(session) || accessMode === 'demo', backendReady: isSupabaseConfigured,
     accountState, accountReason, accountInfo, reactivateAccount, submitAppeal, refreshAccount,
-    signIn, signUp, recoverPassword, signOut, continueAsGuest,
-  }), [accessMode, accountInfo, accountReason, accountState, continueAsGuest, guestChecked, loading, reactivateAccount, recoverPassword, refreshAccount, session, signIn, signOut, signUp, submitAppeal]);
+    signIn, signUp, signInWithGoogle, recoverPassword, signOut, continueAsGuest,
+  }), [accessMode, accountInfo, accountReason, accountState, continueAsGuest, guestChecked, loading, reactivateAccount, recoverPassword, refreshAccount, session, signIn, signInWithGoogle, signOut, signUp, submitAppeal]);
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
