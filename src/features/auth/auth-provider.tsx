@@ -48,6 +48,24 @@ interface AuthContextValue {
 // Cierra la ventana del navegador cuando Google devuelve a la app (necesario en web).
 WebBrowser.maybeCompleteAuthSession();
 
+// Dirección a la que Supabase devuelve a la persona desde los enlaces del correo y desde Google.
+// Debe estar en Supabase → Authentication → URL Configuration → Redirect URLs.
+const redirectUrl = (path: string) =>
+  Platform.OS === 'web' ? `${globalThis.location?.origin ?? ''}/${path}` : Linking.createURL(path);
+
+/** Lee la sesión que Supabase deja en la dirección de retorno (móvil: los enlaces no se procesan solos). */
+async function handleAuthUrl(url: string) {
+  if (!supabase || Platform.OS === 'web') return;
+  if (!/access_token=|[?&]code=/.test(url)) return;
+  const params = new URLSearchParams(url.split('#')[1] ?? url.split('?')[1] ?? '');
+  const code = params.get('code');
+  const accessToken = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+  if (code) await supabase.auth.exchangeCodeForSession(code).catch(() => {});
+  else if (accessToken && refreshToken) await supabase.auth.setSession({ access_token: accessToken, refresh_token: refreshToken }).catch(() => {});
+  if (params.get('type') === 'recovery') router.replace('/(auth)/reset-password');
+}
+
 const NO_ACCOUNT_INFO: AccountInfo = { code: null, canAppeal: false, appealStatus: null, appealResponse: null };
 const AuthContext = createContext<AuthContextValue | null>(null);
 // Recuerda que la persona eligió "Explorar como invitado" para no volver a la bienvenida al recargar.
@@ -67,6 +85,14 @@ export function AuthProvider({ children }: PropsWithChildren) {
       .then((value) => { if (value === '1') setAccessMode((mode) => (mode === 'none' ? 'guest' : mode)); })
       .catch(() => {})
       .finally(() => setGuestChecked(true));
+  }, []);
+
+  // Enlaces que abren la app: confirmación de correo, recuperar contraseña y vuelta de Google.
+  useEffect(() => {
+    if (Platform.OS === 'web') return;
+    void Linking.getInitialURL().then((url) => { if (url) void handleAuthUrl(url); });
+    const sub = Linking.addEventListener('url', ({ url }) => void handleAuthUrl(url));
+    return () => sub.remove();
   }, []);
 
   const continueAsGuest = useCallback(() => {
@@ -166,7 +192,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
       setAccessMode('demo');
       return {};
     }
-    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name } } });
+    const { data, error } = await supabase.auth.signUp({ email, password, options: { data: { display_name: name }, emailRedirectTo: redirectUrl('auth-callback') } });
     return error ? { error: error.message } : data.session ? {} : { needsConfirmation: true };
   }, []);
 
@@ -175,10 +201,10 @@ export function AuthProvider({ children }: PropsWithChildren) {
   const signInWithGoogle = useCallback(async (): Promise<AuthResult> => {
     if (!supabase) return { error: 'Iniciar sesión con Google requiere conexión con el servidor.' };
     if (Platform.OS === 'web') {
-      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: globalThis.location?.origin } });
+      const { error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: redirectUrl('auth-callback') } });
       return error ? { error: error.message } : {};
     }
-    const redirectTo = Linking.createURL('auth-callback');
+    const redirectTo = redirectUrl('auth-callback');
     const { data, error } = await supabase.auth.signInWithOAuth({ provider: 'google', options: { redirectTo, skipBrowserRedirect: true } });
     if (error || !data.url) return { error: error?.message ?? 'No se pudo iniciar con Google.' };
     const result = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
@@ -202,7 +228,7 @@ export function AuthProvider({ children }: PropsWithChildren) {
 
   const recoverPassword = useCallback(async (email: string): Promise<AuthResult> => {
     if (!supabase) return {};
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: 'manoamano://reset-password' });
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: redirectUrl('reset-password') });
     return error ? { error: error.message } : {};
   }, []);
 

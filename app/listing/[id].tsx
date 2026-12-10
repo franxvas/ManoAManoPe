@@ -4,8 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useQuery } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Modal, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View } from 'react-native';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { ActivityIndicator, FlatList, Modal, Platform, Pressable, ScrollView, Text, TextInput, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { PublicReviews } from '@/features/confianza/reviews';
@@ -30,6 +30,8 @@ export default function ListingDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { width } = useWindowDimensions();
   const [carouselWidth, setCarouselWidth] = useState(Math.min(width, 760));
+  const [photoIndex, setPhotoIndex] = useState(0);
+  const carouselRef = useRef<FlatList<string>>(null);
   const localListing = useAppStore((state) => state.listings.find((item) => item.id === id));
   const remote = useQuery({ queryKey: ['listing', id], queryFn: () => fetchListing(id), enabled: isSupabaseConfigured && Boolean(id) });
   const listing = isSupabaseConfigured ? remote.data : localListing;
@@ -45,6 +47,23 @@ export default function ListingDetailScreen() {
   const amount = useMemo(() => listing ? getListingAmount(listing.price, listing.budget) : undefined, [listing]);
   const hasInfo = Boolean(listing && (listing.condition || listing.serviceArea || listing.availability || listing.homeService || listing.shippingAvailable));
   const palette = listing ? listingColors[listing.type] : undefined;
+
+  const photoCount = listing?.images.length ?? 0;
+  // Si cambia el ancho (girar el celular o redimensionar la web), se mantiene la foto actual.
+  useEffect(() => {
+    if (photoCount > 1) carouselRef.current?.scrollToOffset({ offset: photoIndex * carouselWidth, animated: false });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [carouselWidth]);
+  const goToPhoto = useCallback((index: number) => {
+    const next = Math.max(0, Math.min(photoCount - 1, index));
+    setPhotoIndex(next);
+    carouselRef.current?.scrollToOffset({ offset: next * carouselWidth, animated: true });
+  }, [carouselWidth, photoCount]);
+  // Funciona con el dedo (celular) y con las flechas o la rueda (web): siempre se lee la posición real.
+  const onPhotoScroll = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const next = Math.round(e.nativeEvent.contentOffset.x / carouselWidth);
+    if (next !== photoIndex && next >= 0 && next < photoCount) setPhotoIndex(next);
+  };
 
   if (remote.isLoading) {
     return (
@@ -99,9 +118,14 @@ export default function ListingDetailScreen() {
           if (w > 0 && Math.abs(w - carouselWidth) > 2) setCarouselWidth(w);
         }}
       >
+        <View>
         <FlatList
+          ref={carouselRef}
           horizontal
           pagingEnabled
+          onScroll={onPhotoScroll}
+          scrollEventThrottle={16}
+          getItemLayout={(_, index) => ({ length: carouselWidth, offset: carouselWidth * index, index })}
           data={listing.images.length ? listing.images : ['']}
           keyExtractor={(_, index) => String(index)}
           renderItem={({ item }) => (
@@ -122,6 +146,37 @@ export default function ListingDetailScreen() {
           )}
           showsHorizontalScrollIndicator={false}
         />
+        {photoCount > 1 && (
+          <>
+            <View pointerEvents="none" className="absolute bottom-3 right-3 rounded-full bg-black/60 px-3 py-1">
+              <Text accessibilityLabel={`Foto ${photoIndex + 1} de ${photoCount}`} className="font-medium text-xs text-white">{photoIndex + 1} de {photoCount}</Text>
+            </View>
+            <View pointerEvents="none" className="absolute bottom-3 left-0 right-0 flex-row items-center justify-center gap-1.5">
+              <View className="flex-row items-center gap-1.5 rounded-full bg-black/40 px-2.5 py-1.5">
+                {listing.images.map((_, i) => (
+                  <View key={i} className={`h-2 rounded-full ${i === photoIndex ? 'w-4 bg-white' : 'w-2 bg-white/50'}`} />
+                ))}
+              </View>
+            </View>
+            {Platform.OS === 'web' && (
+              <>
+                {photoIndex > 0 && (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Foto anterior" onPress={() => goToPhoto(photoIndex - 1)}
+                    className="absolute left-3 top-1/2 -mt-5 h-10 w-10 items-center justify-center rounded-full bg-black/55">
+                    <Ionicons name="chevron-back" size={24} color="#FFFFFF" />
+                  </Pressable>
+                )}
+                {photoIndex < photoCount - 1 && (
+                  <Pressable accessibilityRole="button" accessibilityLabel="Foto siguiente" onPress={() => goToPhoto(photoIndex + 1)}
+                    className="absolute right-3 top-1/2 -mt-5 h-10 w-10 items-center justify-center rounded-full bg-black/55">
+                    <Ionicons name="chevron-forward" size={24} color="#FFFFFF" />
+                  </Pressable>
+                )}
+              </>
+            )}
+          </>
+        )}
+        </View>
         <View className="px-5 py-5">
           <View style={palette ? { backgroundColor: palette.background } : undefined} className="self-start rounded-full px-3.5 py-1.5">
             <Text style={palette ? { color: palette.foreground } : undefined} className="font-medium text-[11px] uppercase tracking-wide">{listingLabels[listing.type]}</Text>
