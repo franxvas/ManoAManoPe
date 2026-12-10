@@ -36,6 +36,8 @@ export default function ConversationScreen() {
   const remoteMessages = useQuery({ queryKey: ['conversation-messages', id], queryFn: () => fetchRemoteMessages(id), enabled: isSupabaseConfigured && Boolean(id) });
   const conversation = isSupabaseConfigured ? remoteConversation.data?.conversation : localConversation;
   const listing = isSupabaseConfigured ? remoteConversation.data?.listing : localListing;
+  const isRental = Boolean(remoteConversation.data?.isRental);
+  const openPost = () => (isRental ? router.push({ pathname: '/alquileres', params: { postId: listing?.id } }) : router.push({ pathname: '/listing/[id]', params: { id: listing!.id } }));
   const messages = isSupabaseConfigured ? (remoteMessages.data?.messages ?? []) : localMessages;
   const offers = isSupabaseConfigured ? (remoteMessages.data?.offers ?? []) : localOffers;
   const sendMessage = useAppStore((state) => state.sendMessage);
@@ -99,14 +101,14 @@ export default function ConversationScreen() {
             <Avatar uri={conversation.participantAvatar} name={conversation.participantName} size={43} />
             <View className="ml-3 flex-1"><Text className="font-display text-lg text-navy">{conversation.participantName}</Text><Text className="font-sans text-[11px] text-success dark:text-emerald-300">{conversation.participantId ? 'Toca para ver su perfil' : 'Activo recientemente'}</Text></View>
           </Pressable>
-          <Pressable onPress={() => Alert.alert('Conversación', undefined, [{ text: 'Ver publicación', onPress: () => router.push({ pathname: '/listing/[id]', params: { id: listing.id } }) }, ...(isSupabaseConfigured && conversation.participantId ? [{ text: 'Denunciar conversación', style: 'destructive' as const, onPress: () => setReportVisible(true) }] : []), { text: 'Cancelar', style: 'cancel' as const }])} className="h-10 w-10 items-center justify-center" accessibilityLabel="Opciones de conversación"><Ionicons name="ellipsis-vertical" size={22} color={colors.navy} /></Pressable>
+          <Pressable onPress={() => Alert.alert('Conversación', undefined, [{ text: isRental ? 'Ver alquiler' : 'Ver publicación', onPress: openPost }, ...(isSupabaseConfigured && conversation.participantId ? [{ text: 'Denunciar conversación', style: 'destructive' as const, onPress: () => setReportVisible(true) }] : []), { text: 'Cancelar', style: 'cancel' as const }])} className="h-10 w-10 items-center justify-center" accessibilityLabel="Opciones de conversación"><Ionicons name="ellipsis-vertical" size={22} color={colors.navy} /></Pressable>
         </View>
-        {!keyboardOpen && <Pressable onPress={() => router.push({ pathname: '/listing/[id]', params: { id: listing.id } })} className="mx-4 mt-3 flex-row items-center rounded-2xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-3">
+        {!keyboardOpen && <Pressable onPress={openPost} className="mx-4 mt-3 flex-row items-center rounded-2xl border border-line dark:border-slate-700 bg-white dark:bg-slate-800 p-3">
           <View className="h-11 w-11 items-center justify-center rounded-xl bg-red-50 dark:bg-rose-950"><Ionicons name="pricetag-outline" size={21} color={colors.red} /></View>
           <View className="ml-3 flex-1"><Text className="font-medium text-sm text-ink" numberOfLines={1}>{listing.title}</Text><Text className="mt-1 font-display text-base text-brand dark:text-rose-300">{formatMoney(getListingAmount(listing.price, listing.budget))}</Text></View>
           <Ionicons name="chevron-forward" size={19} color={colors.muted} />
         </Pressable>}
-        {!keyboardOpen && isSupabaseConfigured && conversation.status === 'accepted' && listing.type !== 'need' && (
+        {!keyboardOpen && isSupabaseConfigured && conversation.status === 'accepted' && !isRental && listing.type !== 'need' && (
           <Pressable accessibilityRole="button" onPress={() => router.push({ pathname: '/confianza/confirmar', params: { conversationId: id } })} className="mx-4 mt-2 flex-row items-center rounded-2xl bg-success p-3">
             <Ionicons name="shield-checkmark-outline" size={22} color="white" />
             <View className="ml-3 flex-1"><Text className="font-medium text-sm text-white">{listing.type === 'service' ? 'Confirmar servicio' : 'Confirmar entrega'} y calificar</Text><Text className="font-sans text-[11px] text-white">Con un código de 6 dígitos, luego dejas tu reseña</Text></View>
@@ -131,7 +133,7 @@ export default function ConversationScreen() {
         </View>
         {Boolean(actionError) && <Pressable onPress={() => setActionError('')} className="mx-4 mb-2 rounded-xl bg-red-50 dark:bg-rose-950 p-3"><Text className="text-center text-xs text-brand dark:text-rose-300">{actionError}</Text></Pressable>}
         <View style={{ paddingBottom: keyboardOpen ? 12 : 12 + insets.bottom }} className="flex-row items-end gap-2 border-t border-line bg-white px-3 pt-3 dark:border-slate-800 dark:bg-slate-900">
-          <Pressable onPress={() => openOffer()} className="h-11 w-11 items-center justify-center rounded-full bg-red-50 dark:bg-slate-800" accessibilityLabel="Hacer oferta"><Ionicons name="pricetag" size={21} color={colors.red} /></Pressable>
+          {!isRental && <Pressable onPress={() => openOffer()} className="h-11 w-11 items-center justify-center rounded-full bg-red-50 dark:bg-slate-800" accessibilityLabel="Hacer oferta"><Ionicons name="pricetag" size={21} color={colors.red} /></Pressable>}
           <View className="min-h-11 flex-1 flex-row items-center rounded-2xl border border-line bg-canvas px-4 dark:border-slate-700 dark:bg-slate-800"><TextInput value={body} onChangeText={setBody} placeholder="Escribe un mensaje..." placeholderTextColor={colors.muted} multiline style={Platform.OS === 'web' ? ({ outlineStyle: 'none', outlineWidth: 0 } as never) : undefined} className="max-h-24 flex-1 py-3 font-sans text-[15px] text-ink dark:text-slate-100" /></View>
           <Pressable disabled={!body.trim()} onPress={() => void submitText()} className={`h-11 w-11 items-center justify-center rounded-full bg-brand ${body.trim() ? '' : 'opacity-40'}`} accessibilityLabel="Enviar mensaje"><Ionicons name="send" size={19} color="white" /></Pressable>
         </View>

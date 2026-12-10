@@ -17,6 +17,7 @@ import { PhotoPicker, type Photo } from "@/features/comunidad/components";
 import { photoUrl, uploadPhotos } from "@/features/comunidad/api";
 import { FavoriteButton } from "@/features/guardados/favorite-button";
 import { fetchPeople, rentalPrice, whatsappNumber } from "./rentals";
+import { openRemoteRentalConversation } from "@/services/social";
 interface Post {
   photos: string[];
   id: string;
@@ -227,35 +228,28 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
                 <Text className="text-sm text-muted">Garantía: S/ {p.deposit} (aparte del alquiler)</Text>
               </View>
             )}
-            {p.owner_id !== user && (() => {
-              const owner = who[p.owner_id];
-              const wa = whatsappNumber(owner?.phone);
-              const requested = !!user && query.data.responses.some((r) => r.post_id === p.id && r.user_id === user);
-              const hello = encodeURIComponent(`Hola ${owner?.display_name ?? ""}, vi tu publicación «${p.title}» en Mano a Mano y me interesa.`);
-              const contact = () => {
-                if (wa) void Linking.openURL(`https://wa.me/${wa}?text=${hello}`);
-                else router.push({ pathname: "/profile/[id]", params: { id: p.owner_id } });
-              };
-              return (
-                <PrimaryButton
-                  label={kind === "loan" ? "Puedo prestártelo" : "Contactar"}
-                  loading={busy}
-                  onPress={() => {
-                    if (!user) return router.push("/(auth)/login");
-                    if (requested) return contact();
-                    void run(async () => {
+            {p.owner_id !== user && (
+              <PrimaryButton
+                label={kind === "loan" ? "Puedo prestártelo" : "Contactar"}
+                loading={busy}
+                onPress={() => {
+                  if (!user) return router.push("/(auth)/login");
+                  void run(async () => {
+                    const requested = query.data.responses.some((r) => r.post_id === p.id && r.user_id === user);
+                    if (!requested) {
                       const r = await supabase!.from("resource_responses").insert({
                         post_id: p.id,
                         user_id: user,
                         message: `Hola, me interesa «${p.title}».`,
                       });
                       if (r.error) throw r.error;
-                      contact();
-                    });
-                  }}
-                />
-              );
-            })()}
+                    }
+                    const conversationId = await openRemoteRentalConversation(p.id);
+                    router.push({ pathname: "/conversation/[id]", params: { id: conversationId } });
+                  });
+                }}
+              />
+            )}
             {query.data.responses
               .filter((r) => r.post_id === p.id)
               .map((r) => {
