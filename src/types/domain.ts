@@ -16,6 +16,10 @@ export interface Profile {
   region: string;
   sellerMode: boolean;
   verified: boolean;
+  /** Aprobada por un administrador tras revisar CV y certificados (solo quienes ofrecen servicios). */
+  professionalVerified?: boolean;
+  /** Aprobada por un administrador tras revisar RUC o licencia del local. */
+  businessVerified?: boolean;
   ratingAverage: number;
   ratingCount: number;
   serviceArea?: string;

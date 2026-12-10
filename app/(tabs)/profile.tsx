@@ -14,6 +14,7 @@ import { PublicReviews } from "@/features/confianza/reviews";
 import { Avatar } from "@/components/avatar";
 import { ScreenHeader } from "@/components/screen-header";
 import { StarRating } from "@/components/star-rating";
+import { VerificationLabels } from "@/components/verification-labels";
 import { VerifiedBadge } from "@/components/verified-badge";
 import { useThemeColors } from '@/hooks/use-theme-colors';
 import { useAuth } from "@/features/auth/auth-provider";
@@ -184,6 +185,7 @@ export default function ProfileScreen() {
             </Text>
             {profile.verified && <VerifiedBadge size={22} />}
           </View>
+          <VerificationLabels professional={profile.professionalVerified} business={profile.businessVerified} />
 
           <Text className="mt-1 font-sans text-sm text-muted dark:text-slate-400">
             {profile.profession}
