@@ -17,6 +17,7 @@ import { PhotoPicker, type Photo } from "@/features/comunidad/components";
 import { photoUrl, uploadPhotos } from "@/features/comunidad/api";
 import { FavoriteButton } from "@/features/guardados/favorite-button";
 import { fetchPeople, rentalPrice, whatsappNumber } from "./rentals";
+import { openRemoteRentalConversation } from "@/services/social";
 interface Post {
   photos: string[];
   id: string;
@@ -51,7 +52,6 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
     [price, P] = useState(""),
     [deposit, G] = useState("0"),
     [unit, U] = useState("dia"),
-    [message, M] = useState(""),
     [busy, B] = useState(false),
     [error, X] = useState("");
   const query = useQuery({
@@ -181,6 +181,142 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
             />
           </>
         )}
+        {query.isLoading && <Text className="text-ink">Cargando publicaciones…</Text>}
+        {query.data?.posts.length === 0 && <Text className="text-muted">{postId ? 'Este contenido ya no está disponible.' : 'Todavía no hay publicaciones.'}</Text>}
+        {!!postId && <PrimaryButton variant="outline" label={kind === 'loan' ? 'Ver todos los préstamos' : 'Ver todos los alquileres'} onPress={() => router.replace(kind === 'loan' ? '/prestamos' : '/alquileres')} />}
+        {query.data?.posts.filter((p) => !postId || p.id === postId).map((p) => (
+          <View key={p.id} className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-4">
+            <View className="flex-row items-start">
+              <Text className="flex-1 font-display text-xl text-navy">{p.title}</Text>
+              <FavoriteButton type="resource" id={p.id} size="sm" />
+            </View>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Ver perfil de quien publicó"
+              onPress={() => router.push({ pathname: "/profile/[id]", params: { id: p.owner_id } })}
+              className="flex-row items-center gap-2"
+            >
+              {who[p.owner_id]?.avatar_url ? (
+                <Image source={{ uri: who[p.owner_id]!.avatar_url! }} style={{ width: 28, height: 28, borderRadius: 14 }} contentFit="cover" />
+              ) : null}
+              <Text className="flex-1 text-sm text-muted">
+                Publicado por <Text className="font-medium text-navy">{who[p.owner_id]?.display_name ?? "…"}</Text> · Ver perfil
+              </Text>
+            </Pressable>
+            {p.photos?.map((path) => (
+              <Image
+                key={path}
+                source={{ uri: photoUrl(path) }}
+                style={{ width: "100%", height: 180, borderRadius: 12 }}
+                contentFit="cover"
+              />
+            ))}
+            <Text className="text-ink">{p.description}</Text>
+            <Text className="text-muted">
+              {p.zone} ·{" "}
+              {new Date(p.starts_at).toLocaleDateString("es-PE", {
+                timeZone: "America/Lima",
+              })}{" "}
+              al{" "}
+              {new Date(p.ends_at).toLocaleDateString("es-PE", {
+                timeZone: "America/Lima",
+              })}
+            </Text>
+            {kind === "rental" && (
+              <View className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950">
+                <Text className="font-display text-2xl text-emerald-700 dark:text-emerald-300">{rentalPrice(p)}</Text>
+                <Text className="text-sm text-muted">Garantía: S/ {p.deposit} (aparte del alquiler)</Text>
+              </View>
+            )}
+            {p.owner_id !== user && (
+              <PrimaryButton
+                label={kind === "loan" ? "Puedo prestártelo" : "Contactar"}
+                loading={busy}
+                onPress={() => {
+                  if (!user) return router.push("/(auth)/login");
+                  void run(async () => {
+                    const requested = query.data.responses.some((r) => r.post_id === p.id && r.user_id === user);
+                    if (!requested) {
+                      const r = await supabase!.from("resource_responses").insert({
+                        post_id: p.id,
+                        user_id: user,
+                        message: `Hola, me interesa «${p.title}».`,
+                      });
+                      if (r.error) throw r.error;
+                    }
+                    const conversationId = await openRemoteRentalConversation(p.id);
+                    router.push({ pathname: "/conversation/[id]", params: { id: conversationId } });
+                  });
+                }}
+              />
+            )}
+            {query.data.responses
+              .filter((r) => r.post_id === p.id)
+              .map((r) => {
+                const provider = kind === "loan" ? r.user_id : p.owner_id;
+                const action = (name: string) =>
+                  void run(async () => {
+                    const result = await supabase!.rpc(
+                      "change_resource_response",
+                      { p_response: r.id, p_action: name },
+                    );
+                    if (result.error) throw result.error;
+                  });
+                return (
+                  <View key={r.id} className="gap-2 border-t border-line dark:border-slate-700 pt-3">
+                    <Text className="text-ink">
+                      <Text className="font-medium">{who[r.user_id]?.display_name ?? "…"}</Text> · {status[r.status]} · {r.message}
+                    </Text>
+                    {["accepted", "delivered"].includes(r.status) && (() => {
+                      // Con el acuerdo hecho, cada parte ve cómo contactar a la otra.
+                      const other = who[r.user_id === user ? p.owner_id : r.user_id];
+                      const wa = whatsappNumber(other?.phone);
+                      return (
+                        <View className="gap-2 rounded-xl bg-blue-50 p-3 dark:bg-slate-700">
+                          <Text className="font-medium text-navy">Contacto: {other?.display_name ?? "…"}</Text>
+                          {wa ? (
+                            <PrimaryButton label={`WhatsApp ${other?.phone}`} variant="outline" onPress={() => void Linking.openURL(`https://wa.me/${wa}`)} />
+                          ) : (
+                            <Text className="text-sm text-muted">Esta persona no registró teléfono. Escríbele desde su perfil.</Text>
+                          )}
+                          <PrimaryButton label="Ver perfil" variant="outline" onPress={() => router.push({ pathname: "/profile/[id]", params: { id: other?.id ?? p.owner_id } })} />
+                        </View>
+                      );
+                    })()}
+                    {r.status === "pending" && p.owner_id === user && (
+                      <PrimaryButton
+                        label="Aceptar"
+                        loading={busy}
+                        onPress={() => action("accept")}
+                      />
+                    )}
+                    {r.status === "accepted" && provider === user && (
+                      <PrimaryButton
+                        label="Registrar entrega"
+                        loading={busy}
+                        onPress={() => action("deliver")}
+                      />
+                    )}
+                    {r.status === "delivered" && provider === user && (
+                      <PrimaryButton
+                        label="Confirmar devolución recibida"
+                        loading={busy}
+                        onPress={() => action("return")}
+                      />
+                    )}
+                    {["pending", "accepted"].includes(r.status) && (
+                      <PrimaryButton
+                        label="Cancelar acuerdo"
+                        loading={busy}
+                        variant="outline"
+                        onPress={() => action("cancel")}
+                      />
+                    )}
+                  </View>
+                );
+              })}
+          </View>
+        ))}
         {!user ? (
           <PrimaryButton
             label="Iniciar sesión para publicar"
@@ -258,159 +394,6 @@ export function ResourceScreen({ kind }: { kind: "loan" | "rental" }) {
             />
           </Disclosure>
         )}
-        {query.isLoading && <Text className="text-ink">Cargando publicaciones…</Text>}
-        {query.data?.posts.length === 0 && <Text className="text-muted">{postId ? 'Este contenido ya no está disponible.' : 'Todavía no hay publicaciones.'}</Text>}
-        {!!postId && <PrimaryButton variant="outline" label={kind === 'loan' ? 'Ver todos los préstamos' : 'Ver todos los alquileres'} onPress={() => router.replace(kind === 'loan' ? '/prestamos' : '/alquileres')} />}
-        {!!user && (query.data?.posts.length ?? 0) > 0 && (
-          <FormField
-            label={
-              kind === "loan"
-                ? "Mensaje para prestar el objeto"
-                : "Mensaje para solicitar el alquiler"
-            }
-            placeholder={kind === "loan" ? "Escribe aquí y luego toca «Puedo prestártelo» en la publicación" : "Escribe aquí y luego toca «Solicitar alquiler» en la publicación"}
-            value={message}
-            onChangeText={M}
-            multiline
-            maxLength={1000}
-          />
-        )}
-        {query.data?.posts.filter((p) => !postId || p.id === postId).map((p) => (
-          <View key={p.id} className="gap-3 rounded-2xl bg-white dark:bg-slate-800 p-4">
-            <View className="flex-row items-start">
-              <Text className="flex-1 font-display text-xl text-navy">{p.title}</Text>
-              <FavoriteButton type="resource" id={p.id} size="sm" />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Ver perfil de quien publicó"
-              onPress={() => router.push({ pathname: "/profile/[id]", params: { id: p.owner_id } })}
-              className="flex-row items-center gap-2"
-            >
-              {who[p.owner_id]?.avatar_url ? (
-                <Image source={{ uri: who[p.owner_id]!.avatar_url! }} style={{ width: 28, height: 28, borderRadius: 14 }} contentFit="cover" />
-              ) : null}
-              <Text className="flex-1 text-sm text-muted">
-                Publicado por <Text className="font-medium text-navy">{who[p.owner_id]?.display_name ?? "…"}</Text> · Ver perfil
-              </Text>
-            </Pressable>
-            {p.photos?.map((path) => (
-              <Image
-                key={path}
-                source={{ uri: photoUrl(path) }}
-                style={{ width: "100%", height: 180, borderRadius: 12 }}
-                contentFit="cover"
-              />
-            ))}
-            <Text className="text-ink">{p.description}</Text>
-            <Text className="text-muted">
-              {p.zone} ·{" "}
-              {new Date(p.starts_at).toLocaleDateString("es-PE", {
-                timeZone: "America/Lima",
-              })}{" "}
-              al{" "}
-              {new Date(p.ends_at).toLocaleDateString("es-PE", {
-                timeZone: "America/Lima",
-              })}
-            </Text>
-            {kind === "rental" && (
-              <View className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950">
-                <Text className="font-display text-2xl text-emerald-700 dark:text-emerald-300">{rentalPrice(p)}</Text>
-                <Text className="text-sm text-muted">Garantía: S/ {p.deposit} (aparte del alquiler)</Text>
-              </View>
-            )}
-            {user &&
-              p.owner_id !== user &&
-              !query.data.responses.some(
-                (r) => r.post_id === p.id && r.user_id === user,
-              ) && (
-                <PrimaryButton
-                  label={
-                    kind === "loan" ? "Puedo prestártelo" : "Contactar y solicitar alquiler"
-                  }
-                  loading={busy}
-                  disabled={message.trim().length < 5}
-                  onPress={() =>
-                    void run(async () => {
-                      const r = await supabase!
-                        .from("resource_responses")
-                        .insert({
-                          post_id: p.id,
-                          user_id: user,
-                          message: message.trim(),
-                        });
-                      if (r.error) throw r.error;
-                    })
-                  }
-                />
-              )}
-            {query.data.responses
-              .filter((r) => r.post_id === p.id)
-              .map((r) => {
-                const provider = kind === "loan" ? r.user_id : p.owner_id;
-                const action = (name: string) =>
-                  void run(async () => {
-                    const result = await supabase!.rpc(
-                      "change_resource_response",
-                      { p_response: r.id, p_action: name },
-                    );
-                    if (result.error) throw result.error;
-                  });
-                return (
-                  <View key={r.id} className="gap-2 border-t border-line dark:border-slate-700 pt-3">
-                    <Text className="text-ink">
-                      <Text className="font-medium">{who[r.user_id]?.display_name ?? "…"}</Text> · {status[r.status]} · {r.message}
-                    </Text>
-                    {["accepted", "delivered"].includes(r.status) && (() => {
-                      // Con el acuerdo hecho, cada parte ve cómo contactar a la otra.
-                      const other = who[r.user_id === user ? p.owner_id : r.user_id];
-                      const wa = whatsappNumber(other?.phone);
-                      return (
-                        <View className="gap-2 rounded-xl bg-blue-50 p-3 dark:bg-slate-700">
-                          <Text className="font-medium text-navy">Contacto: {other?.display_name ?? "…"}</Text>
-                          {wa ? (
-                            <PrimaryButton label={`WhatsApp ${other?.phone}`} variant="outline" onPress={() => void Linking.openURL(`https://wa.me/${wa}`)} />
-                          ) : (
-                            <Text className="text-sm text-muted">Esta persona no registró teléfono. Escríbele desde su perfil.</Text>
-                          )}
-                          <PrimaryButton label="Ver perfil" variant="outline" onPress={() => router.push({ pathname: "/profile/[id]", params: { id: other?.id ?? p.owner_id } })} />
-                        </View>
-                      );
-                    })()}
-                    {r.status === "pending" && p.owner_id === user && (
-                      <PrimaryButton
-                        label="Aceptar"
-                        loading={busy}
-                        onPress={() => action("accept")}
-                      />
-                    )}
-                    {r.status === "accepted" && provider === user && (
-                      <PrimaryButton
-                        label="Registrar entrega"
-                        loading={busy}
-                        onPress={() => action("deliver")}
-                      />
-                    )}
-                    {r.status === "delivered" && provider === user && (
-                      <PrimaryButton
-                        label="Confirmar devolución recibida"
-                        loading={busy}
-                        onPress={() => action("return")}
-                      />
-                    )}
-                    {["pending", "accepted"].includes(r.status) && (
-                      <PrimaryButton
-                        label="Cancelar acuerdo"
-                        loading={busy}
-                        variant="outline"
-                        onPress={() => action("cancel")}
-                      />
-                    )}
-                  </View>
-                );
-              })}
-          </View>
-        ))}
       </ScrollView>
     </SafeAreaView>
   );

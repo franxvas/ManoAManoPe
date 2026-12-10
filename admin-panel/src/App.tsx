@@ -66,6 +66,7 @@ export default function App() {
   const [ready, setReady] = useState(false);
   const [admin, setAdmin] = useState(false);
   const [tab, setTab] = useState<Tab>('inicio');
+  const [userFilter, setUserFilter] = useState<'' | 'active' | 'deactivated' | 'suspended'>('');
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => { setSession(data.session); setReady(true); });
@@ -93,7 +94,7 @@ export default function App() {
         <strong>Mano a Mano · Administración</strong>
         <nav>
           {TABS.map(([id, label]) => (
-            <button key={id} className={tab === id ? 'tab active' : 'tab'} onClick={() => setTab(id)}>{label}</button>
+            <button key={id} className={tab === id ? 'tab active' : 'tab'} onClick={() => { setUserFilter(''); setTab(id); }}>{label}</button>
           ))}
         </nav>
         <div className="row">
@@ -102,12 +103,12 @@ export default function App() {
         </div>
       </header>
       <main className="content">
-        {tab === 'inicio' && <DashboardPage go={(t) => setTab(t as Tab)} />}
+        {tab === 'inicio' && <DashboardPage go={(t, st) => { setUserFilter((st ?? '') as typeof userFilter); setTab(t as Tab); }} />}
         {tab === 'verificaciones' && <VerificationsPage />}
         {tab === 'denuncias' && <ReportsPage />}
         {tab === 'personas' && <UserReportsPage />}
         {tab === 'apelaciones' && <AppealsPage />}
-        {tab === 'usuarios' && <UsersPage />}
+        {tab === 'usuarios' && <UsersPage key={userFilter} initialStatus={userFilter} />}
         {tab === 'registro' && <AuditPage />}
       </main>
     </div>

@@ -6,14 +6,14 @@ import type { Conversation, Listing, Message, Offer } from '@/types/domain';
 interface ProfileRow { id: string; display_name: string; avatar_url: string | null }
 interface ListingRow { id: string; title: string; price: number | null; budget: number | null; type: Listing['type'] }
 interface ConversationRow {
-  id: string; listing_id: string; buyer_id: string; seller_id: string; status: string; last_message_at: string;
-  buyer: ProfileRow; seller: ProfileRow; listing: ListingRow;
+  id: string; listing_id: string | null; resource_post_id: string | null; buyer_id: string; seller_id: string; status: string; last_message_at: string;
+  buyer: ProfileRow; seller: ProfileRow; listing: ListingRow | null; resource: { id: string; title: string; price: number | null } | null;
 }
 interface MessageRow { id: string; conversation_id: string; sender_id: string | null; body: string; message_type: Message['messageType']; offer_id: string | null; created_at: string; read_at: string | null }
 interface OfferRow { id: string; conversation_id: string; listing_id: string; sender_id: string; receiver_id: string; amount: number; currency: 'PEN'; status: Offer['status']; parent_offer_id: string | null; created_at: string }
 
-export interface RemoteConversation extends Conversation { buyerId: string; sellerId: string }
-export interface RemoteConversationDetail { conversation: RemoteConversation; listing: ListingRow }
+export interface RemoteConversation extends Conversation { buyerId: string; sellerId: string; resourcePostId?: string }
+export interface RemoteConversationDetail { conversation: RemoteConversation; listing: ListingRow; isRental: boolean }
 
 function requireClient() {
   if (!supabase) throw new Error('Supabase no está configurado');
@@ -27,11 +27,17 @@ export async function openRemoteConversation(listingId: string) {
   return String(data);
 }
 
+export async function openRemoteRentalConversation(postId: string) {
+  const { data, error } = await requireClient().rpc('open_or_create_resource_conversation', { p_post_id: postId });
+  if (error) throw error;
+  return String(data);
+}
+
 export async function fetchRemoteConversations(): Promise<RemoteConversation[]> {
   const client = requireClient();
   const { data: auth } = await client.auth.getUser();
   if (!auth.user) return [];
-  const { data, error } = await client.from('conversations').select('id,listing_id,buyer_id,seller_id,status,last_message_at,buyer:profiles!buyer_id(id,display_name,avatar_url),seller:profiles!seller_id(id,display_name,avatar_url),listing:listings(id,title,price,budget,type)').order('last_message_at', { ascending: false });
+  const { data, error } = await client.from('conversations').select('id,listing_id,buyer_id,seller_id,status,last_message_at,buyer:profiles!buyer_id(id,display_name,avatar_url),seller:profiles!seller_id(id,display_name,avatar_url),listing:listings(id,title,price,budget,type),resource:resource_posts(id,title,price)').order('last_message_at', { ascending: false });
   if (error) throw error;
   const rows = data as unknown as ConversationRow[];
   const ids = rows.map((row) => row.id);
@@ -46,8 +52,8 @@ export async function fetchRemoteConversations(): Promise<RemoteConversation[]> 
   return rows.map((row) => {
     const counterpart = row.buyer_id === auth.user!.id ? row.seller : row.buyer;
     return {
-      id: row.id, listingId: row.listing_id, participantId: row.buyer_id === auth.user!.id ? row.seller_id : row.buyer_id, participantName: counterpart.display_name, participantAvatar: counterpart.avatar_url ?? '',
-      lastMessage: messageByConversation.get(row.id) ?? row.listing.title, lastMessageAt: row.last_message_at, unreadCount: unreadByConversation.get(row.id) ?? 0,
+      id: row.id, listingId: row.listing_id ?? row.resource_post_id ?? '', resourcePostId: row.resource_post_id ?? undefined, participantId: row.buyer_id === auth.user!.id ? row.seller_id : row.buyer_id, participantName: counterpart.display_name, participantAvatar: counterpart.avatar_url ?? '',
+      lastMessage: messageByConversation.get(row.id) ?? row.listing?.title ?? row.resource?.title ?? '', lastMessageAt: row.last_message_at, unreadCount: unreadByConversation.get(row.id) ?? 0,
       status: normalizeConversationStatus(row.status), buyerId: row.buyer_id, sellerId: row.seller_id,
     };
   });
@@ -58,9 +64,14 @@ export async function fetchRemoteConversation(id: string): Promise<RemoteConvers
   const conversation = conversations.find((item) => item.id === id);
   if (!conversation) return null;
   const client = requireClient();
+  if (conversation.resourcePostId) {
+    const { data, error } = await client.from('resource_posts').select('id,title,price').eq('id', conversation.resourcePostId).single();
+    if (error) throw error;
+    return { conversation, listing: { id: data.id, title: data.title, price: data.price, budget: null, type: 'product' as Listing['type'] }, isRental: true };
+  }
   const { data, error } = await client.from('listings').select('id,title,price,budget,type').eq('id', conversation.listingId).single();
   if (error) throw error;
-  return { conversation, listing: data as ListingRow };
+  return { conversation, listing: data as ListingRow, isRental: false };
 }
 
 export async function fetchRemoteMessages(conversationId: string): Promise<{ messages: Message[]; offers: Offer[] }> {
