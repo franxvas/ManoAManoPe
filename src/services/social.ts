@@ -37,7 +37,7 @@ export async function fetchRemoteConversations(): Promise<RemoteConversation[]> 
   const client = requireClient();
   const { data: auth } = await client.auth.getUser();
   if (!auth.user) return [];
-  const { data, error } = await client.from('conversations').select('id,listing_id,buyer_id,seller_id,status,last_message_at,buyer:profiles!buyer_id(id,display_name,avatar_url),seller:profiles!seller_id(id,display_name,avatar_url),listing:listings(id,title,price,budget,type),resource:resource_posts(id,title,price)').order('last_message_at', { ascending: false });
+  const { data, error } = await client.from('conversations').select('id,listing_id,resource_post_id,buyer_id,seller_id,status,last_message_at,buyer:profiles!buyer_id(id,display_name,avatar_url),seller:profiles!seller_id(id,display_name,avatar_url),listing:listings(id,title,price,budget,type),resource:resource_posts(id,title,price)').order('last_message_at', { ascending: false });
   if (error) throw error;
   const rows = data as unknown as ConversationRow[];
   const ids = rows.map((row) => row.id);
